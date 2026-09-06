@@ -2,6 +2,17 @@ import Mathlib.Algebra.Algebra.Subalgebra.Centralizer
 import Mathlib.Algebra.Central.Matrix
 import Mathlib.Algebra.Star.Subalgebra
 import Mathlib.Algebra.Star.UnitaryStarAlgAut
+import Mathlib.Algebra.Star.StarAlgHom
+import Mathlib.Algebra.Star.TensorProduct
+import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
+import Mathlib.Analysis.Matrix.Order
+import Mathlib.Data.Finset.NoncommProd
+import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+import Mathlib.LinearAlgebra.Matrix.PosDef
+import Mathlib.LinearAlgebra.PiTensorProduct.Basis
+import Mathlib.LinearAlgebra.PiTensorProduct.Finite
+import Mathlib.Logic.Equiv.Prod
+import Mathlib.RingTheory.TensorProduct.Basic
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
 import Mathlib.Analysis.InnerProductSpace.TensorProduct
@@ -184,5 +195,104 @@ example (K : Submodule ℂ E) : Module.finrank ℂ K + Module.finrank ℂ Kᗮ =
   Submodule.finrank_add_finrank_orthogonal K
 
 end Projections
+
+section RouteInputs
+
+/-! Decisive existing interfaces of the revised route, restated with their hypotheses. -/
+
+open scoped TensorProduct ComplexOrder
+
+variable {I : Type} [Fintype I] [DecidableEq I]
+
+/-- `Basis.piTensorProduct`: a basis of the multi-tensor product from bases of the factors; the
+dimension route of PLAN R8f and the star construction of R8a. -/
+noncomputable example {κ : I → Type} {M : I → Type} [∀ i, AddCommGroup (M i)] [∀ i, Module ℂ (M i)]
+    (b : ∀ i, Module.Basis (κ i) ℂ (M i)) : Module.Basis (∀ i, κ i) ℂ (⨂[ℂ] i, M i) :=
+  Basis.piTensorProduct b
+
+example {κ : I → Type} {M : I → Type} [∀ i, AddCommGroup (M i)] [∀ i, Module ℂ (M i)]
+    (b : ∀ i, Module.Basis (κ i) ℂ (M i)) (x : ∀ i, M i) (p : ∀ i, κ i) :
+    (Basis.piTensorProduct b).repr (PiTensorProduct.tprod ℂ x) p = ∏ i, (b i).repr (x i) (p i) :=
+  Basis.piTensorProduct_repr_tprod_apply b x p
+
+/-- Finiteness of the multi-tensor product of finite modules. -/
+example {M : I → Type} [∀ i, AddCommGroup (M i)] [∀ i, Module ℂ (M i)]
+    [∀ i, Module.Finite ℂ (M i)] : Module.Finite ℂ (⨂[ℂ] i, M i) :=
+  PiTensorProduct.finite
+
+/-- Dimension from a finite basis, and the cardinality of a dependent product. -/
+example {M ι : Type} [AddCommGroup M] [Module ℂ M] [Fintype ι] (b : Module.Basis ι ℂ M) :
+    Module.finrank ℂ M = Fintype.card ι :=
+  Module.finrank_eq_card_basis b
+
+example {κ : I → Type} [∀ i, Fintype (κ i)] :
+    Fintype.card (∀ i, κ i) = ∏ i, Fintype.card (κ i) :=
+  Fintype.card_pi
+
+/-- `PiTensorProduct.lift` accepts complex-multilinear maps only; a conjugate-linear star cannot
+be defined through it directly (PLAN R8a). -/
+example {M : I → Type} [∀ i, AddCommGroup (M i)] [∀ i, Module ℂ (M i)] {E : Type}
+    [AddCommGroup E] [Module ℂ E] :
+    MultilinearMap ℂ M E ≃ₗ[ℂ] (⨂[ℂ] i, M i) →ₗ[ℂ] E :=
+  PiTensorProduct.lift
+
+/-- The unordered product of pairwise commuting matrices, and its peeling law (PLAN R8b). -/
+example {n : Type} [Fintype n] [DecidableEq n] (f : I → Matrix n n ℂ)
+    (comm : ((Finset.univ : Finset I) : Set I).Pairwise (Function.onFun Commute f)) : Matrix n n ℂ :=
+  Finset.univ.noncommProd f comm
+
+example {n : Type} [Fintype n] [DecidableEq n] (f : I → Matrix n n ℂ)
+    (comm : ((Finset.univ : Finset I) : Set I).Pairwise (Function.onFun Commute f)) (a : I) :
+    f a * (Finset.univ.erase a).noncommProd f
+        (fun _ hx _ hy hxy => comm (Finset.mem_of_mem_erase hx) (Finset.mem_of_mem_erase hy) hxy)
+      = Finset.univ.noncommProd f comm :=
+  Finset.mul_noncommProd_erase Finset.univ (Finset.mem_univ a) f comm
+
+/-- The binary tensor lift of two commuting algebra maps; the control-3 multiplication map. -/
+example {A B C : Type} [Ring A] [Ring B] [Ring C] [Algebra ℂ A] [Algebra ℂ B] [Algebra ℂ C]
+    (f : A →ₐ[ℂ] C) (g : B →ₐ[ℂ] C) (hfg : ∀ x y, Commute (f x) (g y)) :
+    A ⊗[ℂ] B →ₐ[ℂ] C :=
+  Algebra.TensorProduct.lift f g hfg
+
+/-- The binary tensor star is componentwise; mathlib provides it for two factors only. -/
+example {A B : Type} [Ring A] [Ring B] [Algebra ℂ A] [Algebra ℂ B] [StarRing A] [StarRing B]
+    [StarModule ℂ A] [StarModule ℂ B] (x : A) (y : B) :
+    star (x ⊗ₜ[ℂ] y) = star x ⊗ₜ[ℂ] star y :=
+  TensorProduct.star_tmul x y
+
+/-- Injectivity from surjectivity between spaces of equal finite dimension (PLAN R8f). -/
+example {V W : Type} [AddCommGroup V] [Module ℂ V] [AddCommGroup W] [Module ℂ W]
+    [FiniteDimensional ℂ V] [FiniteDimensional ℂ W] (H : Module.finrank ℂ V = Module.finrank ℂ W)
+    (f : V →ₗ[ℂ] W) : Function.Injective f ↔ Function.Surjective f :=
+  LinearMap.injective_iff_surjective_of_finrank_eq_finrank H
+
+/-- Positivity is preserved by rectangular conjugation, the input of the rectangular density
+transport (PLAN B3'). -/
+example {m n : Type} [Fintype n] [Fintype m] {A : Matrix n n ℂ} (hA : A.PosSemidef)
+    (B : Matrix m n ℂ) : (B * A * Bᴴ).PosSemidef :=
+  hA.mul_mul_conjTranspose_same B
+
+/-- The trace inner product on matrices is a definition parameterized by a positive semidefinite
+weight, not an instance; at weight `1` it is the Hilbert–Schmidt pairing. -/
+noncomputable example {n : Type} [Fintype n] [DecidableEq n] :
+    letI : SeminormedAddCommGroup (Matrix n n ℂ) :=
+      (1 : Matrix n n ℂ).toMatrixSeminormedAddCommGroup Matrix.PosSemidef.one
+    InnerProductSpace ℂ (Matrix n n ℂ) :=
+  (1 : Matrix n n ℂ).toMatrixInnerProductSpace Matrix.PosSemidef.one
+
+/-- Polynomial functional calculus of a Hermitian matrix is polynomial evaluation; the mechanism
+that keeps spectral projections inside a subalgebra (PLAN S1, S1'). -/
+example {n : Type} [Fintype n] [DecidableEq n] {A : Matrix n n ℂ} (hA : A.IsHermitian)
+    (q : Polynomial ℝ) : cfc (fun x : ℝ => q.eval x) A = Polynomial.aeval A q :=
+  cfc_polynomial q A hA
+
+/-- The index splittings used by the label recursion and the three-role bridge. -/
+example {κ : I → Type} (i : I) : (∀ j, κ j) ≃ κ i × ∀ j : {j // j ≠ i}, κ j :=
+  Equiv.piSplitAt i κ
+
+example {k : ℕ} (κ : Fin (k + 1) → Type) : κ 0 × (∀ i : Fin k, κ i.succ) ≃ ∀ i, κ i :=
+  Fin.consEquiv κ
+
+end RouteInputs
 
 end Merismos.Recon

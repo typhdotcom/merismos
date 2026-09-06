@@ -16,10 +16,10 @@ with its actual marginal comparison and recovery theory.
 
 ## Built status
 
-M0 is under revision following review: the package builds on the accepted
-Anamnesis baseline and the algebra datum is defined. [PLAN.md](PLAN.md)
-records the proposed proof route; `REVIEW.md` specifies the corrections
-needed for acceptance. No Merismos theorem is proved.
+M0 is submitted for review: the package builds on the accepted Anamnesis
+baseline, the algebra datum is defined, and [PLAN.md](PLAN.md) records the
+proof route. `REVIEW.md` carries the current review state. No Merismos
+theorem is proved.
 
 `Merismos/Family.lean` defines the datum in finite matrix coordinates: an
 observable algebra is a `StarSubalgebra ℂ (Matrix n n ℂ)`, `commutant` and
@@ -39,7 +39,7 @@ gap in the imported statements; PLAN.md's proof route does not pass through
 them.
 
 `scripts/controls.py` checks every control matrix of PROPOSAL section 9 in
-exact arithmetic (56 checks). These are identities about specific matrices,
+exact arithmetic (61 checks). These are identities about specific matrices,
 not theorems.
 
 ## Dependencies

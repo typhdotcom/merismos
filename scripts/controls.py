@@ -675,6 +675,53 @@ def control5() -> None:
     )
 
 
+def normalization_checks() -> None:
+    print("\n== Normalization and functional-calculus checks (PLAN R3, S1')")
+    # Averaging map E(W) = (1/card K) sum_{r,s} (1 (x) E_rs) W (1 (x) E_sr) on L x K, card L = card K = 2.
+    d = 2
+    units = [qkron(I2, qunit(2, r, s)) for r in range(2) for s in range(2)]
+
+    def avg(w: QMat) -> QMat:
+        out = qzero(4)
+        for r in range(2):
+            for s in range(2):
+                out = qadd(
+                    out,
+                    qmul(qmul(qkron(I2, qunit(2, r, s)), w), qkron(I2, qunit(2, s, r))),
+                )
+        return qscale(Fraction(1, d), out)
+
+    one4 = qeye(4)
+    check(
+        "E(1_{L x K}) = 1_{L x K} while Tr_{L x K}(1) / card K = 2 (the ambient trace is wrong)",
+        qeq(avg(one4), one4) and qtrace(one4) / d == 2,
+    )
+    Zk = qmat([[1, 0], [0, 3]])
+    b = qkron(X, I2)
+    check(
+        "E(b (1 (x) Z)) = (Tr_K Z / card K) b with the local trace Tr_K Z = 4",
+        qeq(avg(qmul(b, qkron(I2, Zk))), qscale(Fraction(qtrace(Zk), d), b))
+        and qtrace(Zk) == 4,
+    )
+    Y = qmat([[2, 1], [1, 0]])
+    check(
+        "E(Y (x) Z) = (Tr_K Z / card K) (Y (x) 1)",
+        qeq(avg(qkron(Y, Zk)), qscale(Fraction(qtrace(Zk), d), qkron(Y, I2))),
+    )
+    del units
+    # Proper-corner example: p = diag(1, 0), h = p.
+    p = qmat([[1, 0], [0, 0]])
+    zero_proj = qsub(I2, p)
+    check(
+        "proper corner: the ambient zero spectral projection 1 - p of h = p is not of the form p x p",
+        not qeq(qmul(qmul(p, zero_proj), p), zero_proj),
+    )
+    check(
+        "proper corner: the nonzero-eigenvalue projection p is of the form p x p",
+        qeq(qmul(qmul(p, p), p), p),
+    )
+
+
 def main() -> int:
     boundary_checks()
     control1()
@@ -682,6 +729,7 @@ def main() -> int:
     control3()
     control4(a1, a2, b1, b2)
     control5()
+    normalization_checks()
     failed = [n for n, ok in RESULTS if not ok]
     print(f"\n{len(RESULTS) - len(failed)}/{len(RESULTS)} exact checks passed")
     for n in failed:

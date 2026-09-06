@@ -152,4 +152,98 @@ example {G L R B : Type} {p : L → B} {q : R → B} (f : G → L) (g : G → R)
     {x // Function.Pullback.lift f g h x = c} ≃ {x // f x = c.fst ∧ g x = c.snd} :=
   Function.Pullback.fiberLiftEquiv c
 
+section TransportLimits
+
+/-! The imported transport APIs at their real types: square unitaries on one index type, and
+index equivalences inside each fixed role. The rectangular and role-permuting cases are
+Merismos obligations (PLAN B3', B10). -/
+
+/-- Conjugation of a density is by a square unitary on the same index type. -/
+example {ι : Type} [Fintype ι] [DecidableEq ι] (U : Matrix.unitaryGroup ι ℂ) (ρ : Density ι) :
+    (conjDensity U ρ).val = (U : Matrix ι ι ℂ) * ρ.val * star (U : Matrix ι ι ℂ) :=
+  conjDensity_val U ρ
+
+/-- Relabelling of a density is along an equivalence of index types. -/
+example {ι κ : Type} [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ] (e : ι ≃ κ)
+    (ρ : Density ι) : (reindexDensity e ρ).val = Matrix.reindex e e ρ.val :=
+  reindexDensity_val e ρ
+
+/-- The local unitary of three roles is the Kronecker triple on `ιA × (ιB × ιC)`. -/
+example (U : Matrix.unitaryGroup ιA ℂ) (V : Matrix.unitaryGroup ιB ℂ)
+    (W : Matrix.unitaryGroup ιC ℂ) : Matrix.unitaryGroup (ιA × ιB × ιC) ℂ :=
+  localUnitary U V W
+
+/-- `Theta` transforms covariantly under local unitaries. -/
+example (U : Matrix.unitaryGroup ιA ℂ) (V : Matrix.unitaryGroup ιB ℂ)
+    (W : Matrix.unitaryGroup ιC ℂ) (d : Datum ιA ιB ιC) :
+    Theta (conjDatum U V W d)
+      = (localUnitary U V W : Matrix (ιA × ιB × ιC) (ιA × ιB × ιC) ℂ) * Theta d
+        * star (localUnitary U V W : Matrix (ιA × ιB × ιC) (ιA × ιB × ιC) ℂ) :=
+  Theta_conjDatum U V W d
+
+/-- Relabelling inside each role: the equivalences are `ιA ≃ ιA'`, `ιB ≃ ιB'`, `ιC ≃ ιC'`;
+roles are not permuted. -/
+example {ιA' ιB' ιC' : Type} [Fintype ιA'] [DecidableEq ιA'] [Fintype ιB'] [DecidableEq ιB']
+    [Fintype ιC'] [DecidableEq ιC'] (eA : ιA ≃ ιA') (eB : ιB ≃ ιB') (eC : ιC ≃ ιC')
+    (ρ : Density (ιA × ιB × ιC)) : Density (ιA' × ιB' × ιC') :=
+  reindexLocal eA eB eC ρ
+
+example {ιA' ιB' ιC' : Type} [Fintype ιA'] [DecidableEq ιA'] [Fintype ιB'] [DecidableEq ιB']
+    [Fintype ιC'] [DecidableEq ιC'] (eA : ιA ≃ ιA') (eB : ιB ≃ ιB') (eC : ιC ≃ ιC')
+    (d : Datum ιA ιB ιC) :
+    Theta (reindexDatum eA eB eC d)
+      = Matrix.reindex (localEquiv eA eB eC) (localEquiv eA eB eC) (Theta d) :=
+  Theta_reindexDatum eA eB eC d
+
+example {ιA' ιB' ιC' : Type} [Fintype ιA'] [DecidableEq ιA'] [Fintype ιB'] [DecidableEq ιB']
+    [Fintype ιC'] [DecidableEq ιC'] (eA : ιA ≃ ιA') (eB : ιB ≃ ιB') (eC : ιC ≃ ιC')
+    (ρ : Density (ιA × ιB × ιC)) :
+    Markov (reindexLocal eA eB eC ρ) ↔ Markov ρ :=
+  markov_reindexLocal_iff eA eB eC ρ
+
+example {ιA' ιB' ιC' : Type} [Fintype ιA'] [DecidableEq ιA'] [Fintype ιB'] [DecidableEq ιB']
+    [Fintype ιC'] [DecidableEq ιC'] (eA : ιA ≃ ιA') (eB : ιB ≃ ιB') (eC : ιC ≃ ιC')
+    (ρ : Density (ιA × ιB × ιC)) :
+    cmi (reindexLocal eA eB eC ρ) = cmi ρ :=
+  cmi_reindexLocal eA eB eC ρ
+
+/-- Normality and entropy are invariant under square unitary conjugation and relabelling. -/
+example {ι : Type} [Fintype ι] [DecidableEq ι] {K : Matrix ι ι ℂ}
+    (hK : K ∈ Matrix.unitaryGroup ι ℂ) (A : Matrix ι ι ℂ) :
+    IsStarNormal (K * A * star K) ↔ IsStarNormal A :=
+  isStarNormal_conj_iff hK A
+
+example {ι : Type} [Fintype ι] [DecidableEq ι] (U : Matrix.unitaryGroup ι ℂ) (ρ : Density ι) :
+    vonNeumannEntropy (conjDensity U ρ) = vonNeumannEntropy ρ :=
+  vonNeumannEntropy_conjDensity U ρ
+
+example {ι κ : Type} [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ] (e : ι ≃ κ)
+    (ρ : Density ι) : vonNeumannEntropy (reindexDensity e ρ) = vonNeumannEntropy ρ :=
+  vonNeumannEntropy_reindexDensity e ρ
+
+/-- Amalgam's fiber transport along a coherent equivalence of squares, with its underlying-state
+law; the interface behind the planned `completionEquiv`. -/
+example {G L R B G' L' R' B' : Type} {p : L → B} {q : R → B} {p' : L' → B'} {q' : R' → B'}
+    {f : G → L} {g : G → R} {h : ∀ x, p (f x) = q (g x)}
+    {f' : G' → L'} {g' : G' → R'} {h' : ∀ x, p' (f' x) = q' (g' x)}
+    (eL : L ≃ L') (eR : R ≃ R') (eB : B ≃ B')
+    (hp : ∀ l, p' (eL l) = eB (p l)) (hq : ∀ r, q' (eR r) = eB (q r))
+    (eG : G ≃ G') (hf : ∀ x, f' (eG x) = eL (f x)) (hg : ∀ x, g' (eG x) = eR (g x))
+    (c : Function.Pullback p q) :
+    {x // Function.Pullback.lift f g h x = c} ≃
+      {x' // Function.Pullback.lift f' g' h' x' = Function.Pullback.congr eL eR eB hp hq c} :=
+  Function.Pullback.fiberLiftCongr (h' := h') eL eR eB hp hq eG hf hg c
+
+example {G L R B G' L' R' B' : Type} {p : L → B} {q : R → B} {p' : L' → B'} {q' : R' → B'}
+    {f : G → L} {g : G → R} {h : ∀ x, p (f x) = q (g x)}
+    {f' : G' → L'} {g' : G' → R'} {h' : ∀ x, p' (f' x) = q' (g' x)}
+    (eL : L ≃ L') (eR : R ≃ R') (eB : B ≃ B')
+    (hp : ∀ l, p' (eL l) = eB (p l)) (hq : ∀ r, q' (eR r) = eB (q r))
+    (eG : G ≃ G') (hf : ∀ x, f' (eG x) = eL (f x)) (hg : ∀ x, g' (eG x) = eR (g x))
+    (c : Function.Pullback p q) (x : {x // Function.Pullback.lift f g h x = c}) :
+    (Function.Pullback.fiberLiftCongr (h' := h') eL eR eB hp hq eG hf hg c x : G') = eG x :=
+  Function.Pullback.fiberLiftCongr_apply_coe eL eR eB hp hq eG hf hg c x
+
+end TransportLimits
+
 end Merismos.Recon

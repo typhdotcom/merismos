@@ -1,0 +1,188 @@
+import Mathlib.Algebra.Algebra.Subalgebra.Centralizer
+import Mathlib.Algebra.Central.Matrix
+import Mathlib.Algebra.Star.Subalgebra
+import Mathlib.Algebra.Star.UnitaryStarAlgAut
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
+import Mathlib.Analysis.InnerProductSpace.TensorProduct
+import Mathlib.Analysis.Matrix.Spectrum
+import Mathlib.LinearAlgebra.Dimension.Constructions
+import Mathlib.LinearAlgebra.Matrix.Kronecker
+import Mathlib.LinearAlgebra.PiTensorProduct.Basic
+import Mathlib.LinearAlgebra.TensorProduct.Matrix
+import Mathlib.LinearAlgebra.UnitaryGroup
+import Mathlib.RingTheory.Artinian.Module
+import Mathlib.RingTheory.MatrixAlgebra
+import Mathlib.RingTheory.PiTensorProduct
+import Mathlib.RingTheory.SimpleModule.Basic
+import Mathlib.RingTheory.SimpleModule.IsAlgClosed
+import Mathlib.RingTheory.SimpleModule.WedderburnArtin
+import Mathlib.RingTheory.SimpleRing.Matrix
+
+/-!
+# Reconnaissance of the pinned mathlib
+
+Each `example` restates a mathlib declaration that PLAN.md's dependency inventory relies on,
+with the hypotheses it actually carries at the pinned revision. Compilation is the evidence that
+the declaration exists in this form; it proves nothing about Merismos.
+
+The block on Wedderburn–Artin is the algebraic-versus-unitary gap made visible: the imported
+conclusions are bare `≃ₐ[ℂ]` equivalences of abstract algebras, with no star, no inner product
+and no unitary on the supplied space. PLAN.md records the upgrades as local obligations.
+-/
+
+namespace Merismos.Recon
+
+open Matrix
+
+section StructureTheory
+
+variable (R : Type) [Ring R] [Algebra ℂ R]
+
+/-- Simple finite-dimensional complex algebras are matrix algebras, as bare algebras. -/
+example [IsSimpleRing R] [FiniteDimensional ℂ R] :
+    ∃ (n : ℕ) (_ : NeZero n), Nonempty (R ≃ₐ[ℂ] Matrix (Fin n) (Fin n) ℂ) :=
+  IsSimpleRing.exists_algEquiv_matrix_of_isAlgClosed ℂ R
+
+/-- Semisimple finite-dimensional complex algebras are products of matrix algebras. The
+statement carries neither multiplicities nor a representation on any space. -/
+example [IsSemisimpleRing R] [FiniteDimensional ℂ R] :
+    ∃ (n : ℕ) (d : Fin n → ℕ), (∀ i, NeZero (d i)) ∧
+      Nonempty (R ≃ₐ[ℂ] ∀ i, Matrix (Fin (d i)) (Fin (d i)) ℂ) :=
+  IsSemisimpleRing.exists_algEquiv_pi_matrix_of_isAlgClosed ℂ R
+
+/-- For an Artinian ring, semisimplicity is vanishing of the Jacobson radical; the route to
+semisimplicity of a star-closed matrix subalgebra passes through this criterion. -/
+example [IsArtinianRing R] : IsSemisimpleRing R ↔ Ring.jacobson R = ⊥ :=
+  IsArtinianRing.isSemisimpleRing_iff_jacobson
+
+/-- Semisimplicity of a module is complementedness of its submodule lattice: every invariant
+subspace has an invariant complement. -/
+example (M : Type) [AddCommGroup M] [Module R M] [IsSemisimpleModule R M] :
+    ComplementedLattice (Submodule R M) :=
+  inferInstance
+
+end StructureTheory
+
+section MatrixAlgebra
+
+variable {n : Type} [Fintype n] [DecidableEq n] [Nonempty n]
+
+/-- The full matrix algebra is simple. -/
+example : IsSimpleRing (Matrix n n ℂ) := inferInstance
+
+/-- The full matrix algebra is central over `ℂ`. -/
+example : Algebra.IsCentral ℂ (Matrix n n ℂ) := inferInstance
+
+/-- Hence conjugations by two unitaries agree exactly when the unitaries differ by a scalar. -/
+example (u₁ u₂ : unitary (Matrix n n ℂ)) :
+    Unitary.conjStarAlgAut ℂ (Matrix n n ℂ) u₁ = Unitary.conjStarAlgAut ℂ (Matrix n n ℂ) u₂ ↔
+      ∃ α : ℂ, (u₁ : Matrix n n ℂ) = α • (u₂ : Matrix n n ℂ) :=
+  Unitary.conjStarAlgAut_ext_iff u₁ u₂
+
+/-- `dim_ℂ M_n(ℂ) = n²`. -/
+example :
+    Module.finrank ℂ (Matrix n n ℂ) = Fintype.card n * Fintype.card n * Module.finrank ℂ ℂ :=
+  Module.finrank_matrix (R := ℂ) (M := ℂ) n n
+
+/-- Unitary conjugation is a star-algebra automorphism `x ↦ u x u*`. -/
+example (u : unitary (Matrix n n ℂ)) (x : Matrix n n ℂ) :
+    Unitary.conjStarAlgAut ℂ (Matrix n n ℂ) u x = u * x * star (u : Matrix n n ℂ) :=
+  rfl
+
+/-- The unitary group of matrices, and its defining equation. -/
+example (A : Matrix n n ℂ) : A ∈ Matrix.unitaryGroup n ℂ ↔ A * star A = 1 :=
+  Matrix.mem_unitaryGroup_iff
+
+/-- The spectral theorem for Hermitian matrices, in the form of a unitary conjugation of a real
+diagonal matrix. This is the spectral-splitting input of PLAN.md route step 1. -/
+example {A : Matrix n n ℂ} (hA : A.IsHermitian) :
+    A = Unitary.conjStarAlgAut ℂ _ hA.eigenvectorUnitary
+      (diagonal (RCLike.ofReal ∘ hA.eigenvalues)) :=
+  hA.spectral_theorem
+
+end MatrixAlgebra
+
+section Commutants
+
+variable {A : Type} [Semiring A] [StarRing A] [Algebra ℂ A] [StarModule ℂ A]
+
+/-- The star centralizer of a set is a star subalgebra; for star-closed `s` it is the plain
+centralizer. -/
+example (s : Set A) : StarSubalgebra ℂ A := StarSubalgebra.centralizer ℂ s
+
+example (s : Set A) (z : A) :
+    z ∈ StarSubalgebra.centralizer ℂ s ↔ ∀ g ∈ s, g * z = z * g ∧ star g * z = z * star g :=
+  StarSubalgebra.mem_centralizer_iff ℂ
+
+/-- A set lies in its double centralizer; the reverse inclusion (`D'' = D`) is not in mathlib
+for matrix subalgebras and is an M1 obligation. -/
+example (s : Set A) :
+    StarAlgebra.adjoin ℂ s ≤
+      StarSubalgebra.centralizer ℂ (StarSubalgebra.centralizer ℂ s : Set A) :=
+  StarAlgebra.adjoin_le_centralizer_centralizer ℂ s
+
+/-- Star subalgebras form a complete lattice, so the join `⨆ i, a i` of a family exists. -/
+example {I : Type} (a : I → StarSubalgebra ℂ A) : StarSubalgebra ℂ A := ⨆ i, a i
+
+/-- Centralizers of a sup are the inf of centralizers, at the plain-subalgebra level. -/
+example (S T : Subalgebra ℂ A) :
+    Subalgebra.centralizer ℂ ((S ⊔ T : Subalgebra ℂ A) : Set A) =
+      Subalgebra.centralizer ℂ (S : Set A) ⊓ Subalgebra.centralizer ℂ (T : Set A) :=
+  Subalgebra.centralizer_coe_sup S T
+
+end Commutants
+
+section Tensor
+
+variable {m n : Type} [Fintype m] [DecidableEq m] [Fintype n] [DecidableEq n]
+
+open scoped Kronecker TensorProduct
+
+/-- The Kronecker product is the matrix form of the algebra tensor product, as star algebras. -/
+example :
+    Matrix m m ℂ ⊗[ℂ] Matrix n n ℂ ≃⋆ₐ[ℂ] Matrix (m × n) (m × n) (ℂ ⊗[ℂ] ℂ) :=
+  Matrix.kroneckerTMulStarAlgEquiv m n ℂ ℂ ℂ ℂ
+
+/-- Its scalar-collapsed form, as a bare algebra equivalence. -/
+example : Matrix m m ℂ ⊗[ℂ] Matrix n n ℂ ≃ₐ[ℂ] Matrix (m × n) (m × n) ℂ :=
+  Matrix.kroneckerAlgEquiv m n ℂ
+
+/-- Kronecker products multiply factorwise. -/
+example (A B : Matrix m m ℂ) (C D : Matrix n n ℂ) :
+    (A * B) ⊗ₖ (C * D) = (A ⊗ₖ C) * (B ⊗ₖ D) :=
+  Matrix.mul_kronecker_mul A B C D
+
+/-- Kronecker products of unitaries are unitary. -/
+example {U : Matrix m m ℂ} {V : Matrix n n ℂ} (hU : U ∈ Matrix.unitaryGroup m ℂ)
+    (hV : V ∈ Matrix.unitaryGroup n ℂ) : U ⊗ₖ V ∈ Matrix.unitaryGroup (m × n) ℂ :=
+  Matrix.kronecker_mem_unitary hU hV
+
+/-- Relabelling of matrix indices is an algebra automorphism. -/
+example (e : m ≃ n) : Matrix m m ℂ ≃ₐ[ℂ] Matrix n n ℂ :=
+  Matrix.reindexAlgEquiv ℂ ℂ e
+
+/-- Finite tensor products over an index type exist as algebras; no inner product is defined
+on them at this revision. -/
+example {I : Type} (K : I → Type) [∀ i, Ring (K i)] [∀ i, Algebra ℂ (K i)] :
+    Algebra ℂ (⨂[ℂ] i, K i) :=
+  inferInstance
+
+/-- The binary Hilbert tensor product carries the product inner product. -/
+noncomputable example (E F : Type) [NormedAddCommGroup E] [InnerProductSpace ℂ E]
+    [NormedAddCommGroup F] [InnerProductSpace ℂ F] : InnerProductSpace ℂ (E ⊗[ℂ] F) :=
+  inferInstance
+
+end Tensor
+
+section Projections
+
+variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [FiniteDimensional ℂ E]
+
+/-- Dimension count for an orthogonal complement, used to read multiplicities from ranks. -/
+example (K : Submodule ℂ E) : Module.finrank ℂ K + Module.finrank ℂ Kᗮ = Module.finrank ℂ E :=
+  Submodule.finrank_add_finrank_orthogonal K
+
+end Projections
+
+end Merismos.Recon

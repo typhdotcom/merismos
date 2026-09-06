@@ -7,7 +7,8 @@ form, reconstruction and the normalizer theorem, the planned signatures, and
 the exact control calculations. PROPOSAL.md owns the contract, README.md
 describes the built results, and `REVIEW.md` carries the coordination state.
 
-Built status at this revision: M0. The compiled content is the algebra datum,
+Built status: M0 candidate, returned for proof-plan corrections in `REVIEW.md`.
+The compiled content is the algebra datum,
 the completeness predicate, the realization structure
 (`Merismos/Family.lean`), two reconnaissance modules, and the Status manifest.
 No Merismos theorem is proved. Every lemma named under [Proof route](#proof-route)
@@ -29,22 +30,15 @@ is the candidate `cee4f48b`; the acceptance commit `6f3f5e23` changed only
 documentation, and pinning the candidate keeps the package identical to what the
 Anamnesis reviewer audited.
 
-**Dependency-source finding (M0).** The configured Anamnesis remote does not
-currently serve the pinned revision: at the time of this plan
-`ssh://git@git.typh.com:2222/typh/anamnesis.git` answers
-`Cannot find repository: typh/anamnesis`, while the Amalgam remote serves
-`3c4d5607` and its local `main` bookmark is pushed. The Anamnesis repository
-has never been pushed: its local `main` still points at its initial commit and
-no remote bookmark exists. The build recorded in `REVIEW.md` therefore used
-pinned dependency caches: the package checkouts of the accepted Anamnesis
-working tree were copied into `.lake/packages`, and the Anamnesis checkout was
-cloned from the sibling's git store and then pinned in `lake-manifest.json` to
-the canonical URL. Lake does not contact a remote when a package directory is
-already at the manifest revision, so the manifest is the final contract while
-the cache stands in for the unpublished remote. Fresh resolution from the
-canonical source is blocked until the Anamnesis repository is published with
-`cee4f48b` reachable; this is the single open M0 item and is recorded in
-`REVIEW.md`.
+**Dependency-source verification (M0 review).** After the user published
+Anamnesis, fresh Lake resolution in an isolated directory fetched every
+committed manifest entry from its canonical source, including `cee4f48b`.
+The manifest remained byte-identical. With only pinned dependency build
+caches copied after source resolution, `lake --rehash --wfail build`
+freshly compiled all Merismos modules and completed 3106 jobs without
+warnings. No Merismos build artifacts or unversioned sibling sources were
+used. Dependency publication is closed; the remaining M0 corrections are
+recorded in `REVIEW.md`.
 
 ## Status legend
 
@@ -1060,10 +1054,6 @@ Preamble for matrix modules: `open Matrix` and
 
 ## Risks and open questions
 
-- **Unpublished Anamnesis remote (M0, open).** See the dependency-source
-  finding above. Closure of M0's "fresh root build without unversioned sibling
-  sources" needs the Anamnesis repository published with `cee4f48b`
-  reachable; the manifest already names that source.
 - **Dependent index bookkeeping in R4.** The recursion removes one label and
   works on `Π j : {j // j ≠ i}, κ j`. Mitigation: state R2–R3 for an
   arbitrary binary split `Matrix (L × K) …` and let a single transport lemma

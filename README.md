@@ -16,9 +16,10 @@ with its actual marginal comparison and recovery theory.
 
 ## Built status
 
-M0 is submitted: the package builds on the accepted Anamnesis baseline, the
-algebra datum is defined, and [PLAN.md](PLAN.md) records the proof route. No
-Merismos theorem is proved. `REVIEW.md` carries the current review state.
+M0 is under revision following review: the package builds on the accepted
+Anamnesis baseline and the algebra datum is defined. [PLAN.md](PLAN.md)
+records the proposed proof route; `REVIEW.md` specifies the corrections
+needed for acceptance. No Merismos theorem is proved.
 
 `Merismos/Family.lean` defines the datum in finite matrix coordinates: an
 observable algebra is a `StarSubalgebra ℂ (Matrix n n ℂ)`, `commutant` and
@@ -45,8 +46,9 @@ not theorems.
 
 The package pins `leanprover/lean4:v4.33.1` and requires Anamnesis by git at
 its accepted candidate `cee4f48b03d4c0a568c852da13966178b163b5ff`, inheriting
-Amalgam `3c4d5607` and mathlib `0df444a3` (v4.33.1). The Anamnesis remote
-named in `lakefile.toml` does not yet serve that revision; see `REVIEW.md`.
+Amalgam `3c4d5607` and mathlib `0df444a3` (v4.33.1). Fresh resolution of all
+manifest entries from their published sources and a fresh Merismos build
+using pinned dependency caches have been verified.
 
 ## Working
 

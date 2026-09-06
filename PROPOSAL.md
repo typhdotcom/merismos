@@ -7,10 +7,11 @@
 This is the founding proposal for the Lean 4 project `merismos`, namespace
 `Merismos`. It specifies work to implement and prove.
 
-Built status: proposal only; M0 has not started. No Merismos theorem is
-claimed as implemented. During implementation, `PLAN.md` will own the proof
-route and source map, `README.md` will describe the built results, and root
-`REVIEW.md` will carry the single current review state.
+Built status: M0 has a building package, datum definitions and compiled
+reconnaissance; its proof plan is returned for correction and M0 is not yet
+accepted. No Merismos theorem is claimed as implemented. `PLAN.md` owns the
+proof route and source map, `README.md` describes the built results, and root
+`REVIEW.md` carries the single current review state.
 
 The central question is:
 
@@ -86,7 +87,9 @@ is `ssh://git@git.typh.com:2222/typh/anamnesis.git`. M0 must verify that the
 selected revision is available from the package source; a configured remote
 does not certify publication of a particular local commit.
 
-Use the acceptance snapshot as the initial package baseline. It inherits
+Use the accepted implementation candidate as the package baseline and the
+acceptance snapshot for its audited documentation. Review verified that the
+two revisions have identical Lean sources and package configuration. It inherits
 Amalgam at `3c4d560721018ede2f9af7e01e91e95cfb076a1e`, mathlib at
 `0df444a360eaa60ab8c11dca51a86af692955474` (v4.33.1), and
 `leanprover/lean4:v4.33.1`. Record a reproducible dependency source and revision;

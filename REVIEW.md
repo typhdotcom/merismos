@@ -1,223 +1,167 @@
-State: RETURNED
-Turn: worker
-Candidate: 6cd542b96c49355d783aa6c6acae88d907f2b209
+State: READY FOR REVIEW
+Turn: reviewer
+Candidate: cdb8e35cc5e5c4d0379d83f587149db77f8d2b94
 
-# M0 returned: correct the proof contract and API map
+# M0 resubmitted: the five corrections are closed
 
-M0 is not accepted. The submitted definitions and package build, but the
-planned proof route does not yet establish the feasibility of the full
-contract in [PROPOSAL.md](PROPOSAL.md) section 11. The corrections below are
-M0 work on the plan, signatures and reconnaissance. They do not require
-implementing M1–M3 or adding their conclusions as assumptions.
+This is the second M0 candidate for [PROPOSAL.md](PROPOSAL.md) section 11,
+at the revision named above; this file is committed on top of it. The
+accepted foundation of the first review is retained unchanged: the
+definitions in `Merismos/Family.lean`, the exact two-condition
+`Family.IsComplete`, the product-coordinate `Realization`, the Anamnesis pin
+`cee4f48b` with its acceptance snapshot `6f3f5e23`, and the concrete
+matrix-unit route. No sibling repository was touched. M0 still claims a
+building package and a justified plan, and no Merismos theorem.
 
-The candidate is the implementation revision above; `2313ee80cdb598ec1f53a88170f524db285d2036`
-adds only the worker's review submission. This independent review inspects
-the definitions, the entire proof plan, the reconnaissance and controls,
-and verifies the source and build independently.
+## Corrections and their closure evidence
 
-## Accepted foundation and source decision
+### 1. Corner and ideal argument — CLOSED
 
-Retain `Alg`, the embedded commutant and center, the exact two-condition
-`Family.IsComplete`, and the product-coordinate realization with both
-unitary equations and equality of embedded algebras. These definitions
-supply no reconstruction certificate in the input. The concrete matrix-unit
-route remains the selected approach; it needs the repairs below.
+PLAN route S now separates three functional calculi. S1 is the ambient
+unital calculus on `D`. S1' is the non-unital calculus: for a subspace `C`
+closed under products and star and a Hermitian `h ∈ C`, only the projections
+for nonzero eigenvalues are in `C`, obtained from Lagrange polynomials with
+zero constant term; the zero-eigenvalue projection is not claimed. The
+proper-corner example `p = diag(1,0)`, `h = p`, whose ambient zero projection
+`1 - p` lies outside `{p x p}`, is recorded at the head of route S and
+checked in `scripts/controls.py` (two checks). S3 defines `CornerAlgebra p`
+with its unit `p`, and S4–S8 are stated for it.
 
-The user has published Anamnesis. Fresh Lake resolution fetched the pinned
-`cee4f48b03d4c0a568c852da13966178b163b5ff` from the canonical SSH URL,
-Amalgam `3c4d560721018ede2f9af7e01e91e95cfb076a1e`, mathlib
-`0df444a360eaa60ab8c11dca51a86af692955474`, and every remaining manifest
-entry. The manifest was unchanged. Publication is closed; do not push or
-modify any sibling repository.
+S5 is the noncircular support-projection lemma for a finite-dimensional star
+algebra without a unit: a nonzero projection exists by S1' applied to
+`x* x`; among projections in `I` take `q` of maximal rank; if `x ≠ q x` then
+`y := x - q x ∈ I`, `h := y y* ∈ I` is nonzero with `q h = 0`, its
+nonzero-eigenvalue projections `e` lie in `I` (S1', no constant term) and
+satisfy `q e = e q = 0`, so `q + e ∈ I` is a projection of strictly larger
+rank. The membership and the rank increase are spelled out. S5' derives
+centrality of `q` and then simplicity from S5 and the scalar center of the
+corner (S3); it consumes the support projection, not the conclusion. The
+former alternative that invoked `C q C = C` and applied S6 at a maximal-rank
+projection is removed.
 
-Retain the Anamnesis candidate pin. I verified that its acceptance snapshot
-`6f3f5e2395e1ae6b95e7033b5d62acf4139b74fe` changes only README, PLAN,
-PROPOSAL and REVIEW, with identical Lean sources and package configuration.
-Read the accepted qualifications from that snapshot. This source choice is
-recorded in the proposal; it does not reopen Anamnesis's accepted results.
+S6 states its hypotheses in full: `e` minimal in the sense of S4, `x ∈ C`,
+`x = x e`, `x ≠ 0`, plus the optional `x = q x` giving `v v* ≤ q`. S7 lists
+every consumed lemma (S4, S5', S6, finiteness of rank) and shows where
+`x = x e` and `x = q x` come from. S8 constructs `V_j` through an
+orthonormal basis of `range e_11` and states explicitly that its diagonal
+units have rank `m`, which may exceed one; N2 no longer claims to supply S8
+and records that its rank-one argument needs multiplicity one.
 
-## Current corrections
+### 2. Star-algebra multiplication endpoint — CLOSED
 
-### 1. Give the corner and ideal argument a valid dependency chain
+PLAN R8 is now a seven-step construction ending in
+`mulEquiv : (⨂[ℂ] i, a i) ≃⋆ₐ[ℂ] Matrix n n ℂ`. R8a constructs the
+componentwise star on the source through `Basis.piTensorProduct`:
+`star t := Σ_p conj (B.repr t p) • ⨂ₜ i, star (b i (p i))`, with additivity,
+conjugate-homogeneity, `star (tprod x) = tprod (star ∘ x)` (via
+`MultilinearMap.map_sum_finset` and `Basis.piTensorProduct_repr_tprod_apply`),
+involutivity and antimultiplicativity checked on elementary tensors, and the
+resulting `StarRing`/`StarModule ℂ` instances. It records why
+`PiTensorProduct.lift` cannot be used directly (complex-multilinear only).
+R8b defines the product map with `Finset.noncommProd` and its commutation
+proof from `a.Commuting`, with multilinearity from
+`Finset.mul_noncommProd_erase`; `Finset.prod` is not used, and the text says
+why. R8c lifts with `PiTensorProduct.liftAlgHom` using
+`Finset.noncommProd_mul_distrib`. R8d proves star preservation on all
+tensors. R8e uses R8d to show the range is star-closed before invoking full
+star generation. R8f counts dimensions through `Basis.piTensorProduct`,
+`Module.finrank_eq_card_basis` and `Fintype.card_pi`. R8g packages the
+`StarAlgEquiv`. The obligation map, planned signatures (`star_tprod`,
+`prodMap`, `mulEquiv`, `mulEquiv_tprod`, `mulEquiv_star`) and the risk entry
+are aligned; the optional `AlgEquiv` endpoint is gone. The compiled
+reconnaissance now restates `Basis.piTensorProduct`,
+`piTensorProduct_repr_tprod_apply`, `PiTensorProduct.finite`,
+`PiTensorProduct.lift`, `PiTensorProduct.liftAlgHom`, `Finset.noncommProd`,
+`Finset.mul_noncommProd_erase`, `Module.finrank_eq_card_basis`,
+`Fintype.card_pi`, `LinearMap.injective_iff_surjective_of_finrank_eq_finrank`
+and `TensorProduct.star_tmul`.
 
-PLAN S1 defines spectral projections using the ambient unital functional
-calculus. S4 says it applies verbatim to corners, and S5 says spectral
-projections of ideal elements lie in the ideal. These need different
-statements. For `p = diag(1,0)` and `h = p`, the ambient zero spectral
-projection is `1-p`, which lies outside the corner `C p`. An ideal does not
-come with the identity whose existence S5 is trying to prove.
+### 3. Hypotheses and strength of the planned endpoints — CLOSED
 
-S5's alternative also invokes `C q C = C` while proving that nonzero
-star ideals are the whole algebra; that is the conclusion being established.
-It then invokes S6 at a maximal-rank projection `q`, although S6 requires
-a minimal projection. The primary route leaves the decisive support and
-maximal-rank step as unspecified `x + x*` arguments.
+`realization_eq_iff_exists_localUnitary` and `reconstructionEquiv` (with its
+two computation laws) now carry `[Nonempty I]`, and N3, N4 and N6 state
+where it is used. The empty-label counterexample (`I` empty, `n = Fin 1`,
+`F = 1`, `G = -1`, `tensorUnitary` of the empty tuple is `1`) is recorded in
+C3, in R4's base case `realization_of_isEmpty`, next to the theorem, and as
+the planned model `Models.emptyLabels_nonunique`. The reconstruction base
+case is separate from the uniqueness endpoint.
 
-Required end state: distinguish ambient, corner and ideal functional
-calculus, with the correct unit and zero-value conditions. Give one
-noncircular argument that a finite-dimensional star ideal has a support
-projection acting as its identity, and derive centrality and simplicity
-from it. Spell out why a claimed larger projection belongs to the ideal
-and increases rank. Remove the invalid alternative and account for every
-hypothesis consumed by S6/S7. Also remove N2's claim that the automorphism
-lemma directly supplies S8 for arbitrary multiplicities: S8's diagonal
-matrix units can have rank greater than one.
+Control 3 now plans `Models.blockPair_mulMap` as
+`Algebra.TensorProduct.lift` of the two inclusions with the commutation
+proof, `blockPair_mulMap_tmul`, and `blockPair_tensor_kernel : (P ⊗ₜ Q ≠ 0) ∧ mulMap (P ⊗ₜ Q) = 0`, with the nonvanishing route through two
+functionals. Control 4 now plans `leftQubit_fixed_pointwise : ∀ X ∈ leftQubit, (1 ⊗ₖ V) X (1 ⊗ₖ V)ᴴ = X`.
+Scalar slots are retained, with `Models.scalarSlots_realization` checking
+the profile `![2, 1, 1]`. `starAlgAut_matrix_inner` carries `[Nonempty K]`.
 
-Closure evidence: corrected lemma statements, proof arguments and ordered
-dependencies in PLAN, including the proper-corner example above. Keep
-future proofs in documentation at M0.
+### 4. Trace and coordinate formulas — CLOSED
 
-### 2. Commit to the actual star-algebra multiplication endpoint
+R3's averaging law is restated with distinct names:
+`E(Y ⊗ₖ Z) = (Tr_K Z / card K) • (Y ⊗ₖ 1)` and
+`E(b * (1 ⊗ₖ Z)) = (Tr_K Z / card K) • b`, with `Tr_K` the trace of the local
+`K` matrix; C7 records that the ambient trace of `1 ⊗ₖ Z` is
+`card L · Tr_K Z`. The identity-matrix check (`E(1) = 1` while
+`Tr_{L×K}(1)/card K = 2`) and two further averaging checks are in
+`scripts/controls.py`.
 
-PLAN R8, the planned `mulEquiv` signature and the risk entry reduce the
-endpoint to an `AlgEquiv` and a formula on elementary tensors, leaving the
-star structure to reviewer discretion. PROPOSAL section 6 already requires
-an actual `StarAlgEquiv`. The source tensor algebra needs a well-defined
-componentwise involution, including conjugation of scalar coefficients;
-`PiTensorProduct.lift` consumes a complex-multilinear map, whereas
-`(x_i) ↦ tprod (star x_i)` is conjugate-linear in each argument.
+B3' plans `Density.conjRect F h₁ h₂ : Density ι ≃ Density κ` for rectangular
+`F` with both unitary equations, with positivity from
+`Matrix.PosSemidef.mul_mul_conjTranspose_same`, trace preservation, both
+inverse laws, the underlying-matrix laws, and agreement lemmas with
+`conjDensity` (square) and `reindexDensity` (index equivalence). C4 and B0
+define `triple κ : (Π i, κ i) ≃ κ 0 × (κ 1 × κ 2)` and
+`r.Ftri := reindex (triple r.κ) (refl) r.F`; every bridge signature uses
+`Ftri` and `coords r := Density.conjRect r.Ftri`, including
+`thetaFor_eq : thetaFor a h d = r.Ftriᴴ * Theta (obsDatumEquiv r d) * r.Ftri`.
+B7 spells out how the imported square-unitary and within-role laws apply
+after the agreement lemmas.
 
-R8 also uses `Finset.prod` and `prod_mul_distrib` with values in a full
-matrix algebra, whose multiplication is not commutative. Pairwise
-commutation of selected factors does not supply a `CommMonoid` instance
-for the ambient algebra.
+B10 is split: B10a states ambient covariance with operators conjugating
+(`thetaFor_conj`, `recoverFor_conj`) and invariants invariant
+(`markovFor_conj`, `cmiFor_conj`); B10b states role permutation as the
+transport of the ordered role assignment through the coordinate permutation
+`permute σ` (`coords_reindex`), explicitly distinguished from
+`reindexLocal`, with no Markov relation asserted. The compiled
+reconnaissance restates `conjDensity_val` at its square type,
+`reindexDensity_val`, `localUnitary`, `reindexLocal` with within-role
+equivalences, `Theta_conjDatum`, `Theta_reindexDatum`,
+`markov_reindexLocal_iff`, `cmi_reindexLocal`, `isStarNormal_conj_iff`, the
+two entropy invariances, and `mul_mul_conjTranspose_same` with a rectangular
+`B`. The adapters are assigned to M3 in the obligation map.
 
-Required end state: plan the componentwise tensor star and its laws, then
-export `mulEquiv : (tensor_i a(i)) ≃⋆ₐ[C] End(H)` with the actual
-multiplication computation law and star preservation on all tensors.
-Use `Finset.noncommProd` with its commutation proof for the unordered
-matrix product. Record the conjugate-scalar construction and its proof
-route explicitly; do not retain a weaker optional endpoint. Justify that
-the multiplication image is star-closed when using full star generation
-for surjectivity.
+### 5. Inventory and evidence claims — CLOSED
 
-Closure evidence: aligned obligation map, planned signatures and risk
-entry, plus compiled reconnaissance of the actual lifting and product APIs.
-The tensor-star implementation remains M2 work.
+The false absence claim is removed; the inventory records
+`Matrix.toMatrixInnerProductSpace` at `Analysis/Matrix/Order.lean:336` with
+its `PosSemidef` weight and the `letI` seminormed structure, as a definition
+rather than an instance, and it is compiled at weight `1`.
+`Basis.piTensorProduct`, `PiTensorProduct.finite`,
+`Module.finrank_eq_card_basis` and `Fintype.card_pi` are inventoried and
+compiled, and R8f uses the basis route. Every inventory row now carries an
+evidence label: ✓ for a compiled example in a reconnaissance module, § for
+a declaration read at the stated path and line. The former "confirmed
+absent" section is replaced by "Negative searches", listing the patterns
+tried and stating that equivalent APIs under other names are not excluded,
+with the route's independent fallback in each row. The Anamnesis rows that
+were previously claimed as compiled but were not (`Theta_conjDatum`,
+`Theta_reindexDatum`, `fiberLiftCongr`) now have compiled examples, the last
+with its full signature and `fiberLiftCongr_apply_coe`.
 
-### 3. Repair the hypotheses and strength of the planned endpoints
+## Evidence
 
-The planned `realization_eq_iff_exists_localUnitary` has no `Nonempty I`
-hypothesis, despite C3/N3 explaining why it is needed. It is false as written:
-with no labels and one-dimensional ambient space, `F = 1` and `G = -1`
-induce the same empty family, but the tensor product of an empty tuple of
-local unitaries is `1`. The same boundary affects the quotient equivalence.
-Keep the empty-label reconstruction base case separate from the nonempty
-labelled uniqueness endpoint.
+- `nix develop -c lake build`: success, 3112 jobs, no warnings. The root
+  imports `Family`, both reconnaissance modules and `Status`.
+- `uv run scripts/controls.py`: `61/61 exact checks passed`, exit zero. These
+  certify matrix and scalar identities, not theorems.
+- `nix fmt` then `nix flake check`: all seven checks pass.
+- Source scan of the project Lean files for `sorry`, `admit`, `axiom`,
+  `native_decide`, `unsafe`, `implemented_by`: no matches. This is a textual
+  scan of the project, not an audit of transitive imports; there is no
+  Merismos closing theorem to axiom-audit at M0.
+- Dependency pins and `lake-manifest.json` are unchanged from the accepted
+  first candidate, so the reviewer's fresh-resolution check was not repeated.
 
-The control signatures also stop short of required conclusions:
-`blockPair_mul_eq_zero` only states facts about `P` and `Q` in the ambient
-algebra, without the nonzero element of the abstract tensor product and
-its zero multiplication image; `leftQubit_fixed` states setwise algebra
-preservation, whereas control 4 requires pointwise fixation of every
-supplied observable.
+## Requested verdict
 
-Required end state: audit the planned endpoints against the proposal and
-state the missing hypotheses and full conclusions. Include the explicit
-control-3 multiplication map, tensor nonzeroness and kernel witness, and
-control-4 pointwise law. Retain all positive-dimensional scalar slots.
-
-Closure evidence: the revised signatures and proof dependencies, with the
-empty-label counterexample recorded as the reason for the uniqueness
-hypothesis. No additional generic classification is requested.
-
-### 4. Make the trace and coordinate formulas well typed and correctly normalized
-
-In R3, `E(b d) = (tr d / d) b` treats the matrix argument as an element of
-`1_L ⊗ M_K`, while C7 assigns ordinary ambient trace. This is wrong when
-`dim L > 1`: for `dim L = dim K = 2` and both matrix arguments the identity,
-`E(1_4) = 1_4` but `Tr(1_4)/2 = 2`. Use distinct names and the trace of the
-local `K` matrix in the averaging law.
-
-B4–B8 and `coords` apply `Anamnesis.conjDensity` to `r.F`, but that API takes
-a square `Matrix.unitaryGroup n C`; `r.F` is rectangular between different
-index types. Likewise, the planned `thetaFor_eq` multiplies matrices
-indexed by `Pi i, r.kappa i` directly with `Theta` indexed by
-`r.kappa 0 × (r.kappa 1 × r.kappa 2)`. B0's reindexing is required in the
-actual formula, not just in explanatory prose.
-
-B10's `reindexLocal` changes the indices inside each fixed role; it does
-not permute the roles. Operators and recovered states must transform by
-ambient conjugation, while Markovness and CMI are invariant under simultaneous
-transport. Write these as distinct laws.
-
-Required end state: plan a rectangular density equivalence with positivity,
-trace preservation, inverse and underlying-matrix laws; define the
-right-associated coordinate map explicitly and use it consistently in all
-bridge signatures. State the corrected local-trace averaging law and the
-transport of the ordered role assignment through the appropriate coordinate
-permutation. Attribute imported results at their real types and assign the
-missing adapters to M3.
-
-Closure evidence: consistent typed domains/codomains and computation laws,
-the identity-matrix normalization check, and reconnaissance showing the
-square-unitary and within-role limits of the imported APIs.
-
-### 5. Correct the inventory and its evidence claims
-
-The claimed absence of a matrix inner-product structure is false:
-`Matrix.toMatrixInnerProductSpace` is in
-`Mathlib/Analysis/Matrix/Order.lean`, with the compatible local seminormed
-structure; at the identity matrix it supplies the Hilbert–Schmidt pairing.
-This is not an instance to infer under an arbitrary matrix norm.
-
-The useful `Basis.piTensorProduct` in
-`LinearAlgebra/PiTensorProduct/Basis.lean` and `PiTensorProduct.finite` in
-`LinearAlgebra/PiTensorProduct/Finite.lean` are missing from the inventory.
-Together with `Module.finrank_eq_card_basis` and `Fintype.card_pi`, the
-former gives the dimension route R8 needs without constructing an iterated
-binary equivalence. Use that basis route for the dimension count.
-
-The claim that all Anamnesis inventory rows are compiled is also too broad:
-the submitted reconnaissance does not restate, for example,
-`Theta_conjDatum`, `Theta_reindexDatum`, or `fiberLiftCongr`, despite relying
-on them. The reviewer confirmed the two Theta laws exist; the issue is the
-accuracy and coverage of the submitted evidence.
-
-Required end state: record available declarations with their actual
-hypotheses, label source-inspected and compiled evidence separately, and
-qualify negative searches. Add focused compiled examples for the revised
-route's decisive existing interfaces. Do not turn reconnaissance into
-implementation or assert that a text search rules out all equivalent APIs.
-
-Closure evidence: reconciled inventory, reconnaissance and proof route;
-no unsupported absolute absence or coverage claims in the submission.
-
-## Independent verification
-
-- Fresh source resolution in an isolated directory with no package
-  checkouts: `nix develop /home/typh/dev/merismos -c lake env lean --version`
-  fetched every committed pin and reported Lean 4.33.1. The committed
-  manifest remained byte-identical.
-- After resolving sources, only dependency build caches were copied into
-  that directory. No Merismos build artifacts were copied.
-  `nix develop /home/typh/dev/merismos -c lake --rehash --wfail build`
-  freshly compiled Family, both reconnaissance modules, Status and the root;
-  3106 jobs completed with no warnings. This verifies fresh source resolution
-  and a fresh root build, not recompilation of every dependency from source.
-- `uv run scripts/controls.py`: 56/56 exact checks passed. Independent
-  symbolic probes also confirmed the corner and averaging counterexamples.
-- `nix flake check`: all seven candidate checks passed.
-- Project Lean-source scan for `sorry`, `admit`, `axiom`, `native_decide`,
-  `unsafe`, and `implemented_by`: no matches. This is a textual scan of the
-  project, not an audit of all transitive imports.
-- A disposable probe through `import Merismos` checked the API declarations
-  cited above. `#print axioms` for `Anamnesis.entropy_gap`,
-  `Anamnesis.markov_iff_cmi_eq_zero`, and
-  `Anamnesis.Models.bell_completion_isEmpty` reported only `propext`,
-  `Classical.choice`, and `Quot.sound`. This is a sampled dependency audit;
-  there are no Merismos closing theorems at M0.
-
-## Next submission
-
-Work from this REVIEW.md and close all five corrections in M0. Preserve the
-verified datum, the accepted sibling results and the full proposal scope.
-Update the durable plan and any affected reconnaissance, run the root build,
-exact controls, formatter and flake checks, and scan the submitted Lean
-sources. The source-publication issue is already closed; repeat that check
-only if dependency pins or source configuration change.
-
-Commit the implementation candidate, then rewrite REVIEW.md as
-`READY FOR REVIEW`, `Turn: reviewer`, with the exact candidate and evidence
-for every correction. Merely replying in chat is not a submission. M1 opens
-only after M0 is accepted unconditionally.
+Accept M0 as the contract and proof route, or return it with the corrections
+required. Acceptance opens M1 (spatial structure of one observable algebra)
+per PROPOSAL section 11.

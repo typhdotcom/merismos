@@ -106,6 +106,7 @@ Read Anamnesis's README and the following specific interfaces:
 | `Anamnesis/Transport/Unitary.lean` | Local-unitary covariance of comparison, `Theta`, recovery and fibers; entropy, CMI and Markov invariance |
 | `Anamnesis/Transport/Reindex.lean` | Corresponding laws for finite index relabelling |
 | `Anamnesis/Diagonal/Recovery.lean` | Classical gluing and Shannon calibration through the production quantum definitions |
+| `Anamnesis/Models/Bell.lean` | A lawful overlap datum with an empty ordinary completion fiber |
 | `Anamnesis/Status.lean` | Model of a typed claim manifest; do not import it into proof modules |
 
 Amalgam's `Function.Pullback.lift`, `fiberLiftEquiv`, and `fiberLiftCongr`
@@ -122,11 +123,11 @@ merely to preserve a narrative chain.
 Read the primary arguments, including hypotheses and proof notes:
 
 - Zanardi, Lidar and Lloyd, [*Quantum tensor product structures are
-  observable-induced*](https://arxiv.org/abs/quant-ph/0308043), particularly
+  observable-induced*](https://arxiv.org/abs/quant-ph/0308043v1), particularly
   the algebra convention in note 11, Proposition 1 and note 17. Its
   completeness axiom includes an algebraic tensor-product identification.
   Merismos must derive that identification from the conditions in section 4.
-- Zanardi, [*Virtual Quantum Subsystems*](https://arxiv.org/abs/quant-ph/0103030),
+- Zanardi, [*Virtual Quantum Subsystems*](https://arxiv.org/abs/quant-ph/0103030v2),
   particularly the discussion of tensor structures and the representation
   decomposition in equation (2). Distinguish abstract algebra isomorphism,
   concrete representation, and unitary realization.
@@ -148,6 +149,38 @@ lemma statements and select a justified implementation route. Do not assume
 the desired normal form, a matrix-unit system, or a tensor decomposition in
 the input structure to avoid proving the chain.
 
+The proof route must account for these intermediate obligations without
+using reconstruction or its uniqueness theorem upstream:
+
+1. Obtain orthogonal central sector projections and, inside each sector,
+   star-compatible matrix units `e_rs` spanning its algebra, with
+   `e_rs* = e_sr`, `e_rs e_tu = delta_st e_ru`, and the diagonal units
+   summing to the sector projection. A possible route uses spectral splitting
+   of projections and normalized intertwiners between minimal projections.
+   If using algebraic Wedderburn instead, prove the upgrade to these star
+   relations; arbitrary algebraic matrix units need not satisfy them.
+2. Put `L_j = range(e_11)` in sector `j`. Prove that
+   `v ⊗ basis_r ↦ e_r1 v` extends to a surjective isometry from
+   `L_j ⊗ C^(d_j)` onto that sector. This supplies the multiplicity
+   `m_j = dim L_j` and the actual unitary, using the supplied inner product.
+   The inverse of the assembled isometry has the orientation required of `V`.
+3. For a complete family, a central element of `a(i)` commutes with every
+   generator and hence all of `End(H)`. Apply the scalar-center case to
+   split off `a(i)`. Show the other members lie in its multiplicity algebra
+   and generate that whole algebra before recursing. Terminate on the
+   number of labels, including scalar slots.
+4. A unitary normalizing each standard factor induces a complex-linear
+   star automorphism of each full matrix algebra. Prove each is implemented
+   by a local unitary. After removing their tensor product, the residual
+   unitary commutes with all of `End(H)` and is a scalar phase, absorbable
+   into one local unitary because the label type is nonempty.
+
+Equivalent routes are allowed with an explicit dependency map. Polar
+decomposition can unitarize an invertible intertwiner between two proved
+star representations: first show `T* T` commutes with the source action,
+then use `T (T* T)^(-1/2)`. It does not turn an arbitrary algebra equivalence
+into a star equivalence without those hypotheses.
+
 ## 4. Objects and exact hypotheses
 
 Let `H` be a finite-dimensional complex Hilbert space with positive dimension.
@@ -165,6 +198,11 @@ The symbol `C1` denotes its scalar subalgebra. For a subalgebra `D`, write
 D'   = {X in End(H) | for every Y in D, XY = YX}
 Z(D) = D ∩ D'
 ```
+
+All generated algebras and joins are taken in `Alg(H)`; the empty join is
+`C1`. The algebra tensor products are over `C`, with componentwise star.
+Hilbert tensor products carry the product inner product; in finite dimension
+no additional topological completion is needed.
 
 The raw family is `a : I → Alg(H)`. Its completeness and independence predicate
 has exactly these mathematical conditions:
@@ -222,10 +260,24 @@ An abstract isomorphism type of `D` alone does not determine the `m_j`; the
 representation on the supplied `H` does. No ordering of sectors, preferred
 basis within a factor, or preferred unit vector is claimed to be canonical.
 
+Make the sector matching concrete: each normal form must identify its sector
+labels with the minimal nonzero central projections of `D`. For the matched
+projection `p_j`, prove
+
+```text
+dim_C (p_j D p_j) = d_j^2,   rank_H(p_j) = m_j d_j,
+dim_C D = sum_j d_j^2,       dim_C H = sum_j m_j d_j.
+```
+
+The corner has unit `p_j` and acts on `range(p_j)`; it is not in general a
+unital subalgebra of `End(H)` with unit `1`. These equations recover both
+positive integers from the embedded sector, including repeated block sizes.
+
 Derive the exact criterion
 
 ```text
-the algebra generated by D and D' is End(H)  ↔  Z(D) = C1.
+D ∨ D' = Z(D)',
+D ∨ D' = End(H)  ↔  Z(D) = C1.
 ```
 
 When the criterion holds there is one sector and a bipartite realization of
@@ -253,6 +305,11 @@ realization to exist. Its consequences must include:
 - If `d_i = dim K_i`, then `dim_C a(i) = d_i^2` and
   `dim_C H = product_i d_i`. Thus the dimensions are determined label by label.
 
+For `S ⊆ I`, write `a(S) = join_(i in S) a(i)`. Prove the grouped-factor
+laws `a(S)' = a(I ∖ S)`, `a(S) ∩ a(T) = a(S ∩ T)`, and
+`a(S) ∨ a(T) = a(S ∪ T)`. These supply the overlap identity used in section 8.
+They do not make `S ↦ a(S)` injective when scalar slots are present.
+
 The uniqueness endpoint concerns concrete realizations. After identifying
 matching factor dimensions, two unitaries `F, G` induce the same labelled
 embedded algebra family exactly when
@@ -267,9 +324,15 @@ that two factorizations merely have equal total dimension is insufficient.
 
 The tuple `(U_i)` need not be unique: phases on its entries can cancel in
 their tensor product. State the gauge group as the image of the tensor map
-from the product of local unitary groups. If a faithful parameterization of
-that group is exported, identify its phase kernel; do not call the action of
-the unquotiented product free.
+from the product of local unitary groups, and prove its kernel is exactly
+
+```text
+{(z_i 1_(K_i))_i | abs(z_i) = 1 for all i, product_i z_i = 1}.
+```
+
+The image acts freely on realization maps by left composition. The
+unquotiented product need not; quotient by this kernel if exporting a
+faithful parameterization. This includes one-dimensional factors.
 
 Package the result as an equivalence between tensor presentations modulo
 local unitary changes and complete labelled algebra families. At a fixed
@@ -318,6 +381,13 @@ An arbitrary choice of a factorization exists; the obstruction concerns
 equivariance and determination from the stated datum. It is not a claim that
 Lean cannot choose one noncomputably.
 
+The obstruction must quantify over every complete family at this profile:
+for each `a`, some ambient unitary moves it, even modulo label exchange.
+Use reconstruction to conjugate control 2's witness to any such `a`.
+Moving only the standard family would not rule out an invariant choice
+elsewhere. Here forgetting produces an embedded full algebra with its
+conjugation action, not a choice of matrix units or a preferred basis.
+
 The normal form of section 5 and these failure results are the contract for
 weaker data. Do not claim a classification of all refinements compatible with
 arbitrary experimental constraints, Hamiltonians or control costs.
@@ -335,8 +405,9 @@ Prove `a_AB ∩ a_BC = a_B`. These are embedded algebras in the original ambient
 system, before choosing tensor coordinates.
 
 A state on an observable algebra is a complex-linear functional that takes
-`1` to `1` and `star X * X` to a real nonnegative number for every `X`. Use an existing
-lawful interface where suitable. For a global density operator `rho`, its
+`1` to `1` and, for every `X`, takes `star X * X` to a complex number with
+zero imaginary part and nonnegative real part. Use an existing lawful
+interface where suitable. For a global density operator `rho`, its
 state is `omega_rho(X) = Tr(rho X)` with ordinary unnormalized matrix trace.
 Restriction along an algebra inclusion is the actual observation operation.
 In matrix coordinates, use Anamnesis's existing `Density` for global states.
@@ -363,6 +434,20 @@ with the actual Anamnesis marginals of `F rho F*`. This establishes the
 comparison square and an equivalence of the actual completion fibers, with
 explicit underlying-state computation laws in both directions.
 
+Export an equivalence of the whole observation datum types, with the two
+density representatives as its forward components and trace functionals as
+its inverse. Prove both round trips and that agreement of restricted
+functionals is equivalent to Anamnesis's overlap equation. As a bridge
+calibration, transport `Anamnesis.Models.bellDatum` and
+`bell_completion_isEmpty`: the intrinsic datum type must contain this datum
+while its ordinary completion fiber is empty. Reuse the existing proof.
+
+The trace normalization must be checked explicitly. For an embedding
+`X ↦ 1_m ⊗ X`, a local density `sigma` represents its state by
+`X ↦ Tr_d(sigma X)`. An ambient density extending that state is
+`(1_m / m) ⊗ sigma`; using `1_m ⊗ sigma` with ambient trace would multiply
+the state by `m`.
+
 Let `d_F` denote the resulting `Anamnesis.Datum` for an intrinsic observation
 datum `d`. Define, or construct with proved choice independence,
 
@@ -375,6 +460,13 @@ The second expression transports a lawful density operator. Prove both are
 independent of the realization of this same family, for every `d`, without
 assuming normality. Use section 6's uniqueness theorem and Anamnesis's actual
 local-unitary and reindexing transport laws.
+
+For every datum, require `recover_a(d).val = Theta_a(d) Theta_a(d)*` and
+that restriction of `recover_a(d)` to `a_BC` returns the supplied `BC`
+state. Its `AB` restriction returns the supplied `AB` state exactly when
+`Theta_a(d)` is normal, meaning `Theta_a(d) Theta_a(d)* = Theta_a(d)* Theta_a(d)`. Thus recovery is always a lawful state, but is an
+ordinary completion exactly under this criterion. The criterion does not
+decide whether some other ordinary completion exists.
 
 Similarly define `MarkovFor a rho` and `cmiFor a rho` through Anamnesis's
 existing operational and entropic definitions in a realization. Prove they
@@ -394,6 +486,11 @@ Transport the closing results through this comparison:
   `S(recover_a(d)) - S(rho) = cmiFor a rho`. Consequently the reconstructed
   state is the unique entropy maximum in that ordinary fiber.
 
+Package these laws as the actual equivalence
+`{rho // MarkovFor a rho} ≃ {d // IsStarNormal (Theta_a(d))}`, with
+restriction comparison forward and `recover_a` backward, and prove both
+underlying-value computation laws as well as the round trips.
+
 Here `S` is the existing von Neumann entropy of the ambient density operator;
 its value is independent of an ambient orthonormal-coordinate choice by
 unitary invariance.
@@ -403,6 +500,12 @@ is Anamnesis's marginal-calibrated `petzChannel`, and the representative of
 `recover_a(d)` equals its ampliation applied to the supplied `AB` state. No
 second proof of strong subadditivity or Petz equality is requested. Preserve
 all singular-state and support conventions of the imported theorem.
+
+For fixed `d`, `petzChannel(d_F)` is a linear CPTP map from `B` to `BC`.
+The rule `d ↦ recover_a(d)` depends on the supplied marginals and is not
+itself asserted to be a linear channel on observation data. Agreement of
+channel outputs on the supplied `AB` state does not establish equality of
+channels on all inputs; only claim the latter with a separate proof.
 
 Prove covariance when an ambient unitary transports both the global state
 and the embedded algebra family. Distinguish this from keeping the state
@@ -416,6 +519,14 @@ Every control must eventually be a Lean theorem through the production
 definitions. Exact exploratory arithmetic may check the proposed matrices;
 it does not establish a channel theorem, an orbit classification or an
 operational Markov verdict. No minimal-dimension claim is required.
+
+Alongside the five controls, instantiate the generic theorem at `dim H = 1`,
+at a single label, and at a profile containing scalar slots. Check that the
+single-label complete family is `End(H)` and that repeated scalar members
+are allowed. To check the independence of the two raw hypotheses, the
+two-label family `(End(C^2), End(C^2))` generates the full algebra but fails
+pairwise commutation. Control 3 gives the converse failure. These are API
+boundary checks, not additional classification projects.
 
 ### Control 1 — A complete family really reconstructs its factors
 
@@ -496,9 +607,14 @@ diagonal, and its reconstruction is
 (|000><000| + |111><111|) / 2.
 ```
 
-Prove this through production recovery. Pulling it back by `G*` gives an
-ambient reconstructed state different from `rho`, whereas reconstruction
-for `a` returns `rho`. Thus a change of embedded family can change the
+Prove this through production recovery. Pulling it back by `G*` gives
+
+```text
+recover_b(compare_b(rho)) = (|000><000| + |100><100|) / 2,
+```
+
+an ambient state different from `rho`, whereas reconstruction for `a`
+returns `rho`. Thus a change of embedded family can change the
 recovery answer even when the ambient state and full operator algebra stay
 fixed. This is compatible with invariance under a simultaneous transport of
 state and family.
@@ -580,7 +696,12 @@ normal form, reconstruction and the normalizer theorem. Resolve the
 algebraic-versus-unitary gap explicitly. Check the control matrices in exact
 arithmetic. Create the single REVIEW artifact and submit the precise candidate.
 Closure is a building package and a concrete justified plan, not a claim
-that the future Merismos theorems have already been proved.
+that the future Merismos theorems have already been proved. Demonstrate
+dependency resolution and a fresh root build without unversioned sibling
+sources. Pinned dependency caches may be used; prebuilt Merismos artifacts
+must not substitute for compiling the candidate. Every missing proof ingredient
+in PLAN must have a proposed statement, hypotheses, proof argument and owning
+milestone; a declaration search alone does not justify feasibility.
 
 ### M1 — Spatial structure of one observable algebra
 

@@ -1,0 +1,6 @@
+[marketplaces.typh-plugins]
+source_type = "git"
+source = "https://git.typh.com/typh/claude-config.git"
+
+[plugins."common@typh-plugins"]
+enabled = true

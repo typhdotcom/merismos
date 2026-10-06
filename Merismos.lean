@@ -8,6 +8,12 @@ import Merismos.Algebra.Factor
 import Merismos.Algebra.Inner
 import Merismos.Algebra.Invariant
 import Merismos.Algebra.NormalForm
+import Merismos.Bridge.Closing
+import Merismos.Bridge.Coordinates
+import Merismos.Bridge.Covariance
+import Merismos.Bridge.Independence
+import Merismos.Bridge.Observation
+import Merismos.Bridge.State
 import Merismos.Family
 import Merismos.Family.Coordinates
 import Merismos.Family.Multiplication
@@ -18,9 +24,11 @@ import Merismos.Forgetting
 import Merismos.Models.BlockPair
 import Merismos.Models.Boundary
 import Merismos.Models.Cnot
+import Merismos.Models.Ghz
 import Merismos.Models.Multiplicity
 import Merismos.Models.Pair
 import Merismos.Models.QubitQutrit
+import Merismos.Models.ThreeQubit
 import Merismos.Recon.Anamnesis
 import Merismos.Recon.Mathlib
 import Merismos.Status

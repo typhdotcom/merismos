@@ -141,7 +141,7 @@ theorem Realization.conjAlg_eq (r : Realization a) (i : I) :
   conjAlg_eq_of_image_eq _ (r.local_eq i)
 
 /-- A realization from a unitary map that carries each member onto its local factor algebra. -/
-def Realization.mk' (κ : I → Type) [∀ i, Fintype (κ i)] [∀ i, DecidableEq (κ i)]
+abbrev Realization.mk' (κ : I → Type) [∀ i, Fintype (κ i)] [∀ i, DecidableEq (κ i)]
     [∀ i, Nonempty (κ i)] (F : UnitaryMap (∀ i, κ i) n)
     (h : ∀ i, conjAlg F (a i) = LocalAlgebra κ i) : Realization a where
   κ := κ
@@ -184,7 +184,7 @@ theorem Realization.card_eq_profile (r : Realization a) (i : I) :
 
 /-- **Relabelling.** For `σ : I' ≃ I`, label `i'` of `a ∘ σ` is carried by coordinate `σ i'`,
 through `(Equiv.piCongrLeft κ σ).symm`. -/
-def Realization.relabel {I' : Type} [Fintype I'] [DecidableEq I'] (r : Realization a)
+abbrev Realization.relabel {I' : Type} [Fintype I'] [DecidableEq I'] (r : Realization a)
     (σ : I' ≃ I) : Realization (a ∘ σ) :=
   Realization.mk' (fun i' => r.κ (σ i'))
     ((UnitaryMap.ofEquiv (Equiv.piCongrLeft r.κ σ).symm).comp r.toUnitaryMap) fun i' => by
@@ -213,7 +213,7 @@ theorem Realization.relabel_F {I' : Type} [Fintype I'] [DecidableEq I'] (r : Rea
   rfl
 
 /-- **Ambient covariance.** If `F` realizes `a`, then `F U*` realizes `i ↦ U a(i) U*`. -/
-def Realization.conj (r : Realization a) (U : UnitaryMap n n) :
+abbrev Realization.conj (r : Realization a) (U : UnitaryMap n n) :
     Realization (fun i => conjAlg U (a i)) :=
   Realization.mk' r.κ (r.toUnitaryMap.comp U.symm) fun i => by
     rw [← conjAlg_comp, show (r.toUnitaryMap.comp U.symm).comp U = r.toUnitaryMap by

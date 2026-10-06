@@ -39,6 +39,10 @@ def triple (κ : Fin 3 → Type) : (∀ i, κ i) ≃ κ 0 × (κ 1 × κ 2) wher
 @[simp]
 theorem triple_apply (κ : Fin 3 → Type) (x : ∀ i, κ i) : triple κ x = (x 0, (x 1, x 2)) := rfl
 
+@[simp]
+theorem triple_symm_mk {κ : Fin 3 → Type} (x : ∀ i, κ i) : (triple κ).symm (x 0, (x 1, x 2)) = x :=
+  (triple κ).symm_apply_apply x
+
 section Tensor
 
 variable {κ : Fin 3 → Type} [∀ i, Fintype (κ i)] [∀ i, DecidableEq (κ i)]

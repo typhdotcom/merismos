@@ -205,7 +205,7 @@ theorem conjAlg_induced (F : UnitaryMap (∀ i, κ i) n) (i : I) :
   conjAlg_conjAlg_symm F
 
 /-- A coordinate map realizes the family it induces. -/
-def Realization.ofUnitaryMap (F : UnitaryMap (∀ i, κ i) n) : Realization (induced F) :=
+abbrev Realization.ofUnitaryMap (F : UnitaryMap (∀ i, κ i) n) : Realization (induced F) :=
   Realization.mk' κ F (conjAlg_induced F)
 
 theorem Realization.ofUnitaryMap_F (F : UnitaryMap (∀ i, κ i) n) :

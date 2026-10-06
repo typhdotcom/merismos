@@ -111,6 +111,10 @@ def kronecker {m' n' : Type} [Fintype m'] [Fintype n'] [DecidableEq m'] [Decidab
 @[simp] theorem comp_val (G : UnitaryMap l m) (F : UnitaryMap m n) :
     (G.comp F).val = G.val * F.val := rfl
 
+theorem comp_assoc {k : Type} [Fintype k] [DecidableEq k] (H : UnitaryMap k l)
+    (G : UnitaryMap l m) (F : UnitaryMap m n) : (H.comp G).comp F = H.comp (G.comp F) :=
+  UnitaryMap.ext (Matrix.mul_assoc _ _ _)
+
 @[simp] theorem symm_val (F : UnitaryMap m n) : F.symm.val = F.valᴴ := rfl
 
 @[simp] theorem id_val : (UnitaryMap.id n).val = 1 := rfl

@@ -165,6 +165,16 @@ theorem eq_tensorUnitary_of_conjAlg_eq [Nonempty I] (W : UnitaryMap (∀ i, κ i
   · subst hj; simp [w]
   · simp [update_of_ne hj]
 
+/-- **The normalizer theorem, both directions.** With nonempty labels, a unitary of the product
+coordinates preserves every local factor algebra exactly when it is a tensor product of local
+unitaries. -/
+theorem conjAlg_localAlgebra_iff [Nonempty I] (W : UnitaryMap (∀ i, κ i) (∀ i, κ i)) :
+    (∀ i, conjAlg W (LocalAlgebra κ i) = LocalAlgebra κ i) ↔
+      ∃ u : ∀ i, unitaryGroup (κ i) ℂ, W.val = tensorUnitary u := by
+  refine ⟨eq_tensorUnitary_of_conjAlg_eq W, fun ⟨u, hu⟩ i => ?_⟩
+  rw [show W = UnitaryMap.ofUnitary (tensorUnitary u) from UnitaryMap.ext hu,
+    conjAlg_tensorUnitary]
+
 end Local
 
 section Induced
@@ -439,6 +449,11 @@ theorem induced_comp_symm (F : UnitaryMap (∀ i, κ i) n) (U : UnitaryMap n n) 
 /-- Ambient conjugation acts on complete families of profile `κ`. -/
 def CompleteFamilies.conj (U : UnitaryMap n n) (a : CompleteFamilies κ n) : CompleteFamilies κ n :=
   ⟨fun i => conjAlg U (a.val i), a.2.1.conj U, fun i => by rw [finrank_conjAlg, a.2.2 i]⟩
+
+theorem reconstructionEquiv_comp_symm [Nonempty I] [Nonempty n] (F : UnitaryMap (∀ i, κ i) n)
+    (U : UnitaryMap n n) :
+    reconstructionEquiv κ n ⟦F.comp U.symm⟧ = (reconstructionEquiv κ n ⟦F⟧).conj U :=
+  Subtype.ext (induced_comp_symm F U)
 
 variable {I' : Type} [Fintype I'] [DecidableEq I']
 

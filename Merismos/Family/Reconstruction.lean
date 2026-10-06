@@ -32,6 +32,16 @@ theorem Alg.eq_of_isEmpty [IsEmpty n] (D E : Alg n) : D = E := by
   rw [Subsingleton.elim X 1]
   exact ⟨fun _ => one_mem E, fun _ => one_mem D⟩
 
+theorem Alg.finrank_top : finrank ℂ (⊤ : Alg n) = Fintype.card n ^ 2 := by
+  change finrank ℂ ((⊤ : Alg n).toSubalgebra) = _
+  rw [StarSubalgebra.top_toSubalgebra, LinearEquiv.finrank_eq Subalgebra.topEquiv.toLinearEquiv,
+    finrank_matrix, finrank_self, mul_one, sq]
+
+theorem Alg.finrank_bot [Nonempty n] : finrank ℂ (⊥ : Alg n) = 1 := by
+  change finrank ℂ ((⊥ : Alg n).toSubalgebra) = 1
+  rw [StarSubalgebra.bot_toSubalgebra]
+  exact Subalgebra.finrank_bot
+
 namespace Family
 
 variable {I : Type} (a : Family I n)
@@ -60,6 +70,11 @@ theorem Commuting.join_le_commutant (h : a.Commuting) {S T : Set I} (hST : Disjo
   iSup₂_le fun j hj => le_commutant_comm.1 <| iSup₂_le fun i hi X hX =>
     mem_commutant.2 fun Y hY =>
       h j i (fun hji => Set.disjoint_left.1 hST hi (hji ▸ hj)) Y hY X hX
+
+variable (a) in
+/-- The dimension profile read from the members: `dᵢ = √(dim_ℂ a(i))`. -/
+noncomputable def profile (i : I) : ℕ :=
+  Nat.sqrt (finrank ℂ (a i))
 
 theorem IsComplete.commuting (h : a.IsComplete) : a.Commuting := h.1
 
@@ -163,9 +178,9 @@ theorem Realization.card_eq_prod (r : Realization a) :
   rw [card_eq_of_unitary r.star_mul_self r.mul_star_self, Fintype.card_pi]
 
 /-- The factor dimensions are recovered from the members: `dᵢ = √(dim_ℂ a(i))`. -/
-theorem Realization.card_eq_sqrt (r : Realization a) (i : I) :
-    Fintype.card (r.κ i) = Nat.sqrt (finrank ℂ (a i)) := by
-  rw [r.finrank_member, Nat.sqrt_eq']
+theorem Realization.card_eq_profile (r : Realization a) (i : I) :
+    Fintype.card (r.κ i) = a.profile i := by
+  rw [Family.profile, r.finrank_member, Nat.sqrt_eq']
 
 /-- **Relabelling.** For `σ : I' ≃ I`, label `i'` of `a ∘ σ` is carried by coordinate `σ i'`,
 through `(Equiv.piCongrLeft κ σ).symm`. -/

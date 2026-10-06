@@ -148,6 +148,8 @@ import Merismos
 #print axioms Merismos.entropy_eq_recoverFor_iff
 #print axioms Merismos.recoverFor_eq_channel
 #print axioms Merismos.isChannel_petzChannel_for
+#print axioms Merismos.petzChannel_for_eq_candidate_of_support
+#print axioms Merismos.petzChannel_for_gamma
 #print axioms Merismos.compareObs_conj
 #print axioms Merismos.thetaFor_conj
 #print axioms Merismos.recoverFor_conj

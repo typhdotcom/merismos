@@ -11,14 +11,14 @@ the parts of a finite quantum system. Its question is:
 complete labelled observable-algebra families, uniqueness up to the stated
 coordinate symmetries, sector and multiplicity structure for a single
 algebra, and exact controls for information lost by forgetting the family.
-The planned bridge to Anamnesis identifies restriction of observable states
-with its actual marginal comparison and recovery theory.
+The bridge to Anamnesis identifies restriction of observable states with its
+actual marginal comparison and recovery theory.
 
 ## Built status
 
-M0–M2 are accepted. The spatial structure of one observable algebra and the
-reconstruction of labelled tensor factors are proved. The bridge to
-Anamnesis (M3) is not yet proved.
+M0–M2 are accepted; M3 is implemented and under review. The spatial
+structure of one observable algebra, the reconstruction of labelled tensor
+factors, and the bridge to Anamnesis are proved.
 
 `Merismos/Family.lean` defines the datum in finite matrix coordinates: an
 observable algebra is a `StarSubalgebra ℂ (Matrix n n ℂ)`, `commutant` and
@@ -94,8 +94,8 @@ reconstruction back; each fiber is one orbit. Ambient conjugation, relabelling
 `Equiv.piCongrRight`) are covariant, and forgetting labels adds exactly the
 permutation operators of equally dimensioned slots.
 
-The models in `Merismos/Models/` are controls 1, 2 and 4 and the boundary
-cases. Control 1 is the qubit–qutrit pair with its round trip. Control 2 is
+The models in `Merismos/Models/` include controls 1, 2 and 4 and the
+boundary cases. Control 1 is the qubit–qutrit pair with its round trip. Control 2 is
 CNOT, with `C (X ⊗ 1) C* = X ⊗ X` and `C (1 ⊗ Z) C* = Z ⊗ Z`; the conjugated
 pair differs from the standard one even after exchanging labels. Control 4
 has `(m, d) = (4, 2)` for `M₂ ⊗ 1₄`, which every `1 ⊗ V` fixes pointwise,
@@ -107,6 +107,33 @@ dimension one, and the empty-label counterexample to uniqueness.
 `(2, 2)`. Every complete `(2, 2)` family is moved by some ambient unitary,
 even modulo label exchange, so no choice from the full algebra is
 equivariant.
+
+`Merismos/Bridge/` is the bridge for three ordered roles `A, B, C` of a
+complete family. A state on a star algebra is a normalized positive linear
+functional; restricting states on `a_AB = a 0 ∨ a 1` and `a_BC = a 1 ∨ a 2`
+to their overlap `a_B` gives the observation datum `ObsDatum a`, and
+`compareObs` restricts a global density. In any realization, each role
+algebra is a full matrix algebra (`roleEquiv`), every state on it has a
+unique density representative, restriction to `a_B` is the partial trace,
+and `obsDatumEquiv` identifies `ObsDatum a` with Anamnesis's `Datum`,
+matching `compareObs` with `compare` after `ρ ↦ F_tri ρ F_tri*`
+(`completionEquiv` on fibers). `thetaFor`, `recoverFor`, `MarkovFor` and
+`cmiFor` are Anamnesis's `Theta`, `recover`, `Markov` and `cmi` in a chosen
+realization, and agree with every realization, because two realizations
+differ by a profile matching and local unitaries. Anamnesis's closing
+results transport: recovery reproduces `d_BC`, reproduces `d_AB` exactly
+when `Θ` is normal, Markov states correspond to normal data, the entropy gap
+is the conditional mutual information, and recovery is the Petz channel on
+the observed `AB` density. Ambient conjugation and role permutation are
+separate transport laws. The Bell datum is a lawful observation of the
+standard three-qubit family with no completion.
+
+Control 5 (`Merismos/Models/Ghz.lean`) fixes `|000⟩` and two complete
+three-qubit families. In standard coordinates it is Markov with zero
+conditional mutual information and recovered exactly. In the family
+transported by `G = CNOT_AC CNOT_AB (H ⊗ 1)`, its coordinates are GHZ, the
+conditional mutual information is `log 2`, it is not Markov, and recovery
+returns `(|000⟩⟨000| + |100⟩⟨100|)/2 ≠ |000⟩⟨000|`.
 
 `Merismos/Status.lean` restates these results at their full hypotheses.
 `nu tasks.nu axioms` prints the axioms of the closing theorems: `propext`,

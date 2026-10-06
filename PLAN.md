@@ -7,16 +7,16 @@ form, reconstruction and the normalizer theorem, the planned signatures, and
 the exact control calculations. PROPOSAL.md owns the contract, README.md
 describes the built results, and `REVIEW.md` carries the coordination state.
 
-Built status at this revision: M0–M2 accepted. The compiled content is the
-algebra datum, the completeness predicate, the realization structure
-(`Merismos/Family.lean`), the spatial
-structure of one algebra (`Merismos/Algebra/`), reconstruction, the
-multiplication isomorphism, uniqueness and the reconstruction equivalence
+Built status at this revision: M0–M2 accepted, M3 implemented and under
+review. The compiled content is the algebra datum, the completeness predicate,
+the realization structure (`Merismos/Family.lean`), the spatial structure of
+one algebra (`Merismos/Algebra/`), reconstruction, the multiplication
+isomorphism, uniqueness and the reconstruction equivalence
 (`Merismos/Family/`), the forgetting obstruction (`Merismos/Forgetting.lean`),
-controls 1–4 and the boundary cases (`Merismos/Models/`), two reconnaissance
-modules, and the Status manifest. Routes S, R, N and F below describe the
-compiled proofs. Every lemma named under route B is an M3 obligation, not a
-result.
+the observation and recovery bridge to Anamnesis (`Merismos/Bridge/`),
+controls 1–5 and the boundary cases (`Merismos/Models/`), two reconnaissance
+modules, and the Status manifest. Routes S, R, N, F and B below describe the
+compiled proofs.
 
 ## Pinned revisions
 
@@ -200,14 +200,16 @@ Sectors are identified with the minimal nonzero central projections
 
 ### C7 — States, restriction, and trace normalization
 
-A state on an observable algebra `A : Alg n` is `ω : A →ₗ[ℂ] ℂ` with `ω 1 = 1`
-and `ω (star X * X)` real and nonnegative. Restriction along `A ≤ B` is
+A state on a complex star algebra (in particular an observable algebra
+`A : Alg n`, as a type) is `ω : A →ₗ[ℂ] ℂ` with `ω 1 = 1` and
+`0 ≤ ω (star X * X)` in the complex order, i.e. real and nonnegative. Restriction along `A ≤ B` is
 precomposition with `StarSubalgebra.inclusion`. The global state of a density
 `ρ` is `X ↦ (ρ * X).trace` with ordinary trace on `Matrix n n ℂ`. Every
 density-representative statement is on the factor coordinates `κ 0 × κ 1`
 etc. of a realization, with ordinary trace there; an ambient density
 extending a local state `σ` is `(1/m) 1ₘ ⊗ σ`, never `1ₘ ⊗ σ`. This is
-Anamnesis's convention and route B never renormalizes.
+Anamnesis's convention (`uniformExtension`, `trace_uniformExtension_mul`)
+and route B never renormalizes.
 
 Traces of local factors are always written with their space: in the
 averaging law `E(W) = (1 / card K) • Σ_{r s} (1 ⊗ E_rs) W (1 ⊗ E_sr)` of
@@ -301,7 +303,7 @@ PROPOSAL section 10 names them and because the
 | `AlgEquiv.ofBijective` ✓, `StarAlgEquiv.ofAlgEquiv` ✓ | `Algebra/Algebra/Equiv.lean:558`, `Algebra/Star/StarAlgHom.lean:862` | `ofBijective (f : A →ₐ[R] B) (hf : Bijective f) : A ≃ₐ[R] B`; `ofAlgEquiv (f : A ≃ₐ[R] B) (map_star : ∀ x, f (star x) = star (f x)) : A ≃⋆ₐ[R] B` with `ofAlgEquiv f map_star x = f x`; the compiled packaging of R8 uses `StarAlgEquiv.ofBijective` on the star-algebra map directly |
 | `Equiv.prodAssoc` ✓ | `Logic/Equiv/Prod.lean:101` | `(α × β) × γ ≃ α × (β × γ)`; reindexes `X ⊗ₖ 1_C` to right-associated coordinates, as in Anamnesis's `extC` (B3) |
 | `Equiv.piCongrRight` ✓ | `Logic/Equiv/Basic.lean:143` | `(F : ∀ a, β₁ a ≃ β₂ a) : (∀ a, β₁ a) ≃ ∀ a, β₂ a`, `x ↦ fun a => F a (x a)`; profile matching inside each factor (C5, B7) |
-| `Equiv.piCongrLeft` ✓, `piCongrLeft_symm_apply` ✓ | `Logic/Equiv/Basic.lean:847,859` | `piCongrLeft P e : (∀ a, P (e a)) ≃ ∀ b, P b` for `e : α ≃ β`; `(piCongrLeft P e).symm g a = g (e a)`; relabelling uses the `symm`, `x ↦ fun i' => x (σ i')` (C8, N6, N7, B10b) |
+| `Equiv.piCongrLeft` ✓, `piCongrLeft_symm_apply` ✓ | `Logic/Equiv/Basic.lean:847,859` | `piCongrLeft P e : (∀ a, P (e a)) ≃ ∀ b, P b` for `e : α ≃ β`; `(piCongrLeft P e).symm g a = g (e a)`; relabelling uses the `symm`, `x ↦ fun i' => x (σ i')` (C8, N6, N7, B10) |
 
 ### Anamnesis and Amalgam
 
@@ -406,14 +408,14 @@ milestone.
 | 6 | ambient and label covariance, permutation freedom | `induced_comp_symm`, `Realization.conj`, `Realization.relabel`, `induced_relabelMap`, `exists_perm_iff`, `permutes_localAlgebra_iff` | N6, N7 | PROVED, M2 |
 | 7 | `forget` returns `⊤`; not injective at profile `(2,2)` | `IsComplete.forget_eq_top`, `forget_not_injective` | F1 | PROVED, M2 |
 | 7 | equivariant-choice obstruction | `exists_unitary_moves`, `no_equivariant_choice` | F2 | PROVED, M2 |
-| 8 | states, restriction, observation datum, comparison | `State`, `restrict`, `ObsDatum`, `compareObs` | B1–B2 | LOCAL, M3 |
-| 8 | rectangular density transport | `Density.conjRect` and its laws | B3' | LOCAL, M3 |
-| 8 | unique density representatives, marginal identification | `State.density`, `density_restrict_eq_marginal` | B3–B4 | LOCAL, M3 |
-| 8 | datum equivalence, fiber equivalence, Bell calibration | `obsDatumEquiv`, `completionEquiv`, `bell_obs` | B5, B9 | LOCAL, M3 |
-| 8 | `Theta_a`, `recover_a`, `MarkovFor`, `cmiFor` and their independence | `thetaFor`, `recoverFor`, `MarkovFor`, `cmiFor`, `*_eq`, `*_iff` | B6–B7 | LOCAL-HEAVY, M3 |
-| 8 | transported closing results, channel content | `markovEquivFor`, `entropy_gap_for`, `recoverFor_eq_channel` | B8 | LOCAL, M3 |
-| 8 | ambient covariance and role permutation as distinct laws | `*_conj`, `coords_reindex` | B10 | LOCAL, M3 |
-| 9 | controls 1–5 and the boundary instances | `Models/*` | see [Exact control calculations](#exact-control-calculations) | PROVED: M1 (control 3), M2 (1, 2, 4, boundary); M3 (5) |
+| 8 | states, restriction, observation datum, comparison, overlap law | `State`, `State.restrict`, `ObsDatum`, `compareObs`, `IsComplete.roleAB_inf_roleBC` | B1–B2 | PROVED, M3 |
+| 8 | rectangular density transport and its agreements | `Density.conjRect`, `conjRect_ofUnitary`, `conjRect_ofEquiv`, `vonNeumannEntropy_conjRect` | B0, B3' | PROVED, M3 |
+| 8 | unique density representatives, marginal identification, normalization | `State.densityEquiv`, `Realization.repAB_eq_iff` (and `BC`, `B`), `repAB_compareObs`, `trace_uniformExtension_mul` | B3–B4 | PROVED, M3 |
+| 8 | datum equivalence, overlap equation, fiber equivalence, Bell calibration | `obsDatumEquiv`, `restrict_eq_iff_overlap`, `completionEquiv`, `Models.bellObs_completion_isEmpty` | B5, B9 | PROVED, M3 |
+| 8 | `Theta_a`, `recover_a`, `MarkovFor`, `cmiFor` and their independence | `thetaFor`, `recoverFor`, `MarkovFor`, `cmiFor`, `thetaFor_eq`, `recoverFor_eq`, `markovFor_iff`, `cmiFor_eq` | B6–B7 | PROVED, M3 |
+| 8 | transported closing results, channel content | `recoverFor_val`, `compareObs_recoverFor_fst_iff`, `markovEquivFor`, `entropy_gap_for`, `recoverFor_eq_channel` | B8 | PROVED, M3 |
+| 8 | ambient covariance and ordered-role transport as distinct laws | `thetaFor_conj`, `recoverFor_conj`, `markovFor_conj`, `cmiFor_conj`, `permute_apply`, `relabel_coords` | B10 | PROVED, M3 |
+| 9 | controls 1–5 and the boundary instances | `Models/*` | see [Exact control calculations](#exact-control-calculations) | PROVED: M1 (control 3), M2 (1, 2, 4, boundary), M3 (5) |
 | 12 | Status manifest, axiom audit | `Merismos/Status.lean`, `REVIEW.md` | — | M0 started, every milestone |
 
 ## The algebraic-versus-unitary gap
@@ -452,9 +454,7 @@ classify `D`.
 
 ## Proof route
 
-Routes S (M1), R, N and F (M2) are compiled. Every lemma in route B is a
-planned statement with hypotheses, a proof argument, its dependencies, its
-API status, and its owning milestone. Lemma labels are referenced from the
+Routes S (M1), R, N and F (M2) and B (M3) are compiled. Lemma labels are referenced from the
 obligation map and from the risks. Ambient variables are those of C1–C5;
 PROPOSAL section 11 keeps unproved signatures in documentation.
 
@@ -777,157 +777,135 @@ make `c ⊤` fixed modulo label exchange by every `U`, contradicting
 
 ### (B) The physical bridge (M3)
 
-**B0 — Three-label coordinates.** `triple κ : (Π i : Fin 3, κ i) ≃ κ 0 × (κ 1 × κ 2)`
-of C4, with `triple κ x = (x 0, (x 1, x 2))`; for `r : Realization a`,
-`r.Ftri := Matrix.reindex (triple r.κ) (Equiv.refl n) r.F`, which satisfies
-`r.Ftriᴴ * r.Ftri = 1` and `r.Ftri * r.Ftriᴴ = 1`. Transport of `embedAt` to
-Anamnesis's `extA`, `extB`, `extC` (`Extension.lean`) and of `tensorUnitary`
-to `localUnitary U V W`: `reindex (triple κ) (triple κ) (tensorUnitary u) = localUnitary (u 0) (u 1) (u 2)`.
-The index types `r.κ 0`, `r.κ 1`, `r.κ 2` carry the instances of
-`Realization` directly, so `Density (r.κ 0 × r.κ 1)` etc. typecheck without
-casts. LOCAL.
+Compiled (`Merismos/Bridge/`, `Models/ThreeQubit.lean`, `Models/Ghz.lean`).
+Input: `a : Family (Fin 3) n` with ordered roles `A, B, C`; the closing results
+take `h : a.IsComplete` and `[Nonempty n]`. The M0 plan's route is kept,
+with one change: representatives go through a star-algebra equivalence of
+each role algebra with a full matrix algebra (`roleEquiv`) and a single trace
+duality on full matrix algebras, instead of three separate nondegeneracy
+arguments; and independence of the realization is one change-of-coordinates
+lemma (`localEquiv` after `localUnitary`) instead of two passes.
 
-**B1 — States and restriction.** `State A` for `A : Alg n` as in C7;
-`restrict (h : A ≤ B) : State B → State A`; `State.ofDensity ρ : State ⊤`
-and its restrictions; restriction is functorial and commutes: the square
-`a_AB ≥ a_B ≤ a_BC` gives
-`restrict (a_B ≤ a_AB) ∘ restrict (a_AB ≤ ⊤) = restrict (a_B ≤ a_BC) ∘ restrict (a_BC ≤ ⊤)`.
-`a_AB ⊓ a_BC = a_B` is R2's grouped law `IsComplete.join_inf_join` for `S = {A, B}`, `T = {B, C}`. LOCAL.
+**B1 — States and restriction** (`Bridge/State.lean`, `Bridge/Observation.lean`).
+`State A` for a complex star algebra `A` is a linear functional with
+`ω 1 = 1` and `0 ≤ ω (X* X)` in the complex order (zero imaginary part,
+nonnegative real part). `State.comap f` precomposes with a star-algebra map;
+`State.restrict h` is `comap (StarSubalgebra.inclusion h)` and
+`State.restrictTo D` is `comap D.subtype` from `State (Matrix n n ℂ)`;
+`restrict_restrict` and `restrict_restrictTo` are the composition laws.
+Polarization gives `State.apply_star : ω (X*) = conj (ω X)`.
+`State.ofDensity ρ` is `X ↦ Tr (ρ X)`. On a full matrix algebra,
+`State.densityEquiv : State (Matrix k k ℂ) ≃ Density k`: the representative is
+`ρ i j = ω (E_ji)`, Hermitian by `apply_star`, positive by testing on
+`X = e_{i₀} x*`, with `apply_eq_trace_density` and uniqueness
+`density_eq_of_trace` (Anamnesis `eq_of_trace_mul_eq`). The overlap law
+`IsComplete.roleAB_inf_roleBC` is R2's `join_inf_join` for `{0,1}`, `{1,2}`.
 
-**B2 — Observation datum and comparison.** `ObsDatum a := Function.Pullback (restrict : State a_AB → State a_B) (restrict : State a_BC → State a_B)`
-and `compareObs a := Function.Pullback.lift (restrict ∘ ofDensity) (restrict ∘ ofDensity) (B1 square)`;
-`ObsCompletion a d := {ρ // compareObs a ρ = d}` with `fiberLiftEquiv`. LOCAL,
-Amalgam AVAILABLE.
+**B2 — Observation datum and comparison.** `ObsDatum a` is
+`Function.Pullback (restrict a.roleB_le_roleAB) (restrict a.roleB_le_roleBC)`
+on arbitrary states of `a_AB = a 0 ⊔ a 1` and `a_BC = a 1 ⊔ a 2`;
+`compareObs a := Function.Pullback.lift (restrictTo a_AB ∘ ofDensity) (restrictTo a_BC ∘ ofDensity) _`, and `ObsCompletion a d` its fiber.
 
-**B3' — Rectangular density transport.** For index types `ι κ` and
-`F : Matrix κ ι ℂ` with `Fᴴ * F = 1` and `F * Fᴴ = 1`, define
-`Density.conjRect F : Density ι ≃ Density κ`, `ρ ↦ ⟨F * ρ.val * Fᴴ, _, _⟩`
-with inverse `Fᴴ`. Positivity is `Matrix.PosSemidef.mul_mul_conjTranspose_same`
-(rectangular `B = F`); unit trace is `trace_mul_comm` with `Fᴴ F = 1`; the
-two inverse laws use `Fᴴ F = 1` and `F Fᴴ = 1`; the underlying-matrix law is
-`(conjRect F ρ).val = F * ρ.val * Fᴴ`. For square `F ∈ unitaryGroup ι ℂ` it
-agrees with Anamnesis's `conjDensity`, and for `F = reindex e (refl) 1` with
-`e : ι ≃ κ` it agrees with `reindexDensity e`; both agreements are proved as
-lemmas so that the imported transport theorems (stated for square unitaries
-and for within-role index equivalences) apply after these identifications.
-The coordinates of an ambient state in a realization are
-`coords r ρ := Density.conjRect r.Ftri ρ : Density (r.κ 0 × (r.κ 1 × r.κ 2))`.
-Dependencies: `mul_mul_conjTranspose_same` ✓, `conjDensity_val` ✓,
-`reindexDensity_val` ✓. LOCAL.
+**B0 — Three-label coordinates** (`Bridge/Coordinates.lean`).
+`triple κ x = (x 0, (x 1, x 2))` with inverse by `Fin.cons`;
+`tensorMatrix_triple : (⨂ M).submatrix (triple κ).symm (triple κ).symm = M 0 ⊗ₖ (M 1 ⊗ₖ M 2)`. `r.tri = ofEquiv (triple r.κ) ∘ r.F` and
+`r.Ftri_eq : r.Ftri = reindex (triple r.κ) (refl n) r.F`. In these
+coordinates `a_B` is the range of `extB` (`conjAlg_tri_B`); `a_BC = (a_A)'`
+is the range of `extA` (`conjAlg_tri_BC`, from `commutant_kroneckerLeft`);
+`a_AB = (a_C)'` is the range of `extC` (`conjAlg_tri_AB`, through the
+associator). `roleEquiv` turns each into a star-algebra equivalence
+`r.roleAB : M_{A×B} ≃⋆ₐ a_AB`, `r.roleBC`, `r.roleB` with
+`r.roleAB X = F_tri* (extC X) F_tri` etc.
 
-**B3 — Density representatives.** For a realization `r` and a state `ω` on
-`a_AB`, there is a unique `Density (r.κ 0 × r.κ 1)` with
-`ω (r.Ftriᴴ * extC X * r.Ftri) = (ρ_AB * X).trace` for all
-`X : Matrix (r.κ 0 × r.κ 1) (r.κ 0 × r.κ 1) ℂ`. Here Anamnesis's
-`extC X = Matrix.reindex (Equiv.prodAssoc A B C) (Equiv.prodAssoc A B C) (X ⊗ₖ 1)` ✓
-carries `X ⊗ₖ 1` from `(A × B) × C` to `A × (B × C)`, the associator pointing
-from source to target. Likewise for `BC` with `extA Y` and for `B` with
-`extB Z`, both reindex-free. Proof: the trace pairing on
-`Matrix k k ℂ` is nondegenerate, so every linear functional is
-`X ↦ (ρ X).trace` for a unique `ρ`; `ω 1 = 1` gives unit trace; positivity of
-`ω` on `X* X` gives `ρ` positive semidefinite by testing on rank-one
-`X = v w*`; the identification of `a_AB` with `M_{κ0×κ1} ⊗ 1` in
-right-associated coordinates is `Realization.conjAlg_eq` (R0) with B0. Covers arbitrary lawful local
-functionals with no global completion. LOCAL.
+**B3' — Rectangular density transport.** `Density.conjRect F`, an equivalence
+`ρ ↦ F ρ F*` with inverse `σ ↦ F* σ F` for `F : UnitaryMap m n`, with
+`conjRect_val`, `conjRect_symm_val`, `conjRect_comp`, agreement with
+`conjDensity` (`conjRect_ofUnitary`) and `reindexDensity`
+(`conjRect_ofEquiv`), and `vonNeumannEntropy_conjRect` (split `F` as a square
+unitary after a reindexing). `r.coords := Density.conjRect r.tri`.
 
-**B4 — Marginal identification.** For `ρ` global, the representative of the
-restriction of `ofDensity ρ` to `a_AB` is `marginalAB (coords r ρ)`, by
-`trace_traceRight_mul` and its `traceC` form; similarly `BC` and `B`. The
-partial traces are those of Anamnesis on `r.κ 0 × (r.κ 1 × r.κ 2)`. LOCAL,
-Anamnesis AVAILABLE for the trace laws.
+**B3 — Density representatives.** `r.repAB : State a_AB ≃ Density (A × B)` is
+`State.congr r.roleAB` followed by `densityEquiv`; likewise `repBC`, `repB`.
+`repAB_trace : ω (r.roleAB X) = Tr (ρ_AB X)` for every local `X` and
+`repAB_eq_iff` is uniqueness, for arbitrary states including data with no
+completion. Restriction to `a_B` is the partial trace
+(`repB_restrict_AB`, `repB_restrict_BC`, by `extB = extC (1 ⊗ ·)` and
+`extB = extA (· ⊗ 1)` with `trace_traceLeft_mul`, `trace_traceRight_mul`),
+so `restrict_eq_iff_overlap` is exactly Anamnesis's overlap equation.
 
-**B5 — Datum and fiber equivalences.** `obsDatumEquiv r : ObsDatum a ≃ Anamnesis.Datum (r.κ 0) (r.κ 1) (r.κ 2)`
-with the two representatives forward and trace functionals back; agreement of
-restricted functionals is the overlap equation (B3 uniqueness). The
-comparison square commutes (B4), so
-`completionEquiv r d : ObsCompletion a d ≃ Completion (obsDatumEquiv r d)`
-by `fiberLiftCongr` with `eG := Density.conjRect r.Ftri`, and the
-underlying-state law `ρ ↦ coords r ρ` is `fiberLiftCongr_apply_coe`. LOCAL.
+**B4 — Marginal identification.** `repAB_compareObs : r.repAB (compareObs a ρ).fst = marginalAB (r.coords ρ)` and `repBC_compareObs`, by `trace_extC_mul`,
+`trace_extA_mul` and cyclicity.
 
-**B6 — Transported operations.** With `d_r := obsDatumEquiv r d`:
-`thetaFor r d := r.Ftriᴴ * Theta d_r * r.Ftri : Matrix n n ℂ`,
-`recoverFor r d := (Density.conjRect r.Ftri).symm (recover d_r) : Density n`,
-`MarkovFor r ρ := Markov (coords r ρ)`, `cmiFor r ρ := cmi (coords r ρ)`.
-All four are well typed: `Theta d_r` and `recover d_r` live on
-`r.κ 0 × (r.κ 1 × r.κ 2)`, and `r.Ftri` maps `n` to exactly that index type.
-LOCAL.
+**B5 — Datum and fiber equivalences.** `r.obsDatumEquiv := Function.Pullback.congr r.repAB r.repBC r.repB _ _`, with `obsDatumEquiv_sigma/tau` (forward
+components are representatives) and `obsDatumEquiv_symm_apply` (inverse
+components are trace functionals). `obsDatumEquiv_compareObs` is the
+comparison square and `r.completionEquiv d := fiberLiftCongr … r.coords …`
+with `completionEquiv_apply_coe` and `_symm_apply_coe`.
 
-**B7 — Independence of the realization.** For two realizations `r, r'` of
-the same family with matched profiles (index equivalences `e i : r.κ i ≃ r'.κ i`),
-N3 after profile matching gives `u` with `r'.F = tensorUnitary u * Matrix.reindex (Equiv.piCongrRight e) (Equiv.refl n) r.F` ✓
-(`Nonempty (Fin 3)` holds), hence by B0 and
-`triple r'.κ (Equiv.piCongrRight e x) = localEquiv (e 0) (e 1) (e 2) (triple r.κ x)` ✓
-`r'.Ftri = localUnitary (u 0) (u 1) (u 2) * reindex (localEquiv (e 0) (e 1) (e 2)) (refl) r.Ftri`,
-so `coords r' ρ = conjLocal (u 0) (u 1) (u 2) (reindexLocal (e 0) (e 1) (e 2) (coords r ρ))`
-by the agreement lemmas of B3'. Then `Theta_conjDatum`, `Theta_reindexDatum`,
-`recover_conjDatum`, `recover_reindexDatum`, `markov_conjLocal_iff`,
-`markov_reindexLocal_iff`, `cmi_conjLocal`, `cmi_reindexLocal` give
-`thetaFor r' d = thetaFor r d`, `recoverFor r' d = recoverFor r d`,
-`MarkovFor r' ρ ↔ MarkovFor r ρ`, `cmiFor r' ρ = cmiFor r ρ`, for every `d`
-and without normality; e.g. `thetaFor r' d` expands to
-`r.Ftriᴴ * (reindex …)ᴴ * (localUnitary …)ᴴ * (localUnitary …) * (reindex …) * Theta d_r * (…)ᴴ * r.Ftri`
-and the unitaries cancel to `thetaFor r d`. Hence the definitions descend to
-the family: `thetaFor a h := thetaFor (Realization.ofComplete h)`, etc., with
-the choice-independence lemmas `thetaFor_eq`, `recoverFor_eq`,
-`markovFor_iff`, `cmiFor_eq` valid for every realization. The existential
-form of `MarkovFor a h` is equivalent to the statement in every realization
-by the same laws. Dependencies: N3, N5, B0, B3', the eight Anamnesis transport
-laws ✓. LOCAL.
+**B6 — Operations in a realization** (`Bridge/Independence.lean`).
+`r.theta d = F_tri* Θ(d_r) F_tri`, `r.recover d = r.coords.symm (recover d_r)`,
+`r.Markov ρ = Markov (r.coords ρ)`, `r.cmi ρ = cmi (r.coords ρ)`, with
+Anamnesis's actual `Theta`, `recover`, operational `Markov` and `cmi`.
 
-**B8 — Transported closing results.** `recoverFor a h d` has
-`val = thetaFor a h d * (thetaFor a h d)ᴴ` (from `recover_val` and
-`conjRect` laws) and the supplied `BC` restriction (`marginalBC_recover`
-through B4); its `AB` restriction is the supplied one iff
-`IsStarNormal (thetaFor a h d)` (`marginalAB_recover_iff_isStarNormal` and
-`isStarNormal_conj_iff` transported through the rectangular unitary, which
-is a local lemma of the same shape); Markov completions exist iff that
-criterion holds and form a subsingleton; `compareObs a (recoverFor a h d) = d`
-under the criterion and `recoverFor a h (compareObs a ρ) = ρ` for
-`MarkovFor a h ρ`; the entropy gap with `S` the von Neumann entropy of the
-ambient density (`vonNeumannEntropy_conjDensity` generalized to `conjRect` by
-`charpoly` invariance under `F (·) Fᴴ`, a local lemma);
-`markovEquivFor a h : {ρ // MarkovFor a h ρ} ≃ {d // IsStarNormal (thetaFor a h d)}`
-with both computation laws. Channel content: in any realization the operation
-is `petzChannel d_r`, and `(coords r (recoverFor a h d)).val = ampliate (r.κ 0) (petzChannel d_r) d_r.sigma.val`
-(`recover_eq_channel_apply`). All LOCAL transports of Anamnesis theorems
-through B5–B7.
+**B7 — Independence of the realization.** `Realization.exists_change`: for two
+realizations, M2 profile matching and `induced_eq_induced_iff` give
+`f i : r.κ i ≃ r'.κ i` and local unitaries `u` with
+`r'.F = P_f (⨂ u) r.F`. Then `change_Ftri : r'.Ftri = (localEquiv f ∘ localUnitary u) r.Ftri` (`tensorMatrix_triple`), `change_obsDatumEquiv : r'.obsDatumEquiv d = reindexDatum f (conjDatum u (r.obsDatumEquiv d))` and
+`change_coords` (by the conjugation laws of `extA`, `extC` under
+`localUnitary` and `localEquiv`). Anamnesis's `Theta_conjDatum`,
+`Theta_reindexDatum`, `recover_conjDatum`, `recover_reindexDatum`,
+`markov_conjLocal_iff`, `markov_reindexLocal_iff`, `cmi_conjLocal`,
+`cmi_reindexLocal` give `theta_eq`, `recover_eq`, `markov_iff`, `cmi_eq` for
+every datum, without normality. `thetaFor`, `recoverFor`, `MarkovFor`,
+`cmiFor` use `Realization.ofComplete h` and agree with every realization
+(`thetaFor_eq`, `recoverFor_eq`, `markovFor_iff`, `cmiFor_eq`);
+`markovFor_iff_exists` is the existential form.
 
-**B9 — Bell calibration.** For the standard three-qubit family with `F = 1`
-(so `Ftri = reindex (triple _) (refl) 1`), `bell_obs : IsEmpty (ObsCompletion a_std ((obsDatumEquiv r_std).symm bellDatum))`
-from `bell_completion_isEmpty` and B5. LOCAL.
+**B8 — Transported closing results** (`Bridge/Closing.lean`).
+`isStarNormal_conjTranspose_mul_mul` transports normality through `F_tri`.
+`recoverFor_val`, `compareObs_recoverFor_snd`, `compareObs_recoverFor_fst_iff`,
+`compareObs_recoverFor`, `recoverFor_compareObs`, `cmiFor_nonneg`,
+`markovFor_iff_cmiFor_eq_zero`; `MarkovCompletionFor` with
+`markovCompletionEquiv`, `markovCompletionFor_nonempty_iff` and the
+`Subsingleton` instance; `markovEquivFor` with both value laws;
+`entropy_gap_for`, `entropy_le_recoverFor`, `entropy_eq_recoverFor_iff`;
+`recoverFor_eq_channel` (ampliated `petzChannel d_r` on the supplied `AB`
+density, from `recover_eq_channel_apply`), `isChannel_petzChannel_for`,
+`petzChannel_for_gamma`, and the support law
+`petzChannel_for_eq_candidate_of_support` (from
+`petzChannel_eq_candidate_of_support`; no faithfulness assumed). No equality of channels on other inputs, and no
+linearity of `d ↦ recoverFor h d`, is claimed.
 
-**B10 — Covariance and role permutation, as distinct laws.**
-*B10a, ambient covariance.* For `U ∈ unitaryGroup n ℂ`, the family
-`a.conj U := i ↦ U (a i) U*` is complete with realization `r.conj U` whose
-matrix is `r.F * U*` (N6), so `(r.conj U).Ftri = r.Ftri * U*` and
-`coords (r.conj U) (conjDensity U ρ) = coords r ρ`. Consequently the
-operators transform by conjugation and the invariants are invariant:
-`thetaFor (a.conj U) _ (d.conj U) = U * thetaFor a h d * U*`,
-`recoverFor (a.conj U) _ (d.conj U) = conjDensity U (recoverFor a h d)`,
-`MarkovFor (a.conj U) _ (conjDensity U ρ) ↔ MarkovFor a h ρ`,
-`cmiFor (a.conj U) _ (conjDensity U ρ) = cmiFor a h ρ`, where `d.conj U` is
-the transport of observation data along the restriction isomorphisms induced
-by `U`. Keeping `ρ` fixed while changing the family is control 5, and no
-invariance is claimed there. *B10b, role permutation.* For `σ : Fin 3 ≃ Fin 3`,
-the family `a ∘ σ` carries a different ordered role assignment; its
-realization is `r.relabel σ` with factors `fun i => r.κ (σ i)` and matrix
-`Matrix.reindex (Equiv.piCongrLeft r.κ σ).symm (Equiv.refl n) r.F` ✓ (N6), and
-`coords (r.relabel σ) ρ = reindexDensity (permute σ) (coords r ρ)` where
-`permute σ := (triple κ).symm.trans ((Equiv.piCongrLeft κ σ).symm.trans (triple fun i => κ (σ i)))`
-has type `κ 0 × (κ 1 × κ 2) ≃ κ (σ 0) × (κ (σ 1) × κ (σ 2))` and action
-`(x 0, (x 1, x 2)) ↦ (x (σ 0), (x (σ 1), x (σ 2)))` ✓. Since
-`(r.relabel σ).Ftri = reindex (permute σ) (refl) r.Ftri`, `coords_reindex`
-is the `reindexDensity_val` law. This is *not* Anamnesis's `reindexLocal`, which
-relabels inside each fixed role; the bridge objects for `a ∘ σ` are those of
-Anamnesis applied to the permuted datum, and the only law stated is this
-transport of the ordered role assignment. Markovness and `cmi` for `a ∘ σ` are
-different questions from those for `a`, and no relation between them is
-asserted. LOCAL.
+**B9 — Bell calibration** (`Models/ThreeQubit.lean`). For the standard family
+`stdTriple = induced (ofEquiv (triple qubit3).symm)`, `rStd.Ftri = 1`;
+`bellObs := rStd.obsDatumEquiv.symm bellDatum` is a lawful intrinsic datum
+(`bellObs_apply`) and `bellObs_completion_isEmpty` follows from
+`bell_completion_isEmpty` through `completionEquiv`.
+
+**B10 — Covariance and ordered roles** (`Bridge/Covariance.lean`).
+*Ambient.* For `U : UnitaryMap n n`, `a.conj U = i ↦ U a(i) U*`,
+`ObsDatum.conj U` precomposes each state with `Y ↦ U* Y U`
+(`conjAlgEquiv`), and states move by `Density.conjRect U`.
+`compareObs_conj`; `Realization.conj_Ftri : (r.conj U).Ftri = r.Ftri U*`,
+`conj_coords`, `conj_obsDatumEquiv`; hence `thetaFor_conj` (conjugation),
+`recoverFor_conj`, `markovFor_conj`, `cmiFor_conj`. *Roles.* For
+`σ : Equiv.Perm (Fin 3)`, `permute σ : (x 0, (x 1, x 2)) ↦ (x (σ 0), (x (σ 1), x (σ 2)))` (`permute_apply`), `Realization.relabel_Ftri : (r.relabel σ).Ftri = reindex (permute σ) (refl) r.Ftri`, `relabel_coords`, and `Family.roles_comp`
+records the permuted ordered roles. No Markov invariance under role
+permutation is asserted.
+
+**Control 5** (`Models/Ghz.lean`). `ghzG = CNOT_AC ∘ CNOT_AB ∘ (H ⊗ 1)`,
+`ghzG_mulVec : G |000⟩ = ghzVector`, `rGhz_coords_zeroState`. Standard:
+`cmi_zeroState` (all diagonal entropies vanish), `markovFor_std`,
+`recoverFor_std`, `std_markovCompletion`. GHZ: `entropy_ghzState = 0` (pure),
+`ghz_marginal_entropies` (`log 2` each, by `vonNeumannEntropy_diagonalEmbed`),
+`cmiFor_ghz`, `not_markovFor_ghz`; the Markov completion `ghzMix`
+(`compare_ghzMix`, `markov_ghzMix`), `ghz_markovCompletion` (normality),
+`recoverFor_ghz_coords`, `recoverFor_ghz_ambient` (`conj_ghzG_ghzMix`) and
+`recoverFor_ghz_ne`.
 
 ## Planned signatures
 
-The M1 and M2 blocks list compiled declarations (restated in
-`Merismos/Status.lean`); the M3 blocks are documentation only, and no signature may become an axiom
+The blocks list compiled declarations (restated in `Merismos/Status.lean`), and no signature may become an axiom
 or acquire a placeholder proof. Ambient variables:
 
 ```lean
@@ -1122,101 +1100,80 @@ are compiled as `Realization.relabel`, `induced_eq_induced_iff`,
 `Family.IsComplete.commutant_join`; grouped laws are over `Set I` and derived from
 completeness rather than from a chosen realization.
 
-### The bridge (M3)
+### The bridge (M3, compiled)
 
 ```lean
-structure State (A : Alg n) where
+structure State (A : Type*) [Ring A] [StarRing A] [Algebra ℂ A] where
   toFun : A →ₗ[ℂ] ℂ
   map_one : toFun 1 = 1
-  nonneg : ∀ X : A, 0 ≤ (toFun (star X * X)).re ∧ (toFun (star X * X)).im = 0
-
+  nonneg : ∀ X : A, 0 ≤ toFun (star X * X)          -- complex order
 def State.restrict {A B : Alg n} (h : A ≤ B) : State B → State A
-def State.ofDensity (ρ : Anamnesis.Density n) : State (⊤ : Alg n)
-theorem inf_roles {a : Family (Fin 3) n} (r : Realization a) : (a 0 ⊔ a 1) ⊓ (a 1 ⊔ a 2) = a 1
+def State.restrictTo (A : Alg n) : State (Matrix n n ℂ) → State A
+def State.ofDensity (ρ : Density k) : State (Matrix k k ℂ)          -- X ↦ Tr (ρ X)
+def State.densityEquiv : State (Matrix k k ℂ) ≃ Density k
+theorem Family.IsComplete.roleAB_inf_roleBC (h) : a.roleAB ⊓ a.roleBC = a 1
 abbrev ObsDatum (a : Family (Fin 3) n) :=
-  Function.Pullback (State.restrict (le_AB a) : State (a 0 ⊔ a 1) → State (a 1))
-    (State.restrict (le_BC a) : State (a 1 ⊔ a 2) → State (a 1))
-def compareObs (a : Family (Fin 3) n) : Anamnesis.Density n → ObsDatum a
-abbrev ObsCompletion (a) (d : ObsDatum a) := {ρ // compareObs a ρ = d}
+  Function.Pullback (State.restrict a.roleB_le_roleAB) (State.restrict a.roleB_le_roleBC)
+def compareObs (a) : Density n → ObsDatum a
+abbrev ObsCompletion (a) (d : ObsDatum a) := {ρ : Density n // compareObs a ρ = d}
 
--- B0 and B3'
 def triple (κ : Fin 3 → Type) : (∀ i, κ i) ≃ κ 0 × (κ 1 × κ 2)
-def Realization.Ftri {a : Family (Fin 3) n} (r : Realization a) :
-    Matrix (r.κ 0 × (r.κ 1 × r.κ 2)) n ℂ :=
-  Matrix.reindex (triple r.κ) (Equiv.refl n) r.F
-theorem Realization.Ftri_unitary (r) : r.Ftriᴴ * r.Ftri = 1 ∧ r.Ftri * r.Ftriᴴ = 1
-noncomputable def Density.conjRect {ι κ : Type} [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]
-    (F : Matrix κ ι ℂ) (h₁ : Fᴴ * F = 1) (h₂ : F * Fᴴ = 1) :
-    Anamnesis.Density ι ≃ Anamnesis.Density κ
-theorem Density.conjRect_val (F h₁ h₂) (ρ : Anamnesis.Density ι) :
-    (Density.conjRect F h₁ h₂ ρ).val = F * ρ.val * Fᴴ
-theorem Density.conjRect_symm_val (F h₁ h₂) (σ : Anamnesis.Density κ) :
-    ((Density.conjRect F h₁ h₂).symm σ).val = Fᴴ * σ.val * F
-theorem Density.conjRect_eq_conjDensity (U : Matrix.unitaryGroup ι ℂ) (ρ) :
-    Density.conjRect (U : Matrix ι ι ℂ) _ _ ρ = Anamnesis.conjDensity U ρ
-theorem Density.conjRect_eq_reindexDensity (e : ι ≃ κ) (ρ) :
-    Density.conjRect (Matrix.reindex e (Equiv.refl ι) 1) _ _ ρ = Anamnesis.reindexDensity e ρ
-noncomputable def coords {a : Family (Fin 3) n} (r : Realization a) :
-    Anamnesis.Density n ≃ Anamnesis.Density (r.κ 0 × (r.κ 1 × r.κ 2)) :=
-  Density.conjRect r.Ftri r.Ftri_unitary.1 r.Ftri_unitary.2
+def Realization.Ftri (r : Realization a) : Matrix (r.κ 0 × (r.κ 1 × r.κ 2)) n ℂ
+theorem Realization.Ftri_eq (r) : r.Ftri = Matrix.reindex (triple r.κ) (Equiv.refl n) r.F
+def Density.conjRect (F : UnitaryMap m n) : Density n ≃ Density m
+theorem Density.conjRect_ofUnitary (U : unitaryGroup n ℂ) (ρ) : Density.conjRect (UnitaryMap.ofUnitary U) ρ = conjDensity U ρ
+theorem Density.conjRect_ofEquiv (e : n ≃ m) (ρ) : Density.conjRect (UnitaryMap.ofEquiv e) ρ = reindexDensity e ρ
+theorem vonNeumannEntropy_conjRect (F) (ρ) : vonNeumannEntropy (Density.conjRect F ρ) = vonNeumannEntropy ρ
+def Realization.coords (r) : Density n ≃ Density (r.κ 0 × (r.κ 1 × r.κ 2))
 
--- B3–B5
-noncomputable def obsDatumEquiv {a} (r : Realization a) :
-    ObsDatum a ≃ Anamnesis.Datum (r.κ 0) (r.κ 1) (r.κ 2)
-theorem obsDatumEquiv_compare {a} (r : Realization a) (ρ) :
-    obsDatumEquiv r (compareObs a ρ) = Anamnesis.compare (coords r ρ)
-noncomputable def completionEquiv {a} (r : Realization a) (d : ObsDatum a) :
-    ObsCompletion a d ≃ Anamnesis.Completion (obsDatumEquiv r d)
-theorem completionEquiv_apply_coe {a} (r : Realization a) (d) (ρ : ObsCompletion a d) :
-    (completionEquiv r d ρ).val = coords r ρ.val
+noncomputable def Realization.repAB (r) : State a.roleAB ≃ Density (r.κ 0 × r.κ 1)
+theorem Realization.repAB_eq_iff (r) (ω) (σ) : r.repAB ω = σ ↔ ∀ X, ω (r.roleAB X) = (σ.val * X).trace
+theorem Realization.restrict_eq_iff_overlap (r) (ω : State a.roleAB) (ω' : State a.roleBC) :
+    State.restrict a.roleB_le_roleAB ω = State.restrict a.roleB_le_roleBC ω' ↔ traceLeftDensity (r.repAB ω) = traceRightDensity (r.repBC ω')
+noncomputable def Realization.obsDatumEquiv (r) : ObsDatum a ≃ Datum (r.κ 0) (r.κ 1) (r.κ 2)
+theorem Realization.obsDatumEquiv_compareObs (r) (ρ) :
+    r.obsDatumEquiv (compareObs a ρ) = Anamnesis.compare (r.coords ρ)
+noncomputable def Realization.completionEquiv (r) (d) : ObsCompletion a d ≃ Completion (r.obsDatumEquiv d)
 
--- B6–B8
-noncomputable def thetaFor (a : Family (Fin 3) n) (h : a.IsComplete) : ObsDatum a → Matrix n n ℂ
-noncomputable def recoverFor (a) (h : a.IsComplete) : ObsDatum a → Anamnesis.Density n
-def MarkovFor (a) (h : a.IsComplete) (ρ : Anamnesis.Density n) : Prop
-noncomputable def cmiFor (a) (h : a.IsComplete) (ρ : Anamnesis.Density n) : ℝ
-theorem thetaFor_eq {a} (h) (r : Realization a) (d) :
-    thetaFor a h d = r.Ftriᴴ * Anamnesis.Theta (obsDatumEquiv r d) * r.Ftri
-theorem recoverFor_eq {a} (h) (r : Realization a) (d) :
-    coords r (recoverFor a h d) = Anamnesis.recover (obsDatumEquiv r d)
-theorem markovFor_iff {a} (h) (r : Realization a) (ρ) :
-    MarkovFor a h ρ ↔ Anamnesis.Markov (coords r ρ)
-theorem cmiFor_eq {a} (h) (r : Realization a) (ρ) : cmiFor a h ρ = Anamnesis.cmi (coords r ρ)
-theorem recoverFor_val (a) (h) (d) : (recoverFor a h d).val = thetaFor a h d * (thetaFor a h d)ᴴ
-theorem restrictBC_recoverFor (a) (h) (d) : (compareObs a (recoverFor a h d)).snd = d.snd
-theorem restrictAB_recoverFor_iff (a) (h) (d) :
-    (compareObs a (recoverFor a h d)).fst = d.fst ↔ IsStarNormal (thetaFor a h d)
-theorem cmiFor_nonneg (a) (h) (ρ) : 0 ≤ cmiFor a h ρ
-theorem markovFor_iff_cmiFor_eq_zero (a) (h) (ρ) : MarkovFor a h ρ ↔ cmiFor a h ρ = 0
-noncomputable def markovEquivFor (a) (h) :
-    {ρ // MarkovFor a h ρ} ≃ {d : ObsDatum a // IsStarNormal (thetaFor a h d)}
-theorem entropy_gap_for (a) (h) (d) (hd : IsStarNormal (thetaFor a h d)) (ρ : ObsCompletion a d) :
-    vonNeumannEntropy (recoverFor a h d) - vonNeumannEntropy ρ.val = cmiFor a h ρ.val
-theorem recoverFor_eq_channel {a} (h) (r : Realization a) (d) :
-    (coords r (recoverFor a h d)).val =
-      Anamnesis.ampliate (r.κ 0) (Anamnesis.petzChannel (obsDatumEquiv r d)) (obsDatumEquiv r d).sigma.val
+noncomputable def thetaFor (h : a.IsComplete) : ObsDatum a → Matrix n n ℂ
+noncomputable def recoverFor (h : a.IsComplete) : ObsDatum a → Density n
+def MarkovFor (h : a.IsComplete) (ρ : Density n) : Prop
+noncomputable def cmiFor (h : a.IsComplete) (ρ : Density n) : ℝ
+theorem thetaFor_eq (h) (r) (d) : thetaFor h d = r.Ftriᴴ * Theta (r.obsDatumEquiv d) * r.Ftri
+theorem recoverFor_eq (h) (r) (d) : r.coords (recoverFor h d) = Anamnesis.recover (r.obsDatumEquiv d)
+theorem markovFor_iff (h) (r) (ρ) : MarkovFor h ρ ↔ Anamnesis.Markov (r.coords ρ)
+theorem cmiFor_eq (h) (r) (ρ) : cmiFor h ρ = Anamnesis.cmi (r.coords ρ)
 
--- B10a: ambient covariance (operators conjugate, invariants are invariant)
-theorem thetaFor_conj (a) (h) (U : Matrix.unitaryGroup n ℂ) (d) :
-    thetaFor (a.conj U) (h.conj U) (d.conj U) = U * thetaFor a h d * star (U : Matrix n n ℂ)
-theorem recoverFor_conj (a) (h) (U) (d) :
-    recoverFor (a.conj U) (h.conj U) (d.conj U) = Anamnesis.conjDensity U (recoverFor a h d)
-theorem markovFor_conj (a) (h) (U) (ρ) :
-    MarkovFor (a.conj U) (h.conj U) (Anamnesis.conjDensity U ρ) ↔ MarkovFor a h ρ
-theorem cmiFor_conj (a) (h) (U) (ρ) :
-    cmiFor (a.conj U) (h.conj U) (Anamnesis.conjDensity U ρ) = cmiFor a h ρ
--- B10b: role permutation transports the ordered assignment; nothing else is claimed
-def permute {κ : Fin 3 → Type} (σ : Fin 3 ≃ Fin 3) :
-    κ 0 × (κ 1 × κ 2) ≃ κ (σ 0) × (κ (σ 1) × κ (σ 2)) :=
-  (triple κ).symm.trans ((Equiv.piCongrLeft κ σ).symm.trans (triple fun i => κ (σ i)))
-theorem permute_apply {κ : Fin 3 → Type} (σ : Fin 3 ≃ Fin 3) (x : ∀ i, κ i) :
-    permute σ (x 0, (x 1, x 2)) = (x (σ 0), (x (σ 1), x (σ 2)))
-theorem coords_reindex {a} (r : Realization a) (σ : Fin 3 ≃ Fin 3) (ρ) :
-    coords (r.relabel σ) ρ = Anamnesis.reindexDensity (permute σ) (coords r ρ)
+theorem recoverFor_val (h) (d) : (recoverFor h d).val = thetaFor h d * (thetaFor h d)ᴴ
+theorem compareObs_recoverFor_snd (h) (d) : (compareObs a (recoverFor h d)).snd = d.snd
+theorem compareObs_recoverFor_fst_iff (h) (d) :
+    (compareObs a (recoverFor h d)).fst = d.fst ↔ IsStarNormal (thetaFor h d)
+theorem markovCompletionFor_nonempty_iff (h) (d) :
+    Nonempty (MarkovCompletionFor h d) ↔ IsStarNormal (thetaFor h d)
+noncomputable def markovEquivFor (h) :
+    {ρ // MarkovFor h ρ} ≃ {d : ObsDatum a // IsStarNormal (thetaFor h d)}
+theorem entropy_gap_for (h) (d) (hd : IsStarNormal (thetaFor h d)) (ρ : ObsCompletion a d) :
+    vonNeumannEntropy (recoverFor h d) - vonNeumannEntropy ρ.val = cmiFor h ρ.val
+theorem recoverFor_eq_channel (h) (r) (d) :
+    (r.coords (recoverFor h d)).val =
+      ampliate (r.κ 0) (petzChannel (r.obsDatumEquiv d)) (r.obsDatumEquiv d).sigma.val
+
+theorem thetaFor_conj (U : UnitaryMap n n) (h) (d) :
+    thetaFor (h.conj U) (ObsDatum.conj U d) = U.val * thetaFor h d * U.valᴴ
+theorem recoverFor_conj (U) (h) (d) :
+    recoverFor (h.conj U) (ObsDatum.conj U d) = Density.conjRect U (recoverFor h d)
+theorem markovFor_conj (U) (h) (ρ) : MarkovFor (h.conj U) (Density.conjRect U ρ) ↔ MarkovFor h ρ
+theorem cmiFor_conj (U) (h) (ρ) : cmiFor (h.conj U) (Density.conjRect U ρ) = cmiFor h ρ
+def permute {κ : Fin 3 → Type} (σ : Equiv.Perm (Fin 3)) : κ 0 × (κ 1 × κ 2) ≃ κ (σ 0) × (κ (σ 1) × κ (σ 2))
+theorem permute_apply (σ) (x : ∀ i, κ i) : permute σ (x 0, (x 1, x 2)) = (x (σ 0), (x (σ 1), x (σ 2)))
+theorem Realization.relabel_coords (r) (σ) (ρ) :
+    (r.relabel σ).coords ρ = reindexDensity (permute σ) (r.coords ρ)
 ```
 
-`vonNeumannEntropy` on `Density n` is Anamnesis's; its invariance under
-`conjRect` is the local lemma of B8.
+The M0 names `bell_obs`, `coords_reindex`, `State.density_restrict_eq_marginal`
+are compiled as `Models.bellObs_completion_isEmpty`, `Realization.relabel_coords`
+and `Realization.repAB_compareObs`; the coordinate maps take a
+`UnitaryMap` rather than a matrix with two proofs.
 
 ### Controls (M1–M3)
 
@@ -1261,12 +1218,22 @@ theorem Models.refinements_supplied_ne :
     stdRefinement 0 = leftQubit ∧ cnotRefinement 0 = leftQubit ∧ stdRefinement ≠ cnotRefinement
 theorem Models.leftQubit_fixed_pointwise (V : unitaryGroup (Fin 2 × Fin 2) ℂ) (X) (hX : X ∈ leftQubit) :
     (1 ⊗ₖ V) * X * (1 ⊗ₖ V)ᴴ = X
--- control 5 (M3)
-theorem Models.ghz_markovFor_std : MarkovFor stdTriple _ zeroState
-theorem Models.ghz_not_markovFor_ghzFamily : ¬ MarkovFor ghzFamily _ zeroState
-theorem Models.ghz_cmiFor : cmiFor stdTriple _ zeroState = 0 ∧ cmiFor ghzFamily _ zeroState = Real.log 2
-theorem Models.ghz_recoverFor : recoverFor ghzFamily _ (compareObs ghzFamily zeroState) = halfMix000_100
-theorem Models.std_recoverFor : recoverFor stdTriple _ (compareObs stdTriple zeroState) = zeroState
+-- control 5 (M3, compiled); `zeroState = |000⟩⟨000|`, `ghzG = CNOT_AC CNOT_AB (H ⊗ 1)`
+theorem Models.ghzG_mulVec : ghzG.val *ᵥ ket000 = ghzVector
+theorem Models.markovFor_std : MarkovFor stdTriple_isComplete zeroState
+theorem Models.cmiFor_std : cmiFor stdTriple_isComplete zeroState = 0
+theorem Models.recoverFor_std : recoverFor stdTriple_isComplete (compareObs stdTriple zeroState) = zeroState
+theorem Models.not_markovFor_ghz : ¬ MarkovFor ghzFamily_isComplete zeroState
+theorem Models.cmiFor_ghz : cmiFor ghzFamily_isComplete zeroState = Real.log 2
+theorem Models.ghz_marginal_entropies :
+    vonNeumannEntropy (marginalAB ghzState) = Real.log 2 ∧
+      vonNeumannEntropy (marginalBC ghzState) = Real.log 2 ∧ vonNeumannEntropy (marginalB ghzState) = Real.log 2
+theorem Models.ghz_markovCompletion :
+    Nonempty (MarkovCompletionFor ghzFamily_isComplete (compareObs ghzFamily zeroState)) ∧
+      IsStarNormal (thetaFor ghzFamily_isComplete (compareObs ghzFamily zeroState))
+theorem Models.recoverFor_ghz_coords : rGhz.coords (recoverFor ghzFamily_isComplete (compareObs ghzFamily zeroState)) = ghzMix
+theorem Models.recoverFor_ghz_ambient : recoverFor ghzFamily_isComplete (compareObs ghzFamily zeroState) = halfMix000_100
+theorem Models.recoverFor_ghz_ne : recoverFor ghzFamily_isComplete (compareObs ghzFamily zeroState) ≠ zeroState
 -- boundary (M2, compiled)
 theorem Models.singleLabel_isComplete_iff (D : Alg n) : Family.IsComplete (fun _ : Unit => D) ↔ D = ⊤
 theorem Models.singleLabel_commutant (h : Family.IsComplete (fun _ : Unit => D)) : commutant D = ⊥
@@ -1409,13 +1376,17 @@ Namespace `Merismos` throughout. `Merismos.lean` is the only importer of
 | `Merismos/Family/Multiplication.lean` | R8: `prodMap`, `mulHom`, `mulEquiv` | M2, implemented |
 | `Merismos/Family/Uniqueness.lean` | N2–N7: normalizer, `induced`, uniqueness, gauge kernel, `reconstructionEquiv`, `fiberEquiv`, covariance, `permOp` | M2, implemented |
 | `Merismos/Forgetting.lean` | F1, F2 | M2, implemented |
-| `Merismos/Observation.lean` | B1–B2 | M3 |
-| `Merismos/Bridge/Coordinates.lean` | B0, B3': `triple`, `Ftri`, `Density.conjRect`, `coords` and the agreement lemmas | M3 |
-| `Merismos/Bridge.lean` | B3–B10 | M3 |
+| `Merismos/Bridge/State.lean` | B1: `State`, `comap`, `apply_star`, `densityEquiv`, normalization | M3, implemented |
+| `Merismos/Bridge/Coordinates.lean` | B0, B3': `triple`, `Ftri`, role algebras, `roleEquiv`, `Density.conjRect`, `coords` | M3, implemented |
+| `Merismos/Bridge/Observation.lean` | B1–B5: restriction, `ObsDatum`, `compareObs`, representatives, `obsDatumEquiv`, `completionEquiv` | M3, implemented |
+| `Merismos/Bridge/Independence.lean` | B6–B7: operations in a realization, `exists_change`, independence, `thetaFor`, `recoverFor`, `MarkovFor`, `cmiFor` | M3, implemented |
+| `Merismos/Bridge/Closing.lean` | B8: the closing results and channel content | M3, implemented |
+| `Merismos/Bridge/Covariance.lean` | B10: ambient covariance and ordered roles | M3, implemented |
+| `Merismos/Models/ThreeQubit.lean` | B9: the standard three-qubit family and the Bell calibration | M3, implemented |
 | `Merismos/Models/BlockPair.lean` | control 3 (S12) | M1, implemented |
 | `Merismos/Models/Pair.lean` | two-factor coordinates `pairCoords`, `induced_pairCoords` | M2, implemented |
 | `Merismos/Models/QubitQutrit.lean`, `Models/Cnot.lean`, `Models/Multiplicity.lean`, `Models/Boundary.lean` | controls 1, 2, 4, the boundary instances and the empty-label counterexample | M2, implemented |
-| `Merismos/Models/Ghz.lean` | control 5 | M3 |
+| `Merismos/Models/Ghz.lean` | control 5 | M3, implemented |
 
 Preamble for matrix modules: `open Matrix` and
 `open scoped Kronecker ComplexOrder`, with `MatrixOrder` and
@@ -1439,11 +1410,12 @@ Preamble for matrix modules: `open Matrix` and
   needs `CompleteSpace E`; route S supplies it from finite dimensionality as
   the local instance `Operator.completeSpace`. `CompleteSpace` is a `Prop`,
   so it cannot conflict with the `EuclideanSpace` instance at use sites.
-- **Bridge coordinates.** `triple` and `Ftri` fix the index types
-  `r.κ 0`, `r.κ 1`, `r.κ 2` and their instances from `Realization`; the
-  risk is that `Fin 3` literals `0, 1, 2` elaborate to different terms in
-  different places. Prototype B0 before B3, and state B3' for arbitrary
-  index types so that no cast is needed.
+- **Bridge coordinates (resolved at M3).** `triple` and `Ftri` take the
+  index types `r.κ 0`, `r.κ 1`, `r.κ 2` and their instances from
+  `Realization`. `Realization.mk'`, `conj`, `relabel` and `ofUnitaryMap` are
+  reducible, so the factors of a derived realization unfold to the original
+  ones when rewriting, and `Density.conjRect` is stated for arbitrary index
+  types, so no cast is needed.
 - **Scalar slots.** `Nonempty (κ i)` with `card = 1` is allowed everywhere;
   `embedAt` on a one-element factor is the identity map on scalars, and N4's
   kernel includes such slots. `scalarSlots_realization` and

@@ -202,6 +202,16 @@ theorem isChannel_petzChannel_for (r : Realization a) (d : ObsDatum a) :
   petzChannel_isChannel _
 
 omit [Nonempty n] in
+/-- Support convention: on inputs supported under the overlap support projection, the trace
+supplement vanishes and the channel is the Petz support formula. -/
+theorem petzChannel_for_eq_candidate_of_support (r : Realization a) (d : ObsDatum a)
+    {X : Matrix (r.κ 1) (r.κ 1) ℂ}
+    (hX : supportProj (gammaIsHermitian (r.obsDatumEquiv d)) * X *
+      supportProj (gammaIsHermitian (r.obsDatumEquiv d)) = X) :
+    petzChannel (r.obsDatumEquiv d) X = petzCandidate (r.obsDatumEquiv d) X :=
+  petzChannel_eq_candidate_of_support _ hX
+
+omit [Nonempty n] in
 /-- The channel is calibrated by the supplied data: it sends the overlap state to `τ_BC`. -/
 theorem petzChannel_for_gamma (r : Realization a) (d : ObsDatum a) :
     petzChannel (r.obsDatumEquiv d) (gamma (r.obsDatumEquiv d)) = (r.obsDatumEquiv d).tau.val :=

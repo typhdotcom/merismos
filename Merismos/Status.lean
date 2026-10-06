@@ -764,6 +764,13 @@ example (r : Realization a) (d : ObsDatum a) :
         (r.obsDatumEquiv d).tau.val :=
   ⟨recoverFor_eq_channel h r d, isChannel_petzChannel_for r d, petzChannel_for_gamma r d⟩
 
+/-- The support convention is Anamnesis's: no faithfulness of the overlap is assumed. -/
+example (r : Realization a) (d : ObsDatum a) {X : Matrix (r.κ 1) (r.κ 1) ℂ}
+    (hX : supportProj (gammaIsHermitian (r.obsDatumEquiv d)) * X *
+      supportProj (gammaIsHermitian (r.obsDatumEquiv d)) = X) :
+    petzChannel (r.obsDatumEquiv d) X = petzCandidate (r.obsDatumEquiv d) X :=
+  petzChannel_for_eq_candidate_of_support r d hX
+
 /-! ### M3: ambient covariance and ordered roles (D18) -/
 
 example (U : UnitaryMap n n) (ρ : Density n) (d : ObsDatum a) :

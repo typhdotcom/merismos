@@ -1,14 +1,17 @@
-import Merismos.Algebra.Criterion
-import Merismos.Algebra.Factor
-import Merismos.Family
+import Merismos.Forgetting
+import Merismos.Family.Multiplication
 import Merismos.Models.BlockPair
+import Merismos.Models.Boundary
+import Merismos.Models.Multiplicity
+import Merismos.Models.QubitQutrit
 
 /-!
 # Status manifest
 
 Typed examples mirroring the load-bearing claims of `README.md`: the algebra datum, the
-completeness predicate and the realization structure (M0), and the spatial structure of one
-observable algebra with control 3 (M1). Every milestone extends this manifest so that
+completeness predicate and the realization structure (M0), the spatial structure of one
+observable algebra with control 3 (M1), and the reconstruction of labelled subsystem structure
+with controls 1, 2, 4, the boundary cases and the forgetting obstruction (M2). Every milestone extends this manifest so that
 renaming, weakening or deleting a result breaks the build.
 
 No library module imports this file; only the root `Merismos` aggregator does.
@@ -240,5 +243,301 @@ example : ((⟨P, P_mem⟩ : blockPair) ⊗ₜ[ℂ] (⟨Q, Q_mem_commutant⟩ : 
   blockPair_tensor_kernel
 
 end BlockPair
+
+section Reconstruction
+
+variable {n I : Type} [Fintype n] [DecidableEq n] [Fintype I] [DecidableEq I]
+
+/-! ### M2: completeness exactly characterizes realizations (D6) -/
+
+/-- The criterion, on a nonempty finite ambient space. -/
+example [Nonempty n] (a : Family I n) : a.IsComplete ↔ Nonempty (Realization a) :=
+  isComplete_iff_nonempty_realization
+
+example (a : Family I n) (r : Realization a) : a.IsComplete := r.isComplete
+
+/-- No labels: completeness forces `card n = 1`, and a realization exists. -/
+example [IsEmpty I] [Nonempty n] (a : Family I n) (h : a.IsComplete) :
+    Fintype.card n = 1 ∧ Nonempty (Realization a) :=
+  realization_of_isEmpty h
+
+/-- Factorhood and the mutual commutants. -/
+example (a : Family I n) (h : a.IsComplete) (i : I) :
+    center (a i) = ⊥ ∧ commutant (a i) = ⨆ j : {j // j ≠ i}, a j :=
+  ⟨h.center_eq_bot i, h.commutant_eq i⟩
+
+/-- The grouped laws, `a(S) = ⨆_{i ∈ S} a i`. -/
+example (a : Family I n) (S : Set I) : a.join S = ⨆ i ∈ S, a i := rfl
+
+example (a : Family I n) (h : a.IsComplete) (S T : Set I) :
+    commutant (a.join S) = a.join Sᶜ ∧ a.join S ⊓ a.join T = a.join (S ∩ T) ∧
+      a.join S ⊔ a.join T = a.join (S ∪ T) :=
+  ⟨h.commutant_join S, h.join_inf_join S T, Family.join_sup_join S T⟩
+
+/-- The remaining members of a commuting generating family fill the whole commutant. -/
+example [Nonempty n] (B C : Alg n) (hC : C ≤ commutant B) (h : B ⊔ C = ⊤) :
+    C = commutant B :=
+  eq_commutant_of_le_of_sup_eq_top hC h
+
+/-- Dimensions are determined label by label: `dim a(i) = dᵢ²`, `dim H = ∏ dᵢ`. -/
+example (a : Family I n) (r : Realization a) (i : I) :
+    finrank ℂ (a i) = Fintype.card (r.κ i) ^ 2 ∧
+      Fintype.card n = ∏ i, Fintype.card (r.κ i) ∧ Fintype.card (r.κ i) = a.profile i :=
+  ⟨r.finrank_member i, r.card_eq_prod, r.card_eq_profile i⟩
+
+/-! ### M2: the multiplication star-isomorphism (D7) -/
+
+/-- The componentwise star on `⨂ᵢ a(i)` and its elementary-tensor law. -/
+noncomputable example (a : Family I n) : StarRing (⨂[ℂ] i, a i) := inferInstance
+
+example (a : Family I n) : StarModule ℂ (⨂[ℂ] i, a i) := inferInstance
+
+example (a : Family I n) (X : ∀ i, a i) :
+    star (PiTensorProduct.tprod ℂ X) = PiTensorProduct.tprod ℂ fun i => star (X i) :=
+  star_tprod X
+
+/-- The multiplication equivalence, its computation as the unordered product of commuting
+members, and star preservation on all tensors. -/
+noncomputable example [Nonempty n] (a : Family I n) (h : a.IsComplete) :
+    (⨂[ℂ] i, a i) ≃⋆ₐ[ℂ] Matrix n n ℂ :=
+  mulEquiv h
+
+example [Nonempty n] (a : Family I n) (h : a.IsComplete) (X : ∀ i, a i) :
+    mulEquiv h (PiTensorProduct.tprod ℂ X) =
+      Finset.univ.noncommProd (fun i => (X i : Matrix n n ℂ)) (h.1.pairwise X _) :=
+  mulEquiv_tprod h X
+
+example [Nonempty n] (a : Family I n) (h : a.IsComplete) (t : ⨂[ℂ] i, a i) :
+    mulEquiv h (star t) = star (mulEquiv h t) :=
+  mulEquiv_star h t
+
+example [Nonempty n] (a : Family I n) (h : a.IsComplete) :
+    Function.Bijective (mulHom h.1) :=
+  ⟨mulHom_injective h, mulHom_surjective h⟩
+
+/-! ### M2: local-unitary freedom and the gauge kernel (D8) -/
+
+variable {κ : I → Type} [∀ i, Fintype (κ i)] [∀ i, DecidableEq (κ i)] [∀ i, Nonempty (κ i)]
+
+/-- The induced family `i ↦ F* LocalAlgebra(i) F`. -/
+example (F : UnitaryMap (∀ i, κ i) n) (i : I) :
+    (induced F i : Set (Matrix n n ℂ)) =
+      (fun Y => F.valᴴ * Y * F.val) '' (LocalAlgebra κ i : Set _) :=
+  coe_induced F i
+
+/-- The normalizer theorem. -/
+example [Nonempty I] (W : UnitaryMap (∀ i, κ i) (∀ i, κ i)) :
+    (∀ i, conjAlg W (LocalAlgebra κ i) = LocalAlgebra κ i) ↔
+      ∃ u : ∀ i, unitaryGroup (κ i) ℂ, W.val = tensorUnitary u :=
+  conjAlg_localAlgebra_iff W
+
+/-- Uniqueness up to local unitaries, both directions. -/
+example [Nonempty I] (F G : UnitaryMap (∀ i, κ i) n) :
+    induced F = induced G ↔ ∃ u : ∀ i, unitaryGroup (κ i) ℂ,
+      G.val = (tensorUnitary u : Matrix (∀ i, κ i) (∀ i, κ i) ℂ) * F.val :=
+  induced_eq_induced_iff F G
+
+/-- Local Skolem–Noether. -/
+example {K : Type} [Fintype K] [DecidableEq K] [Nonempty K]
+    (α : Matrix K K ℂ ≃⋆ₐ[ℂ] Matrix K K ℂ) :
+    ∃ u : unitaryGroup K ℂ, ∀ M, α M = u * M * star u :=
+  α.exists_unitary_conj
+
+/-- The gauge kernel: scalar phase tuples with product one, for any labels. -/
+example (u : ∀ i, unitaryGroup (κ i) ℂ) :
+    tensorUnitary u = 1 ↔
+      ∃ z : I → ℂ, (∀ i, ‖z i‖ = 1 ∧ (u i : Matrix (κ i) (κ i) ℂ) = z i • 1) ∧ ∏ i, z i = 1 :=
+  tensorUnitary_eq_one_iff u
+
+/-- The gauge group is the image of the tensor map, and it acts freely. -/
+example : localUnitaries κ = (tensorUnitary (κ := κ)).range := rfl
+
+example (g : unitaryGroup (∀ i, κ i) ℂ) (hg : g ∈ localUnitaries κ)
+    (F : UnitaryMap (∀ i, κ i) n) (h : (g : Matrix (∀ i, κ i) (∀ i, κ i) ℂ) * F.val = F.val) :
+    g = 1 :=
+  localUnitaries_free hg F h
+
+/-! ### M2: the reconstruction equivalence and its transports (D9) -/
+
+/-- Presentations modulo local unitaries are equivalent to complete families with
+`dim a(i) = dᵢ²`; the forward map is `induced`, the inverse is reconstruction. -/
+noncomputable example [Nonempty I] [Nonempty n] : Presentations κ n ≃ CompleteFamilies κ n :=
+  reconstructionEquiv κ n
+
+example : CompleteFamilies κ n =
+    {a : Family I n // a.IsComplete ∧ ∀ i, finrank ℂ (a i) = Fintype.card (κ i) ^ 2} := rfl
+
+example : Presentations κ n = Quotient (presentationSetoid κ n) := rfl
+
+example (F G : UnitaryMap (∀ i, κ i) n) :
+    (presentationSetoid κ n).r F G ↔ ∃ u : ∀ i, unitaryGroup (κ i) ℂ,
+      G.val = (tensorUnitary u : Matrix (∀ i, κ i) (∀ i, κ i) ℂ) * F.val :=
+  Iff.rfl
+
+example [Nonempty I] [Nonempty n] (F : UnitaryMap (∀ i, κ i) n) :
+    (reconstructionEquiv κ n ⟦F⟧).val = induced F :=
+  reconstructionEquiv_mk F
+
+example [Nonempty I] [Nonempty n] (a : CompleteFamilies κ n) :
+    (reconstructionEquiv κ n).symm a = ⟦reconstruct a⟧ ∧ induced (reconstruct a) = a.val :=
+  ⟨reconstructionEquiv_symm_apply a, induced_reconstruct a⟩
+
+example [Nonempty I] [Nonempty n] (P : Presentations κ n) (a : CompleteFamilies κ n) :
+    (reconstructionEquiv κ n).symm (reconstructionEquiv κ n P) = P ∧
+      reconstructionEquiv κ n ((reconstructionEquiv κ n).symm a) = a :=
+  ⟨reconstructionEquiv_symm_apply_apply P, reconstructionEquiv_apply_symm_apply a⟩
+
+/-- Each fiber is one free and transitive local-unitary orbit. -/
+noncomputable example [Nonempty I] (F : UnitaryMap (∀ i, κ i) n) :
+    {G : UnitaryMap (∀ i, κ i) n // induced G = induced F} ≃ localUnitaries κ :=
+  fiberEquiv F
+
+/-- Ambient covariance. -/
+example (F : UnitaryMap (∀ i, κ i) n) (U : UnitaryMap n n) :
+    induced (F.comp U.symm) = fun i => conjAlg U (induced F i) :=
+  induced_comp_symm F U
+
+example (a : Family I n) (r : Realization a) (U : UnitaryMap n n) :
+    (r.conj U).F = r.F * U.valᴴ :=
+  r.conj_F U
+
+/-- Relabelling along `σ : I' ≃ I`: label `i'` is carried by coordinate `σ i'`, through
+`(Equiv.piCongrLeft κ σ).symm`, with profile `κ ∘ σ`. -/
+example {I' : Type} [Fintype I'] [DecidableEq I'] (a : Family I n) (r : Realization a)
+    (σ : I' ≃ I) :
+    (r.relabel σ).F = Matrix.reindex (Equiv.piCongrLeft r.κ σ).symm (Equiv.refl n) r.F ∧
+      ∀ i', (r.relabel σ).κ i' = r.κ (σ i') :=
+  ⟨r.relabel_F σ, r.relabel_κ σ⟩
+
+example {I' : Type} [Fintype I'] [DecidableEq I'] (F : UnitaryMap (∀ i, κ i) n) (σ : I' ≃ I) :
+    induced (relabelMap F σ) = induced F ∘ σ :=
+  induced_relabelMap F σ
+
+/-- Profile matching uses `Equiv.piCongrRight`. -/
+example (a : Family I n) (r : Realization a)
+    (h : ∀ i, Fintype.card (r.κ i) = Fintype.card (κ i)) :
+    r.matchProfile h = (UnitaryMap.ofEquiv (Equiv.piCongrRight fun i =>
+      Fintype.equivOfCardEq (h i))).comp r.toUnitaryMap ∧ induced (r.matchProfile h) = a :=
+  ⟨rfl, r.induced_matchProfile h⟩
+
+/-- Forgetting labels at a fixed profile adds exactly the permutation operators of equally
+dimensioned slots. -/
+example [Nonempty I] (F G : UnitaryMap (∀ i, κ i) n) :
+    (∃ σ : Equiv.Perm I, induced G = induced F ∘ σ) ↔
+      ∃ (σ : Equiv.Perm I) (e : ∀ i, κ (σ i) ≃ κ i) (u : ∀ i, unitaryGroup (κ i) ℂ),
+        G.val = (tensorUnitary u : Matrix (∀ i, κ i) (∀ i, κ i) ℂ) * (permOp σ e).val * F.val :=
+  exists_perm_iff F G
+
+example [Nonempty I] (W : UnitaryMap (∀ i, κ i) (∀ i, κ i)) :
+    (∃ σ : Equiv.Perm I, ∀ i, conjAlg W (LocalAlgebra κ (σ i)) = LocalAlgebra κ i) ↔
+      ∃ (σ : Equiv.Perm I) (e : ∀ i, κ (σ i) ≃ κ i) (u : ∀ i, unitaryGroup (κ i) ℂ),
+        W.val = (tensorUnitary u : Matrix (∀ i, κ i) (∀ i, κ i) ℂ) * (permOp σ e).val :=
+  permutes_localAlgebra_iff W
+
+end Reconstruction
+
+section Controls
+
+open Models
+
+/-! ### M2: controls 1, 2, 4 and the boundary cases (D10) -/
+
+/-- Control 1: the qubit–qutrit pair. -/
+example : qubitQutrit = ![kroneckerLeft (Fin 2) (Fin 3), kroneckerRight (Fin 2) (Fin 3)] := rfl
+
+example : qubitQutrit.IsComplete ∧ qubitQutrit.profile = ![2, 3] ∧
+    induced qqCoords = qubitQutrit :=
+  ⟨qubitQutrit_isComplete, qubitQutrit_profile, qubitQutrit_realization⟩
+
+example : reconstructionEquiv qqFactors (Fin 2 × Fin 3) ⟦qqCoords⟧ = qubitQutritFamily ∧
+    (reconstructionEquiv qqFactors (Fin 2 × Fin 3)).symm qubitQutritFamily = ⟦qqCoords⟧ :=
+  qubitQutrit_roundTrip
+
+/-- Control 2: CNOT. -/
+example (x : Fin 2 × Fin 2) : cnotEquiv x = (x.1, x.2 + x.1) := rfl
+
+example : cnot.val * (pauliX ⊗ₖ 1) * cnot.valᴴ = pauliX ⊗ₖ pauliX ∧
+    cnot.val * (1 ⊗ₖ pauliZ) * cnot.valᴴ = pauliZ ⊗ₖ pauliZ :=
+  ⟨cnot_conj_X, cnot_conj_Z⟩
+
+example : stdPair.IsComplete ∧ cnotPair.IsComplete ∧ stdPair.profile = ![2, 2] ∧
+    cnotPair.profile = ![2, 2] :=
+  ⟨stdPair_isComplete, cnotPair_isComplete, stdPair_profile, cnotPair_profile⟩
+
+example (i : Fin 2) : pauliX ⊗ₖ pauliX ∉ stdPair i ∧ pauliZ ⊗ₖ pauliZ ∉ stdPair i :=
+  ⟨xx_notMem_stdPair i, zz_notMem_stdPair i⟩
+
+example : pauliX ⊗ₖ pauliX ∈ cnotPair 0 ∧ pauliZ ⊗ₖ pauliZ ∈ cnotPair 1 :=
+  ⟨xx_mem_cnotPair, zz_mem_cnotPair⟩
+
+example (σ : Equiv.Perm (Fin 2)) : cnotPair ≠ stdPair ∘ σ := cnotPair_ne_stdPair σ
+
+/-- Control 4: `D = M₂ ⊗ 1₄` has one sector with `(m, d) = (4, 2)` in every normal form. -/
+example (nf : SpatialNormalForm leftQubit) :
+    Nonempty (nf.J ≃ Unit) ∧ ∀ j, nf.m j = 4 ∧ nf.d j = 2 :=
+  leftQubit_normalForm_unique nf
+
+example : center leftQubit = ⊥ ∧
+    commutant leftQubit = kroneckerRight (Fin 2) (Fin 2 × Fin 2) :=
+  ⟨leftQubit_center, leftQubit_commutant⟩
+
+example (V : unitaryGroup (Fin 2 × Fin 2) ℂ) (X : Matrix MultIdx MultIdx ℂ) (hX : X ∈ leftQubit) :
+    ((1 : Matrix (Fin 2) (Fin 2) ℂ) ⊗ₖ (V : Matrix _ _ ℂ)) * X *
+      ((1 : Matrix (Fin 2) (Fin 2) ℂ) ⊗ₖ (V : Matrix _ _ ℂ))ᴴ = X :=
+  leftQubit_fixed_pointwise V X hX
+
+example : stdRefinement.IsComplete ∧ cnotRefinement.IsComplete ∧
+    stdRefinement 0 = leftQubit ∧ cnotRefinement 0 = leftQubit ∧ stdRefinement ≠ cnotRefinement :=
+  ⟨refinements_isComplete.1, refinements_isComplete.2, refinements_supplied_ne⟩
+
+/-- Boundary cases. -/
+example {n : Type} [Fintype n] [DecidableEq n] (D : Alg n) :
+    Family.IsComplete (fun _ : Unit => D) ↔ D = ⊤ :=
+  singleLabel_isComplete_iff D
+
+example : Family.generated (fun _ : Fin 2 => (⊤ : Alg (Fin 2))) = ⊤ ∧
+    ¬ Family.Commuting (fun _ : Fin 2 => (⊤ : Alg (Fin 2))) :=
+  doubleFull_generated_not_commuting
+
+example : scalarSlots = ![⊤, ⊥, ⊥] ∧ scalarSlots.IsComplete ∧ scalarSlots.profile = ![2, 1, 1] :=
+  ⟨rfl, scalarSlots_isComplete, scalarSlots_profile⟩
+
+example : ∃ r : Realization scalarSlots, ∀ i, Fintype.card (r.κ i) = ![2, 1, 1] i :=
+  scalarSlots_realization
+
+example : ¬ Function.Injective (tensorUnitary (κ := scalarFactors)) :=
+  tensorUnitary_scalarSlots_not_injective
+
+example : Family.IsComplete (fun _ : Unit => (⊤ : Alg (Fin 1))) ∧ (⊤ : Alg (Fin 1)) = ⊥ := dimOne
+
+/-- Uniqueness needs nonempty labels. -/
+example : induced (emptyCoords 1 (by simp)) = induced (emptyCoords (-1) (by simp)) ∧
+    ∀ u : ∀ i, unitaryGroup (emptyFactors i) ℂ, (emptyCoords (-1) (by simp)).val ≠
+      (tensorUnitary u : Matrix _ _ ℂ) * (emptyCoords 1 (by simp)).val :=
+  emptyLabels_nonunique
+
+/-! ### M2: what forgetting loses (D11) -/
+
+example {n I : Type} [Fintype n] [DecidableEq n] (a : Family I n) (h : a.IsComplete) :
+    a.forget = ⊤ :=
+  h.forget_eq_top
+
+example : ¬ Function.Injective fun a : TwoQubitFamilies (Fin 2 × Fin 2) => a.val.forget :=
+  forget_not_injective
+
+/-- Every complete `(2, 2)` family is moved by some ambient unitary, modulo label exchange. -/
+example {n : Type} [Fintype n] [DecidableEq n] (a : Family (Fin 2) n) (h : a.IsComplete)
+    (hp : a.profile = ![2, 2]) :
+    ∃ U : UnitaryMap n n, ∀ σ : Equiv.Perm (Fin 2), (fun i => conjAlg U (a i)) ≠ a ∘ σ :=
+  exists_unitary_moves h hp
+
+/-- No equivariant choice of a `(2, 2)` family from the full algebra. -/
+example {n : Type} [Fintype n] [DecidableEq n] :
+    ¬ ∃ c : Alg n → Family (Fin 2) n, (c ⊤).IsComplete ∧ (c ⊤).profile = ![2, 2] ∧
+      ∀ (U : UnitaryMap n n) (D : Alg n), ∃ σ : Equiv.Perm (Fin 2),
+        c (conjAlg U D) = (fun i => conjAlg U (c D i)) ∘ σ :=
+  no_equivariant_choice
+
+end Controls
 
 end Merismos.Status

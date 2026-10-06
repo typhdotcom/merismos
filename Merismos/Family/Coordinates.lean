@@ -1,4 +1,3 @@
-import Mathlib.Algebra.Star.BigOperators
 import Merismos.Algebra.Complement
 
 /-!

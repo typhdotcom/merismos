@@ -1,5 +1,5 @@
-import Mathlib.Algebra.Star.Module
-import Mathlib.Analysis.Complex.Basic
+import Mathlib.Data.Complex.Basic
+import Mathlib.LinearAlgebra.DFinsupp
 import Mathlib.RingTheory.PiTensorProduct
 
 /-!

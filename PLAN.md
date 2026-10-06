@@ -7,13 +7,16 @@ form, reconstruction and the normalizer theorem, the planned signatures, and
 the exact control calculations. PROPOSAL.md owns the contract, README.md
 describes the built results, and `REVIEW.md` carries the coordination state.
 
-Built status at this revision: M0 and M1 accepted. The compiled
-content is the algebra datum, the completeness predicate, the realization
-structure (`Merismos/Family.lean`), the spatial structure of one algebra
-(`Merismos/Algebra/`), control 3 (`Merismos/Models/BlockPair.lean`), two
-reconnaissance modules, and the Status manifest. Route S below describes the
-compiled M1 proof. Every lemma named under routes R, N, F and B is an
-obligation of the milestone in its status column, not a result.
+Built status at this revision: M0 and M1 accepted, M2 implemented and under
+review. The compiled content is the algebra datum, the completeness
+predicate, the realization structure (`Merismos/Family.lean`), the spatial
+structure of one algebra (`Merismos/Algebra/`), reconstruction, the
+multiplication isomorphism, uniqueness and the reconstruction equivalence
+(`Merismos/Family/`), the forgetting obstruction (`Merismos/Forgetting.lean`),
+controls 1–4 and the boundary cases (`Merismos/Models/`), two reconnaissance
+modules, and the Status manifest. Routes S, R, N and F below describe the
+compiled proofs. Every lemma named under route B is an M3 obligation, not a
+result.
 
 ## Pinned revisions
 
@@ -49,7 +52,7 @@ Evidence labels in the inventory: **✓** means a compiled `example` in
 declaration with its hypotheses at the pinned revision; **§** means the
 declaration was read at the stated path and line but is not restated in a
 compiled example; **◆** means the declaration is used by a compiled Merismos
-proof of route S, whose compilation is the evidence. In a table cell a label covers every name back to the
+proof of route S, R, N or F, whose compilation is the evidence. In a table cell a label covers every name back to the
 previous label; in prose it covers only the name it follows. Coordinate
 expressions marked ✓ are restated at their types, with their actions, in
 section `CoordinateTransports` of `Merismos/Recon/Mathlib.lean` or beside the
@@ -122,7 +125,7 @@ a hypothesis of the uniqueness endpoints (route N), where it is necessary:
 with `I` empty and `card n = 1`, both `F = 1` and `G = -1` induce the empty
 family, but the tensor product of an empty tuple of local unitaries is `1`,
 so `G ≠ (⨂ᵢ uᵢ) F` for every `u`. The reconstruction base case at empty `I`
-(R4) is kept separate from the uniqueness endpoint.
+(R3) is kept separate from the uniqueness endpoint.
 
 ### C4 — Product coordinates
 
@@ -133,11 +136,13 @@ association or ordering convention to fix at all. The local factor algebra is
 `LocalAlgebra κ i := StarAlgebra.adjoin ℂ (Set.range (embedAt κ i))` where
 `embedAt κ i Y` is the matrix `(x, y) ↦ if (∀ j ≠ i, x j = y j) then Y (x i) (y i) else 0`.
 That the range of `embedAt κ i` is already a star subalgebra (so the adjoin is
-literally the image) is lemma R0 below.
+literally the image) is `localAlgebra_eq_range` (R0); `embedAt κ i Y` is the
+tensor product `tensorMatrix (update 1 i Y)` with entries
+`∏ⱼ (update 1 i Y) j (x j) (y j)`.
 
 The binary form `Matrix (L × K) (L × K) ℂ` with `⊗ₖ` is used inside proofs
-(route S produces one block `L ⊗ ℂᵈ` at a time; route R peels one label at a
-time through `Equiv.piSplitAt i κ : (Π j, κ j) ≃ κ i × Π j : {j // j ≠ i}, κ j`).
+(route S produces one block `L ⊗ ℂᵈ` at a time; route R peels the label
+`none` of `Option α` through `optionSplit κ : (Π j, κ (some j)) × κ none ≃ Π o, κ o`).
 
 For the Anamnesis bridge the three-label case is reindexed to the
 right-associated product by an explicit equivalence
@@ -160,7 +165,8 @@ The orientation is PROPOSAL section 4's: `F` sends ambient vectors to tensor
 coordinates and `F a(i) F* = LocalAlgebra`. Equality of embedded sets is
 chosen over an equality of `StarSubalgebra.map` images so that the definition
 carries no proof that conjugation by a rectangular unitary is a star algebra
-map; that is lemma R0' and is used, not assumed.
+map; that is `conjBy`/`conjAlg` (R0), and `conjAlg_eq_of_image_eq` and
+`Realization.conjAlg_eq` convert between the two forms.
 
 `F` is rectangular: its row index is the product type and its column index
 the ambient `n`. Every imported Anamnesis transport API is for square
@@ -204,7 +210,8 @@ extending a local state `σ` is `(1/m) 1ₘ ⊗ σ`, never `1ₘ ⊗ σ`. This i
 Anamnesis's convention and route B never renormalizes.
 
 Traces of local factors are always written with their space: in the
-averaging law of R3, `Tr_K Z` is the trace of `Z : Matrix K K ℂ`, and the
+averaging law `E(W) = (1 / card K) • Σ_{r s} (1 ⊗ E_rs) W (1 ⊗ E_sr)` of
+`scripts/controls.py`, `Tr_K Z` is the trace of `Z : Matrix K K ℂ`, and the
 ambient trace of `1 ⊗ₖ Z` on `L × K` is `card L · Tr_K Z`, not `Tr_K Z`. The
 check `E(1_{L×K}) = 1_{L×K}` while `Tr_{L×K}(1)/card K = card L` (equal to
 `2`, not `1`, for `card L = card K = 2`) is in `scripts/controls.py`.
@@ -215,7 +222,7 @@ Ambient conjugation by `U ∈ unitaryGroup n ℂ` acts on families by
 `i ↦ U a(i) U*` and on realizations by `F ↦ F U*`. Relabelling by `σ : I' ≃ I`
 acts by precomposition, `a ↦ a ∘ σ`, with profile `κ ∘ σ` and coordinates
 through `(Equiv.piCongrLeft κ σ).symm : (Π i, κ i) ≃ (Π i', κ (σ i'))`,
-`x ↦ fun i' => x (σ i')` ✓ (N0). Local unitaries
+`x ↦ fun i' => x (σ i')` ✓ (N6). Local unitaries
 `u : Π i, unitaryGroup (κ i) ℂ` act on product coordinates through
 `⨂ᵢ uᵢ`, defined as the matrix `(x, y) ↦ Π i, uᵢ (x i) (y i)`, and on
 realizations by left composition. Every invariance claim in routes N and B is
@@ -255,7 +262,7 @@ PROPOSAL section 10 names them and because the
 | `StarAlgebra.adjoin_le_centralizer_centralizer` ✓ | same, line 580 | `adjoin R s ≤ centralizer R (centralizer R s)`; the easy half of double commutation |
 | `StarSubalgebra.completeLattice` ✓ | same, line 668 | `⨆ i, a i` exists; `coe_iSup_of_directed` at line 959 needs directedness and is not usable for a general join |
 | `Subalgebra.centralizer_coe_sup` ✓, `centralizer_coe_iSup` § | `Algebra/Algebra/Subalgebra/Centralizer.lean:41,46` | centralizer of a join is the meet of centralizers, at the `Subalgebra` level |
-| `Subalgebra.centralizer_tensorProduct_eq_center_tensorProduct_left` § | same, line 180 | commutant of `A ⊗ 1` in `A ⊗ B` is `Z(A) ⊗ B` for free `B`; abstract tensor form, an alternative to R7 not taken |
+| `Subalgebra.centralizer_tensorProduct_eq_center_tensorProduct_left` § | same, line 180 | commutant of `A ⊗ 1` in `A ⊗ B` is `Z(A) ⊗ B` for free `B`; abstract tensor form, an alternative to R1–R2 not taken |
 | `Unitary.conjStarAlgAut` ✓ | `Algebra/Star/UnitaryStarAlgAut.lean:34` | `unitary R →* (R ≃⋆ₐ[S] R)`, `u ↦ (x ↦ u * x * star u)`; `S R` explicit |
 | `Unitary.conjStarAlgAut_ext_iff` ✓ | same, line 74 | under `Algebra.IsCentral S R`: conjugations agree iff `u₁ = α • u₂` |
 | `Matrix.unitaryGroup`, `mem_unitaryGroup_iff` ✓ | `LinearAlgebra/UnitaryGroup.lean:60,72` | `A * star A = 1`; square matrices only |
@@ -281,20 +288,20 @@ PROPOSAL section 10 names them and because the
 | `Algebra.TensorProduct.lift` ✓ | `RingTheory/TensorProduct/Basic.lean` | `(f : A →ₐ[S] C) (g : B →ₐ[R] C) (hfg : ∀ x y, Commute (f x) (g y)) : A ⊗[R] B →ₐ[S] C`; the control-3 multiplication map |
 | `TensorProduct.lift`, `Basis.tensorProduct` § | `LinearAlgebra/TensorProduct/Basic.lean`, `LinearAlgebra/TensorProduct/Basis.lean:38` | bilinear lift and basis of a binary tensor product; nonvanishing of `P ⊗ₜ Q` for nonzero `P, Q` is derived from a pair of functionals through the lift (control 3) |
 | `Module.finrank_tensorProduct` § | `LinearAlgebra/Dimension/Constructions.lean:376` | binary dimension formula |
-| `PiTensorProduct.instAlgebra` ✓, `PiTensorProduct.liftAlgHom` ✓ | `RingTheory/PiTensorProduct.lean:155,208` | `liftAlgHom (f : MultilinearMap R A S) (one : f 1 = 1) (mul : ∀ x y, f (x * y) = f x * f y) : (⨂[R] i, A i) →ₐ[R] S`, with `liftAlgHom f one mul (tprod R x) = f x`; `mul` is a hypothesis on the multilinear map, which for the unordered product map is exactly pairwise commutation (R8b) |
-| `PiTensorProduct.lift` ✓ | `LinearAlgebra/PiTensorProduct/Basic.lean:428` | `MultilinearMap R s E ≃ₗ[R] (⨂[R] i, s i) →ₗ[R] E`; complex-multilinear only, so it cannot directly define a conjugate-linear star (R8a) |
+| `PiTensorProduct.instAlgebra` ✓, `PiTensorProduct.liftAlgHom` ✓ | `RingTheory/PiTensorProduct.lean:155,208` | `liftAlgHom (f : MultilinearMap R A S) (one : f 1 = 1) (mul : ∀ x y, f (x * y) = f x * f y) : (⨂[R] i, A i) →ₐ[R] S`, with `liftAlgHom f one mul (tprod R x) = f x`; `mul` is a hypothesis on the multilinear map, which for the unordered product map is exactly pairwise commutation (R8) |
+| `PiTensorProduct.lift` ✓ | `LinearAlgebra/PiTensorProduct/Basic.lean:428` | `MultilinearMap R s E ≃ₗ[R] (⨂[R] i, s i) →ₗ[R] E`; complex-multilinear only, so the conjugate-linear star is its lift into the conjugate module `ConjModule` (R7) |
 | `Basis.piTensorProduct` ✓, `piTensorProduct_apply` ✓, `piTensorProduct_repr_tprod_apply` ✓ | `LinearAlgebra/PiTensorProduct/Basis.lean` | `[Finite ι] (b : Π i, Basis (κ i) R (M i)) : Basis (Π i, κ i) R (⨂[R] i, M i)`, with `B p = ⨂ₜ i, b i (p i)` and `B.repr (tprod x) p = Π i, (b i).repr (x i) (p i)`; the dimension route and the star construction of R8 |
 | `PiTensorProduct.finite` ✓ | `LinearAlgebra/PiTensorProduct/Finite.lean:22` | `Module.Finite R (⨂[R] i, M i)` for finitely many finite modules |
 | `Module.finrank_eq_card_basis` ✓, `Fintype.card_pi` ✓ | `LinearAlgebra/Dimension/StrongRankCondition.lean:451`, `Data/Fintype/Pi.lean` | `finrank R M = card ι` for a basis indexed by `ι`; `card (Π i, κ i) = Π i, card (κ i)` |
 | `Finset.noncommProd` ✓, `mul_noncommProd_erase` ✓, `noncommProd_mul_distrib` § | `Data/Finset/NoncommProd.lean:247,342,392` | the unordered product of pairwise commuting elements of a noncommutative monoid, its peeling law `f a * (s.erase a).noncommProd f _ = s.noncommProd f _`, and its multiplicativity under cross-commutation |
 | `TensorProduct.instInnerProductSpace` ✓ | `Analysis/InnerProductSpace/TensorProduct.lean:144` | product inner product on the binary Hilbert tensor product |
 | `Matrix.reindexAlgEquiv` ✓ | `LinearAlgebra/Matrix/Reindex.lean:211` | relabelling as an algebra automorphism |
-| `Equiv.piSplitAt` ✓ | `Logic/Equiv/Prod.lean:480` | `(Π j, β j) ≃ β i × Π j : {j // j ≠ i}, β j` |
+| `Equiv.piSplitAt` ✓ | `Logic/Equiv/Prod.lean:480` | `(Π j, β j) ≃ β i × Π j : {j // j ≠ i}, β j`; not on the compiled route, which peels `none` through `Equiv.piOptionEquivProd` |
 | `Fin.consEquiv` ✓ | `Data/Fin/Tuple/Basic.lean:183` | `α 0 × (Π i, α (succ i)) ≃ Π i, α i` |
-| `AlgEquiv.ofBijective` ✓, `StarAlgEquiv.ofAlgEquiv` ✓ | `Algebra/Algebra/Equiv.lean:558`, `Algebra/Star/StarAlgHom.lean:862` | `ofBijective (f : A →ₐ[R] B) (hf : Bijective f) : A ≃ₐ[R] B`; `ofAlgEquiv (f : A ≃ₐ[R] B) (map_star : ∀ x, f (star x) = star (f x)) : A ≃⋆ₐ[R] B` with `ofAlgEquiv f map_star x = f x`; the packaging of R8g |
+| `AlgEquiv.ofBijective` ✓, `StarAlgEquiv.ofAlgEquiv` ✓ | `Algebra/Algebra/Equiv.lean:558`, `Algebra/Star/StarAlgHom.lean:862` | `ofBijective (f : A →ₐ[R] B) (hf : Bijective f) : A ≃ₐ[R] B`; `ofAlgEquiv (f : A ≃ₐ[R] B) (map_star : ∀ x, f (star x) = star (f x)) : A ≃⋆ₐ[R] B` with `ofAlgEquiv f map_star x = f x`; the compiled packaging of R8 uses `StarAlgEquiv.ofBijective` on the star-algebra map directly |
 | `Equiv.prodAssoc` ✓ | `Logic/Equiv/Prod.lean:101` | `(α × β) × γ ≃ α × (β × γ)`; reindexes `X ⊗ₖ 1_C` to right-associated coordinates, as in Anamnesis's `extC` (B3) |
 | `Equiv.piCongrRight` ✓ | `Logic/Equiv/Basic.lean:143` | `(F : ∀ a, β₁ a ≃ β₂ a) : (∀ a, β₁ a) ≃ ∀ a, β₂ a`, `x ↦ fun a => F a (x a)`; profile matching inside each factor (C5, B7) |
-| `Equiv.piCongrLeft` ✓, `piCongrLeft_symm_apply` ✓ | `Logic/Equiv/Basic.lean:847,859` | `piCongrLeft P e : (∀ a, P (e a)) ≃ ∀ b, P b` for `e : α ≃ β`; `(piCongrLeft P e).symm g a = g (e a)`; relabelling uses the `symm`, `x ↦ fun i' => x (σ i')` (C8, N0, N7, B10b) |
+| `Equiv.piCongrLeft` ✓, `piCongrLeft_symm_apply` ✓ | `Logic/Equiv/Basic.lean:847,859` | `piCongrLeft P e : (∀ a, P (e a)) ≃ ∀ b, P b` for `e : α ≃ β`; `(piCongrLeft P e).symm g a = g (e a)`; relabelling uses the `symm`, `x ↦ fun i' => x (σ i')` (C8, N6, N7, B10b) |
 
 ### Anamnesis and Amalgam
 
@@ -337,6 +344,21 @@ stated. ✓ rows are compiled in `Merismos/Recon/Anamnesis.lean`.
 | `Algebra.IsCentral.center_eq_bot` ◆ | `Algebra/Central/Basic.lean:35` | `⊤' = ⊥` (S10) |
 | `Algebra.TensorProduct.lift_tmul` ◆, `TensorProduct.lift.tmul` ◆ | `RingTheory/TensorProduct/Maps.lean:168`, `LinearAlgebra/TensorProduct/Basic.lean:127` | the control-3 multiplication map and its kernel witness (S12) |
 
+### Routes R, N, F dependencies
+
+| Declaration | File | Use |
+| --- | --- | --- |
+| `StarSubalgebra.comap` ◆, `map_injective` ◆, `gc_map_comap` ◆, `StarAlgHom.range_eq_map_top` ◆, `StarAlgEquiv.ofInjective` ◆, `StarAlgHom.codRestrict` ◆ | `Algebra/Star/Subalgebra.lean` | `conjAlg`, the `bⱼ` of R4, the factor maps of N2 |
+| `StarAlgebra.adjoin_le` ◆, `subset_adjoin` ◆ | same | `LocalAlgebra κ i = (embedAtHom κ i).range` |
+| `Fintype.prod_sum` ◆, `Fintype.prod_boole` ◆, `Fintype.prod_eq_mul_prod_compl` ◆, `Fintype.prod_option` ◆, `Equiv.prod_comp` ◆ | `Algebra/BigOperators/Ring/Finset.lean:301`, `Algebra/BigOperators/GroupWithZero/Finset.lean:76`, `Algebra/BigOperators/Group/Finset/Piecewise.lean`, `Data/Fintype/BigOperators.lean:102`, `Algebra/BigOperators/Group/Finset/Defs.lean:750` | `tensorMatrix` laws and its transports (R0) |
+| `Function.update_comp_eq_of_injective'` ◆, `Function.update_mul` ◆, `Finset.piecewise_insert` ◆ | `Logic/Function/Basic.lean`, `Algebra/Group/Pi/Lemmas.lean`, `Data/Finset/Piecewise.lean` | `embedAt` transports; generation by induction on labels |
+| `Equiv.piOptionEquivProd` ◆, `Fintype.equivFinOfCardEq` ◆, `Fintype.equivOfCardEq` ◆, `finSuccEquiv` ◆ | `Logic/Equiv/Basic.lean:44`, `Data/Fintype/EquivFin.lean`, `Logic/Equiv/Fin/Basic.lean` | the recursion of R4–R5 and profile matching |
+| `Matrix.matrix_eq_sum_single` ◆, `single_mul_single_same` ◆, `single_mul_mul_single` ◆ | `Data/Matrix/Basis.lean` | N1 and generation |
+| `PiTensorProduct.lift` ◆, `lift.tprod` ◆, `PiTensorProduct.induction_on` ◆, `Module.compHom` ◆ | `LinearAlgebra/PiTensorProduct/Basic.lean:428,447,356`, `Algebra/Module/RingHom.lean:57` | the componentwise star (R7) |
+| `PiTensorProduct.liftAlgHom` ✓◆, `Finset.noncommProd_mul_distrib` ◆, `mul_noncommProd_erase` ◆, `noncommProd_commute` ◆, `noncommProd_cons` ◆ | `RingTheory/PiTensorProduct.lean`, `Data/Finset/NoncommProd.lean` | `mulHom` (R8) |
+| `Basis.piTensorProduct` ✓◆, `PiTensorProduct.finite` ✓◆, `LinearMap.injective_iff_surjective_of_finrank_eq_finrank` ◆, `StarAlgEquiv.ofBijective` ◆ | `LinearAlgebra/PiTensorProduct/*`, `LinearAlgebra/FiniteDimensional/Lemmas.lean:197`, `Algebra/Star/StarAlgHom.lean:1082` | bijectivity and packaging of `mulEquiv` |
+| `Algebra.IsCentral` for matrices ◆ (through `commutant_top`) | `Algebra/Central/Matrix.lean` | scalar commutants in N1, N2, N4 |
+
 ### Negative searches
 
 The following searches over `Mathlib/` at the pinned revision returned no
@@ -347,12 +369,12 @@ does not depend on the absence.
 
 | Searched | Patterns | Consequence |
 | --- | --- | --- |
-| Skolem–Noether | `SkolemNoether`, `skolem` (only model theory and filter lemmas) | N2 proves inner-ness of star automorphisms of `M_d` through matrix units |
+| Skolem–Noether | `SkolemNoether`, `skolem` (only model theory and filter lemmas) | N1 proves spatial implementation of unital star maps out of `M_X`, and inner-ness of star automorphisms of `M_X`, locally |
 | polar decomposition of matrices or operators | `polar` (only order-theoretic polars) | not on the route: S3 uses the scalar case `R* R = λ P_W` on an irreducible `W` |
 | double commutant for subalgebras of `Matrix n n 𝕜` | `centralizer_centralizer` (only the defining property of `VonNeumannAlgebra` and closure lemmas) | S4 derives `D'' = D` from `jacobson_density` |
-| star or inner product on `PiTensorProduct` | `Star`/`Inner` in `RingTheory/PiTensorProduct.lean`, `LinearAlgebra/PiTensorProduct/*`, `Analysis` | R8a constructs the componentwise star; no Hilbert structure on the multi-tensor is needed since coordinates are matrices |
-| `finrank` of `PiTensorProduct` | `finrank_piTensorProduct`, `rank_piTensorProduct` | R8f counts through `Basis.piTensorProduct` |
-| matrix-unit systems, conditional expectations | `MatrixUnit`, `conditionalExpectation` in algebra files | route S needs no matrix-unit system; R6 is local |
+| star or inner product on `PiTensorProduct`, semilinear `PiTensorProduct.map` | `Star`/`Inner` in `RingTheory/PiTensorProduct.lean`, `LinearAlgebra/PiTensorProduct/*`, `Analysis`; `σ`-semilinear maps in `PiTensorProduct/Basic.lean` | R7 constructs the componentwise star through `ConjModule`; no Hilbert structure on the multi-tensor is needed since coordinates are matrices |
+| `finrank` of `PiTensorProduct` | `finrank_piTensorProduct`, `rank_piTensorProduct` | R8 counts through `Basis.piTensorProduct` |
+| matrix-unit systems, conditional expectations | `MatrixUnit`, `conditionalExpectation` in algebra files | routes S and R need neither; N1 uses the matrix units `E_xy` of `M_X` directly |
 | simultaneous unitary diagonalization of commuting Hermitian matrices | `IsHermitian` with `Commute` in `Analysis/Matrix` | route S needs none; the center is read off the adapted basis (S8) |
 
 ## Source-to-obligation map
@@ -364,7 +386,7 @@ milestone.
 | § | Obligation | Planned declaration(s) | Route | Status, owner |
 | --- | --- | --- | --- | --- |
 | 4 | datum, commutant, center, completeness, realization | `Alg`, `commutant`, `center`, `Family.IsComplete`, `Realization` | — | implemented, M0 |
-| 4 | reindexing and unitary laws of product coordinates | `embedAt` laws, `tensorUnitary`, `piSplitAt` transport, `triple` | R0, N0, B0 | LOCAL, M2 (B0 at M3) |
+| 4 | reindexing and unitary laws of product coordinates | `UnitaryMap`, `conjAlg`, `tensorMatrix`, `embedAtHom`, `tensorUnitary`, `optionSplit`, `embedAt_relabel`, `embedAt_congr`; `triple` | R0; B0 | PROVED, M2 (B0 at M3) |
 | 5 | spatial normal form with sectors and unitary `V` | `spatialNormalForm` | S1–S7 | PROVED, M1 |
 | 5 | `D'' = D` | `commutant_commutant` | S4 | PROVED, M1 |
 | 5 | the sectors are exactly the minimal central projections | `SpatialNormalForm.exists_sector_eq`, `sectorEquiv` | S8 | PROVED, M1 |
@@ -372,18 +394,18 @@ milestone.
 | 5 | `D ∨ D' = Z(D)'` and `D ∨ D' = ⊤ ↔ Z(D) = ⊥`, one-sector bipartite form | `sup_commutant_eq_centralizer_center`, `sup_commutant_eq_top_iff`, `exists_bipartite` | S10 | PROVED, M1 |
 | 5, 6 | bipartite factor and commutant laws on `L × K` | `commutant_kroneckerLeft`, `commutant_kroneckerRight`, `center_kroneckerLeft` | S11 | PROVED, M1 |
 | 9 | control 3 | `Models.blockPair_normalForm`, `blockPair_tensor_kernel` and the dimension laws | S12 | PROVED, M1 |
-| 6 | completeness ⇒ realization, including the empty-label base case | `Realization.ofComplete`, `realization_of_isEmpty` | R1–R5 | LOCAL-HEAVY, M2 |
-| 6 | realization ⇒ completeness | `Realization.isComplete` | R0, R9 | LOCAL, M2 |
-| 6 | factors, mutual commutants, dimension laws | `center_eq_bot`, `commutant_eq_generated_others`, `finrank_member`, `card_eq_prod` | R7 | LOCAL, M2 |
-| 6 | componentwise tensor star on `⨂ᵢ a(i)` | local `StarRing`, `StarModule` instances, `star_tprod` | R8a | LOCAL-HEAVY, M2 |
-| 6 | multiplication star-isomorphism with elementary-tensor law | `mulEquiv : (⨂[ℂ] i, a i) ≃⋆ₐ[ℂ] Matrix n n ℂ`, `mulEquiv_tprod`, `mulEquiv_star` | R8b–R8g | LOCAL-HEAVY, M2 |
-| 6 | grouped-factor laws | `commutant_join`, `join_inf`, `join_sup` | R7 | LOCAL, M2 |
-| 6 | local-unitary uniqueness both directions, `Nonempty I` | `realization_eq_iff_exists_localUnitary` | N1–N4 | LOCAL-HEAVY, M2 |
-| 6 | gauge kernel and free action | `tensorUnitary_eq_one_iff`, `localUnitary_free` | N5 | LOCAL, M2 |
-| 6 | reconstruction equivalence, both round trips, `Nonempty I` | `reconstructionEquiv` | N6 | LOCAL, M2 |
-| 6 | ambient and label covariance, permutation freedom | `Realization.conj`, `Realization.reindex`, `permutation_freedom` | N0, N7 | LOCAL, M2 |
-| 7 | `forget` returns `⊤`; not injective at profile `(2,2)` | `forget_eq_top`, `forget_not_injective` | F1 | LOCAL, M2 |
-| 7 | equivariant-choice obstruction | `no_equivariant_family` | F2 | LOCAL, M2 |
+| 6 | completeness ⇒ realization, including the empty-label base case | `nonempty_realization`, `isComplete_iff_nonempty_realization`, `realization_of_isEmpty`, `Realization.ofComplete` | R1–R5 | PROVED, M2 |
+| 6 | realization ⇒ completeness | `Realization.isComplete` | R0, R6 | PROVED, M2 |
+| 6 | factors, mutual commutants, dimension laws | `IsComplete.center_eq_bot`, `IsComplete.commutant_eq`, `Realization.finrank_member`, `Realization.card_eq_prod` | R2, R6 | PROVED, M2 |
+| 6 | componentwise tensor star on `⨂ᵢ a(i)` | `StarRing`, `StarModule` instances, `star_tprod`, `eq_star_of_tprod` | R7 | PROVED, M2 |
+| 6 | multiplication star-isomorphism with elementary-tensor law | `mulEquiv`, `mulEquiv_tprod`, `mulEquiv_star` | R8 | PROVED, M2 |
+| 6 | grouped-factor laws | `IsComplete.commutant_join`, `IsComplete.join_inf_join`, `join_sup_join` | R1, R2 | PROVED, M2 |
+| 6 | local-unitary uniqueness both directions and the normalizer, `Nonempty I` | `induced_eq_induced_iff`, `conjAlg_localAlgebra_iff`, `emptyLabels_nonunique` | N1–N3 | PROVED, M2 |
+| 6 | gauge kernel and free action | `tensorUnitary_eq_one_iff`, `localUnitaries_free` | N4 | PROVED, M2 |
+| 6 | reconstruction equivalence, both round trips, fibers, `Nonempty I` | `reconstructionEquiv`, `induced_reconstruct`, `fiberEquiv`, `coe_induced` | N5 | PROVED, M2 |
+| 6 | ambient and label covariance, permutation freedom | `induced_comp_symm`, `Realization.conj`, `Realization.relabel`, `induced_relabelMap`, `exists_perm_iff`, `permutes_localAlgebra_iff` | N6, N7 | PROVED, M2 |
+| 7 | `forget` returns `⊤`; not injective at profile `(2,2)` | `IsComplete.forget_eq_top`, `forget_not_injective` | F1 | PROVED, M2 |
+| 7 | equivariant-choice obstruction | `exists_unitary_moves`, `no_equivariant_choice` | F2 | PROVED, M2 |
 | 8 | states, restriction, observation datum, comparison | `State`, `restrict`, `ObsDatum`, `compareObs` | B1–B2 | LOCAL, M3 |
 | 8 | rectangular density transport | `Density.conjRect` and its laws | B3' | LOCAL, M3 |
 | 8 | unique density representatives, marginal identification | `State.density`, `density_restrict_eq_marginal` | B3–B4 | LOCAL, M3 |
@@ -391,7 +413,7 @@ milestone.
 | 8 | `Theta_a`, `recover_a`, `MarkovFor`, `cmiFor` and their independence | `thetaFor`, `recoverFor`, `MarkovFor`, `cmiFor`, `*_eq`, `*_iff` | B6–B7 | LOCAL-HEAVY, M3 |
 | 8 | transported closing results, channel content | `markovEquivFor`, `entropy_gap_for`, `recoverFor_eq_channel` | B8 | LOCAL, M3 |
 | 8 | ambient covariance and role permutation as distinct laws | `*_conj`, `coords_reindex` | B10 | LOCAL, M3 |
-| 9 | controls 1–5 and the boundary instances | `Models/*` | see [Exact control calculations](#exact-control-calculations) | M1 (control 3), M2 (1, 2, 4, boundary), M3 (5) |
+| 9 | controls 1–5 and the boundary instances | `Models/*` | see [Exact control calculations](#exact-control-calculations) | PROVED: M1 (control 3), M2 (1, 2, 4, boundary); M3 (5) |
 | 12 | Status manifest, axiom audit | `Merismos/Status.lean`, `REVIEW.md` | — | M0 started, every milestone |
 
 ## The algebraic-versus-unitary gap
@@ -430,9 +452,9 @@ classify `D`.
 
 ## Proof route
 
-Route S is compiled (M1). Every lemma in routes R, N, F and B is a planned
-statement with hypotheses, a proof argument, its dependencies, its API
-status, and its owning milestone. Lemma labels are referenced from the
+Routes S (M1), R, N and F (M2) are compiled. Every lemma in route B is a
+planned statement with hypotheses, a proof argument, its dependencies, its
+API status, and its owning milestone. Lemma labels are referenced from the
 obligation map and from the risks. Ambient variables are those of C1–C5;
 PROPOSAL section 11 keeps unproved signatures in documentation.
 
@@ -542,283 +564,216 @@ dimension and, through `exists_matching`, the same data for every normal form.
 
 ### (R) Reconstruction (M2)
 
-Input: `I` with `[Fintype I] [DecidableEq I]`, `a : Family I n`.
+Compiled. Input: `I` with `[Fintype I] [DecidableEq I]`, `a : Family I n`.
+The M0 plan's averaging map (R3, R6) and its peel-at-`i` recursion through
+`Equiv.piSplitAt` are replaced: R3 of that plan is the complementary-commutant
+lemma R1 below, and the recursion peels the label `none` of `Option α` after
+relabelling `I ≃ Option (Fin k)`. The endpoints are unchanged.
 
-**R0 — Product-coordinate calculus.** `embedAt κ i` is a unital star algebra
-map `Matrix (κ i) (κ i) ℂ → Matrix (Π j, κ j) (Π j, κ j) ℂ`, injective, its
-images for distinct labels commute, `range (embedAt κ i)` is a star
-subalgebra (so `LocalAlgebra κ i = StarAlgebra.adjoin` of it equals it), and
-`⨆ᵢ LocalAlgebra κ i = ⊤` (every matrix unit `E_{x,y}` of the product is
-`Πᵢ embedAt κ i (E_{x i, y i})`, an unordered product of commuting factors).
-Under `Equiv.piSplitAt i κ`, `embedAt κ i Y` corresponds to `Y ⊗ₖ 1` and
-`embedAt κ j Y` (`j ≠ i`) to `1 ⊗ₖ embedAt κ' j Y` for the restricted family
-`κ'`. LOCAL. **R0'**: conjugation by a rectangular `F` with
-`Fᴴ F = 1 = F Fᴴ` is a star algebra isomorphism
-`conjBy F : Matrix n n ℂ ≃⋆ₐ[ℂ] Matrix (Π i, κ i) (Π i, κ i) ℂ`, and
-`Realization.local_eq` is equivalent to `(a i).map (conjBy F) = LocalAlgebra κ i`.
-LOCAL.
+**R0 — Conjugation and product coordinates** (`Algebra/Conjugation.lean`,
+`Family/Coordinates.lean`). A `UnitaryMap m n` is a matrix `F : Matrix m n ℂ`
+with `Fᴴ F = 1` and `F Fᴴ = 1`; composition, inverse, Kronecker products,
+square unitaries and permutation matrices `ofEquiv e` are unitary maps.
+`conjBy F : Matrix n n ℂ ≃⋆ₐ[ℂ] Matrix m m ℂ` is `X ↦ F X Fᴴ`, and
+`conjAlg F D := D.comap (conjBy F).symm` is an order isomorphism of embedded
+algebras (`conjOrderIso`) that commutes with commutants and preserves
+dimension (`commutant_conjAlg`, `finrank_conjAlg`); its carrier is the image
+`F D Fᴴ` (`coe_conjAlg`). The commutant turns joins into meets
+(`commutant_iSup`). In product coordinates `tensorMatrix M` has entries
+`∏ᵢ Mᵢ (x i) (y i)`; it is multiplicative and star-preserving, and
+`embedAt κ i Y = tensorMatrix (update 1 i Y)`. Hence `embedAtHom κ i` is an
+injective unital star-algebra map, distinct labels commute,
+`LocalAlgebra κ i = (embedAtHom κ i).range` with dimension `(card κᵢ)²`, and
+`⨆ᵢ LocalAlgebra κ i = ⊤` because each matrix unit is
+`tensorMatrix (fun i => E_{x i, y i})`, a product of local factors by
+induction on the labels (`iSup_localAlgebra`). `tensorUnitary` is the
+monoid map `u ↦ tensorMatrix u` into the unitary group, and conjugation by it
+acts factorwise on `embedAt` (`tensorUnitary_conj_embedAt`). Transport
+identities: `embedAt_none`, `embedAt_some` and `embedAt_*_submatrix` for
+`Option α` through `optionSplit`, `embedAt_relabel` for
+`(Equiv.piCongrLeft κ σ).symm`, `embedAt_congr` for `Equiv.piCongrRight e`,
+and their `conjAlg` forms `conjAlg_ofEquiv_relabel`, `conjAlg_ofEquiv_congr`.
 
-**R1 — Members of a complete family are factors.** If `a.IsComplete` then
-`center (a i) = ⊥` for every `i`. Proof: `z ∈ Z(a i)` commutes with `a i` and,
-by pairwise commutation, with every `a j`; the centralizer of `{z}` is a star
-subalgebra containing every `a j`, hence `⨆ a j = ⊤`; so `z` is central in
-`Matrix n n ℂ` and `Algebra.IsCentral.matrix` makes it scalar. LOCAL.
+**R1 — Complementary commuting algebras** (`Algebra/Complement.lean`).
+`eq_commutant_of_le_of_sup_eq_top`: on a nonempty `n`, if `C ≤ B'` and
+`B ⊔ C = ⊤` then `C = B'`. Here `B' ⊓ C' = (B ⊔ C)' = ⊥`, so
+`Z(B) ⊆ B' ⊓ C' = ⊥`; `exists_bipartite` puts `B` as `1 ⊗ M_d` and `B'` as
+`M_m ⊗ 1`, so `C = C₀ ⊗ 1` with `C₀ = C.comap kronLeftHom`. Anything commuting
+with `C₀` gives an element of `B' ⊓ C' = ⊥`, so `C₀' = ⊥` and
+`C₀ = C₀'' = ⊤` by S4. This is the step ZLL assume; it also gives
+`kroneckerLeft_sup_kroneckerRight`.
 
-**R2 — Splitting off one factor.** For `i : I` and `D := a i` with
-`Z(D) = ⊥`, `exists_bipartite` (S10) gives `L := Fin m`, `K := Fin d`, and
-unitary `V : Matrix (L × K) n ℂ` with `V D V* = 1 ⊗ M_K`, `V D' V* = M_L ⊗ 1`
-as embedded sets. PROVED at M1.
+**R2 — Grouped laws from completeness** (`Family/Reconstruction.lean`). With
+`a.join S := ⨆_{i ∈ S} a i`, pairwise commutation gives
+`a.join Sᶜ ≤ (a.join S)'`, and `a.join S ⊔ a.join Sᶜ = a.generated = ⊤`, so R1
+gives `IsComplete.commutant_join : (a.join S)' = a.join Sᶜ`. Writing
+`a.join S = (a.join Sᶜ)'` and using `commutant_sup`,
+`IsComplete.join_inf_join : a.join S ⊓ a.join T = a.join (S ∩ T)`;
+`join_sup_join` is `iSup_union`. Specializations: `IsComplete.commutant_eq`
+(`a(i)' = ⨆_{j ≠ i} a j`, which is `⊥ = ℂ1` for a single label) and
+`IsComplete.center_eq_bot`. On an empty `n` every two algebras are equal
+(`Alg.eq_of_isEmpty`), so none of these needs `Nonempty n`. No realization is
+used.
 
-**R3 — The other members generate the multiplicity algebra.** With
-`B := ⨆_{j ≠ i} a j`, completeness gives `B ≤ D'` and `B ⊔ D = ⊤`. Then
-`V B V* = M_L ⊗ 1`. Proof: for commuting star subalgebras `B, D`, `B ⊔ D` is
-the span of products `b d` (LOCAL lemma `sup_eq_span_mul`: the span is a
-star subalgebra containing both). On `Matrix (L × K) (L × K) ℂ` define the
-averaging map
+**R3 — The empty-label case.** `realization_of_isEmpty`: with no labels
+`⊤ = a.generated = ⊥`, so `E_{xy}` is scalar for all `x, y`, `n` is a
+subsingleton and `card n = 1`; the realization has factors `Unit` and the
+`1 × 1` coordinate matrix `1`.
 
-```text
-E(W) := (1 / card K) • Σ_{r s : K} (1 ⊗ₖ E_rs) * W * (1 ⊗ₖ E_sr).
-```
+**R4 — The splitting step.** `nonempty_realization_option`, for
+`a : Family (Option α) n` complete on a nonempty `n`, given realizations of
+complete families on `α`. The factor `a none` (R2) has a bipartite unitary
+`U` with `conjAlg U (a none) = 1 ⊗ M_d` and
+`conjAlg U (a none)' = M_m ⊗ 1`. By R2, `(a none)' = ⨆ⱼ a (some j)`, so
+each `conjAlg U (a (some j))` lies in `M_m ⊗ 1` and equals `bⱼ ⊗ 1` with
+`bⱼ := (conjAlg U (a (some j))).comap kronLeftHom`. The family `b` on `Fin m`
+commutes (`kronLeftHom` is injective) and generates: the images of the
+`bⱼ ⊗ 1` join to `conjAlg U ((a none)') = M_m ⊗ 1 = ⊤ ⊗ 1`, and
+`StarSubalgebra.map_injective` gives `⨆ bⱼ = ⊤`. This is where the remaining
+members are shown to generate the whole multiplicity algebra before recursing.
+A realization `r` of `b` gives factors `optionFactors d r.κ` (`Fin d` at
+`none`, `r.κ` at `some`) and the coordinate map
+`ofEquiv (optionSplit _) ∘ (r.F ⊗ 1) ∘ U`; the local equalities follow from
+`conjAlg_kronecker_kroneckerRight`, `conjAlg_kronecker_map_kronLeftHom`,
+`embedAt_none_submatrix` and `embedAt_some_submatrix`.
 
-Its laws, with `Y : Matrix L L ℂ`, `Z : Matrix K K ℂ`, `b ∈ M_L ⊗ 1`:
-`E(Y ⊗ₖ Z) = (Tr_K Z / card K) • (Y ⊗ₖ 1)`; `E` fixes `M_L ⊗ 1` pointwise
-(`Z = 1_K` gives `Tr_K 1_K / card K = 1`); and
-`E(b * (1 ⊗ₖ Z)) = (Tr_K Z / card K) • b`, because `b` commutes with every
-`1 ⊗ₖ E_rs`. Here `Tr_K Z` is the trace of the `K × K` matrix `Z`, not the
-ambient trace of `1 ⊗ₖ Z` (which is `card L · Tr_K Z`); the normalization
-check `E(1) = 1` versus `Tr_{L×K}(1)/card K = card L` is in
-`scripts/controls.py`. Any `X ∈ M_L ⊗ 1` is a sum of products
-`b_k * (1 ⊗ₖ Z_k)` with `b_k ∈ V B V*`, so
-`X = E(X) = Σ (Tr_K Z_k / card K) • b_k ∈ V B V*`. Dependencies: R2, the
-span lemma, Kronecker calculus. LOCAL. This is the step ZLL's completeness
-axiom assumes; here it is derived.
+**R5 — Reconstruction.** `nonempty_realization_aux` inducts on `card I`,
+relabelling `I ≃ Option (Fin k)` with `IsComplete.relabel` and
+`Realization.relabel`. `nonempty_realization`,
+`isComplete_iff_nonempty_realization` and `Realization.ofComplete` package it.
+`Nonempty n` is required: on an empty `n` no unitary exists from `n` onto the
+nonempty product of factors.
 
-**R4 — Recursion on labels.** Transport the family `j ↦ V (a j) V*` for
-`j ≠ i` to `L`: each such member is `(a' j) ⊗ 1` for a unique
-`a' j : Alg L` (by S11, elements of `D'` are `X ⊗ 1`), and
-`a' : Family {j // j ≠ i} L` is complete on `L` (commutation inherited;
-generation is R3). Induction on `Fintype.card I` (via `Fintype.induction_empty_option`
-or well-founded recursion on the card with `Equiv.piSplitAt`) yields a
-realization of `a'`, and composing with `V` and `Equiv.piSplitAt i κ` yields
-one of `a`. Base case `I` empty (`realization_of_isEmpty`): completeness
-says `⊤ = ⨆ ∅ = ⊥`, so `card n = 1`, and the realization is the unique index
-`Π j : I, κ j` (a `Unique` type), with `F` the `1 × 1` matrix of any unit
-scalar; this base case is where the uniqueness endpoint of route N needs
-`Nonempty I`, since `F = 1` and `F = -1` are both realizations. LOCAL-HEAVY
-(bookkeeping of dependent index types across the recursion is the risk).
+**R6 — Completeness from a realization and dimensions.**
+`Realization.isComplete` transports commutation and generation through
+`conjAlg r.toUnitaryMap` from `isComplete_localAlgebra`.
+`Realization.finrank_member : dim a(i) = (card κᵢ)²` and
+`Realization.card_eq_prod : card n = ∏ card κᵢ` (rank of the unitary laws,
+`Fintype.card_pi`); `Realization.card_eq_profile` reads `card κᵢ` back as
+`a.profile i = √(dim a(i))`.
 
-**R5 — `Realization.ofComplete`.** Package R4 as
-`Family.IsComplete a → Nonempty (Realization a)` and (noncomputably)
-`Realization.ofComplete`. LOCAL.
+**R7 — The componentwise tensor star** (`Family/TensorStar.lean`). For complex
+star algebras `A i`, `(xᵢ) ↦ ⨂ₜ star xᵢ` is complex-multilinear into
+`ConjModule (⨂[ℂ] i, A i)`, the same additive group with scalars acting
+through conjugation, so `PiTensorProduct.lift` defines `star`. On elementary
+tensors `star_tprod` holds by `lift.tprod`; additivity and
+`star (c • t) = conj c • star t` are those of the lift; involutivity and
+`star (s t) = star t * star s` are checked on `r • tprod x` by
+`PiTensorProduct.induction_on`. The instances `StarRing` and `StarModule ℂ`
+are placed on `⨂[ℂ] i, A i`; `eq_star_of_tprod` states uniqueness among
+additive conjugate-linear maps with the elementary-tensor law. No basis and no
+transport from the target is used.
 
-**R6 — Conditional expectation.** The map `E` of R3, its algebraic laws, and
-its trace form `E(W) = (1 / card K) • (Tr_K W) ⊗ₖ 1` where `Tr_K W` is the
-partial trace over `K` (Anamnesis's `traceRight` on `L × K`); identified with
-that partial trace when the bridge needs it (B4). LOCAL.
-
-**R7 — Consequences of a realization.** For `r : Realization a`:
-`center (a i) = ⊥`; `commutant (a i) = ⨆_{j ≠ i} a j` (in coordinates, S11 and
-R0 give `(LocalAlgebra i)' = ⨆_{j≠i} LocalAlgebra j`); for the single-label
-case the right side is `⊥ = ℂ1`; `finrank (a i) = d_i²` and
-`card n = Π d_i` (`Module.finrank_matrix` and `Fintype.card_pi`); the
-grouped laws `a(S)' = a(I ∖ S)`, `a(S) ⊓ a(T) = a(S ∩ T)`,
-`a(S) ⊔ a(T) = a(S ∪ T)` (the last is lattice algebra; the first two are the
-coordinate commutant lemma applied to the split `Π_{S} × Π_{I∖S}`). LOCAL.
-
-**R8 — The multiplication star-isomorphism.** The endpoint is
-`mulEquiv : (⨂[ℂ] i, a i) ≃⋆ₐ[ℂ] Matrix n n ℂ` with
-`mulEquiv (⨂ₜ i, X i) = Π_i X i` (unordered product) and star preservation on
-all tensors. It is built in seven steps.
-
-*R8a — The componentwise tensor star.* mathlib has `StarRing` on the binary
-`A ⊗[R] B` only. On `T := ⨂[ℂ] i, a i` the involution
-`star (⨂ₜ i, x i) = ⨂ₜ i, star (x i)`, extended conjugate-linearly, is
-constructed through a basis, because `PiTensorProduct.lift` accepts only
-complex-multilinear maps and `(xᵢ) ↦ tprod (star ∘ x)` is conjugate-linear in
-each slot. Choose bases `b i : Basis (ι i) ℂ (a i)` (`Module.finBasis`), let
-`B := Basis.piTensorProduct b : Basis (Π i, ι i) ℂ T`, and define
-
-```text
-star t := Σ_{p : Π i, ι i} conj (B.repr t p) • ⨂ₜ i, star (b i (p i)).
-```
-
-Laws: `star` is additive and `star (c • t) = conj c • star t` (from
-`B.repr` linearity and `Finsupp` sums); `star (tprod x) = tprod (star ∘ x)`
-(expand each `x i = Σ_j (b i).repr (x i) j • b i j`, use
-`MultilinearMap.map_sum_finset` for `tprod` and
-`Basis.piTensorProduct_repr_tprod_apply` for the coefficients
-`Π i, (b i).repr (x i) (p i)`, then regroup the conjugated product as
-`tprod` of `Σ_j conj(...) • star (b i j) = star (x i)`); `star (star t) = t`
-and `star (s * t) = star t * star s` (both sides are additive and
-conjugate-linear in each argument, so it suffices to check on
-`tprod x`, `tprod y`, where they reduce to `star (x i * y i) = star (y i) * star (x i)`
-in each `a i`); `star 1 = 1`. This gives local instances `StarMul T`,
-`StarRing T`, `StarModule ℂ T`, and the characterization: any additive map
-`T → T` that is conjugate-homogeneous and agrees with `tprod (star ∘ x)` on
-elementary tensors equals this `star`, since elementary tensors span.
-Dependencies: `Basis.piTensorProduct` ✓, `piTensorProduct_repr_tprod_apply` ✓,
-`MultilinearMap.map_sum_finset` §. LOCAL-HEAVY.
-
-*R8b — The unordered product as a multilinear map.* For `a.Commuting`, define
-`prodMap : MultilinearMap ℂ (fun i => a i) (Matrix n n ℂ)` by
-`prodMap X := Finset.univ.noncommProd (fun i => (X i : Matrix n n ℂ)) (comm X)`
-where `comm X` is the pairwise-commutation proof supplied by `a.Commuting`
-(for `i ≠ j`, `X i ∈ a i` and `X j ∈ a j` commute). Multilinearity in slot
-`i`: `Finset.mul_noncommProd_erase` peels `X i` off the front,
-`noncommProd X = X i * noncommProd_{erase i} X`, and the remaining product
-does not depend on slot `i`, so additivity and homogeneity in `X i` follow
-from those of matrix multiplication. `Finset.prod` is not used: the ambient
-matrix algebra is not commutative, and commutation of the selected factors
-does not supply a `CommMonoid`. Dependencies: `Finset.noncommProd` ✓,
-`mul_noncommProd_erase` ✓. LOCAL.
-
-*R8c — The algebra map.* `mulHom := PiTensorProduct.liftAlgHom prodMap one mul`
-with `one : prodMap 1 = 1` (the product of units) and
-`mul : prodMap (X * Y) = prodMap X * prodMap Y`, which is
-`Finset.noncommProd_mul_distrib` under the cross-commutation
-`Commute (X i) (Y j)` for `i ≠ j`, again from `a.Commuting`. Then
-`mulHom (⨂ₜ i, X i) = prodMap X`, the elementary-tensor computation law.
-Dependencies: `liftAlgHom` ✓, `noncommProd_mul_distrib` §, R8b. LOCAL.
-
-*R8d — Star preservation.* `mulHom (star t) = star (mulHom t)` for all `t`.
-Both sides are additive and conjugate-linear, so check on `t = tprod X`:
-`mulHom (tprod (star ∘ X)) = noncommProd (star ∘ X)` and
-`star (noncommProd X) = noncommProd (star ∘ X)` because the star of an
-unordered product of pairwise commuting elements is the unordered product of
-the stars (reversal is absorbed by commutation; proved by induction with
-`noncommProd_insert_of_notMem` and `star_mul`). Dependencies: R8a, R8c.
-LOCAL.
-
-*R8e — Surjectivity.* The range of `mulHom` is a subalgebra of
-`Matrix n n ℂ` containing every `a i` (through `tprod` with `1` in the other
-slots). By R8d it is star-closed, hence a `StarSubalgebra`, hence it contains
-`⨆ i, a i = ⊤`. The star-closure step is what allows the full **star**
-generation hypothesis to be used; without R8d the range would only be known
-to contain the (non-star) subalgebra generated by the `a i`. Dependencies:
-R8c, R8d, `a.generated = ⊤`. LOCAL.
-
-*R8f — Injectivity by dimension.* With `r : Realization a` (R5),
-`finrank ℂ (a i) = d_i²` (R7). By `Basis.piTensorProduct` and
-`Module.finrank_eq_card_basis`, `finrank ℂ T = card (Π i, ι i) = Π_i card (ι i) = Π_i d_i²`
-(`Fintype.card_pi`), and `finrank ℂ (Matrix n n ℂ) = (card n)² = (Π_i d_i)²`
-(`Module.finrank_matrix`, R7). The two agree, so
-`LinearMap.injective_iff_surjective_of_finrank_eq_finrank` turns R8e into
-injectivity. No iterated binary equivalence is needed. Dependencies:
-`Basis.piTensorProduct` ✓, `finrank_eq_card_basis` ✓, `Fintype.card_pi` ✓,
-`injective_iff_surjective_of_finrank_eq_finrank` ✓, R5, R7. LOCAL.
-
-*R8g — Packaging.* `mulEquiv := StarAlgEquiv.ofAlgEquiv (AlgEquiv.ofBijective mulHom ⟨R8f, R8e⟩) R8d`,
-with `mulEquiv_tprod` from R8c and `mulEquiv_star` from R8d. The
-elementary-tensor computation law and the star law hold on all tensors, as
-PROPOSAL section 6 requires; the star on the source is the intrinsic
-componentwise involution of R8a, not one transported from the target.
-Dependencies: `StarAlgEquiv.ofAlgEquiv` ✓. LOCAL.
-
-**R9 — Completeness from a realization.** `Realization a → a.IsComplete`:
-commutation and generation transport through R0' from the corresponding laws
-of `LocalAlgebra` in R0. LOCAL.
+**R8 — The multiplication star-isomorphism** (`Family/Multiplication.lean`).
+`prodMap h X := univ.noncommProd (X ·) _`, with commutation supplied by
+`Commuting.pairwise`; multilinearity peels slot `i` by `mul_noncommProd_erase`
+(`noncommProd_update_eq`). `mulHom := liftAlgHom (prodMap h)` with
+`noncommProd_eq_pow_card` for the unit and `noncommProd_mul_distrib` under
+cross-commutation; `mulHom_tprod` is the elementary-tensor law.
+`star_noncommProd` (commutation absorbs the reversal) gives `mulHom_star` on all
+tensors. The star-closed range contains every member through
+`tprod (Pi.mulSingle i Y)`, hence `⊤` (`mulHom_surjective`); with a realization,
+`finrank (⨂ a i) = ∏ dᵢ² = (card n)²` through `Basis.piTensorProduct`, so
+surjectivity gives injectivity (`mulHom_injective`). `mulEquiv` is
+`StarAlgEquiv.ofBijective (mulStarHom h.1)`, with `mulEquiv_tprod` and
+`mulEquiv_star`.
 
 ### (N) Uniqueness and the normalizer theorem (M2)
 
-**N0 — Local unitaries.** `tensorUnitary u : Matrix (Π i, κ i) (Π i, κ i) ℂ`
-for `u : Π i, unitaryGroup (κ i) ℂ`, `(x, y) ↦ Πᵢ uᵢ (x i) (y i)`; it is
-unitary, multiplicative in `u`, equals the unordered product
-`Πᵢ embedAt κ i uᵢ` of commuting factors, and satisfies
-`tensorUnitary u * embedAt κ i Y * (tensorUnitary u)* = embedAt κ i (uᵢ Y uᵢ*)`.
-Hence conjugation by `tensorUnitary u` preserves every `LocalAlgebra κ i`
-and `(tensorUnitary u * F)` is again a realization. Ambient covariance:
-`F U*` realizes `i ↦ U (a i) U*`; relabelling: for `σ : I' ≃ I`,
-`r.reindex σ` has factors `fun i' => κ (σ i')` and matrix
-`Matrix.reindex (Equiv.piCongrLeft κ σ).symm (Equiv.refl n) F` ✓, and realizes
-`a ∘ σ`: label `i'` of `a ∘ σ` is `a (σ i')`, carried by coordinate `σ i'`. For `I`
-empty, `tensorUnitary` of the empty tuple is the `1 × 1` identity. LOCAL.
+Compiled (`Algebra/Inner.lean`, `Family/Uniqueness.lean`). The M0 plan's
+matrix-unit proof of N2 is replaced by a spatial-implementation lemma that
+also needs no Skolem–Noether from mathlib.
 
-**N1 — Same family ⇒ normalizing unitary.** If `F, G : Realization a` share
-`κ`, then `W := G F*` is unitary on product coordinates and
-`W (LocalAlgebra κ i) W* = LocalAlgebra κ i` for all `i`. LOCAL.
+**N1 — Spatial implementation.** `exists_unitaryMap_of_starAlgHom`: a unital
+star-algebra map `ψ : M_X → M_n` (`X`, `n` nonempty) whose range has scalar
+commutant is `M ↦ Fᴴ M F` for a unitary `F : Matrix X n ℂ`. With
+`f x y = ψ E_xy`, `P = f x₀ x₀ ≠ 0` and `P k k = Σⱼ |P j k|² > 0`, the rows
+`F x = s · (f x₀ x)_{k,·}`, `s = (P k k)^{-1/2}`, satisfy `F Fᴴ = 1` by the
+matrix-unit relations; `Fᴴ F = s̄ s Σₓ f x x₀ E_kk f x₀ x` commutes with every
+`f u v`, so it is a nonzero scalar idempotent, `1`; then
+`P = s̄ s P E_kk P` and `Fᴴ E_uv F = f u v`. `StarAlgEquiv.exists_unitary_conj`
+is the case `ψ = α` bijective: star automorphisms of `M_X` are inner by a
+unitary.
 
-**N2 — Star automorphisms of `M_d` are inner.** If
-`α : Matrix K K ℂ ≃⋆ₐ[ℂ] Matrix K K ℂ` with `[Nonempty K]`, then
-`∃ u ∈ unitaryGroup K ℂ, ∀ x, α x = u * x * u*`. Proof: `f_rs := α E_rs`
-is a system of matrix units (`f_rs* = f_sr`, `f_rs f_tu = δ f_ru`,
-`Σ f_rr = 1`); `Tr f_11 = Tr f_rr` for all `r` (trace of `f_r1 f_1r` equals
-trace of `f_1r f_r1`), so `card K · Tr f_11 = card K`, `f_11` is a rank-one
-projection `ξ ξ*`; `u := Σ_r f_r1 ξ e_r*` satisfies `u* u = 1 = u u*` and
-`u E_rs u* = f_rs`; linearity finishes. This uses that the target is the
-full `Matrix K K ℂ` of the same size, which forces multiplicity one; it does
-not apply to a sector of multiplicity `m > 1`, and route S does not use it.
-LOCAL-HEAVY (the local
-Skolem–Noether, used only by N3).
+**N2 — The normalizer theorem.** `eq_tensorUnitary_of_conjAlg_eq` for
+`[Nonempty I]`: if `conjAlg W (LocalAlgebra κ i) = LocalAlgebra κ i` for all
+`i`, each factor map is a star endomorphism of `M_{κ i}` through
+`StarAlgEquiv.ofInjective (embedAtHom κ i)`, surjective because `W*` also
+normalizes, so N1 gives `vᵢ` with `W e(Y) W* = e(vᵢ Y vᵢ*)`
+(`exists_factor_unitary`). Then `(⨂ v)* W` commutes with every local algebra,
+hence with `⊤`, and is a scalar `c` with `|c| = 1`; it is absorbed into one
+factor by `tensorMatrix_update_smul`. `conjAlg_localAlgebra_iff` adds the
+converse `conjAlg_tensorUnitary`.
 
-**N3 — Normalizing unitaries are local up to a scalar.** Let `[Nonempty I]`.
-If a unitary `W` on `Π i, κ i` satisfies `W L_i W* = L_i` for every local
-algebra, then there are `uᵢ` with `W = tensorUnitary u`. Proof: for each `i`,
-`Y ↦ embedAt⁻¹ (W (embedAt Y) W*)` is a star automorphism of
-`Matrix (κ i) (κ i) ℂ` (R0 injectivity and normalization), so N2 gives `uᵢ`.
-Then `W' := (tensorUnitary u)* W` commutes with every `embedAt κ i Y`, hence
-with `⨆ LocalAlgebra = ⊤`, hence `W' = z 1` with `|z| = 1`
-(`Algebra.IsCentral.matrix`, unitarity). Since `I` is nonempty, replace
-`u_{i₀}` by `z u_{i₀}`. Without `Nonempty I` the phase cannot be absorbed and
-the statement fails (C3). LOCAL.
+**N3 — Uniqueness.** `induced F i := conjAlg F.symm (LocalAlgebra κ i)`, with
+`coe_induced : induced F i = {F* Y F | Y ∈ LocalAlgebra κ i}`;
+`Realization.induced_eq` and `Realization.ofUnitaryMap` make realizations of
+`a` the same as coordinate maps with `induced F = a`.
+`induced_eq_induced_iff` (`[Nonempty I]`):
+`induced F = induced G ↔ ∃ u, G = (⨂ᵢ uᵢ) F`, forward by N2 applied to
+`G F*`, backward by `induced_tensorUnitary_comp`. `emptyLabels_nonunique`
+shows `Nonempty I` is needed.
 
-**N4 — Uniqueness theorem.** Let `[Nonempty I]`. For unitary coordinate maps
-`F, G : Matrix (Π i, κ i) n ℂ`, with `induced F i := F* (LocalAlgebra κ i) F`:
-`(∀ i, induced F i = induced G i) ↔ ∃ u, G = tensorUnitary u * F`. Forward
-by N1 and N3; backward by N0. LOCAL given N1–N3. The empty-label
-counterexample of C3 shows the hypothesis is necessary and is recorded with
-the theorem (`emptyLabels_nonunique`).
+**N4 — Gauge kernel and free action.** `tensorUnitary_eq_one_iff`, for any
+labels: `⨂ᵢ uᵢ = 1` exactly when `uᵢ = zᵢ 1` with `|zᵢ| = 1` and `∏ zᵢ = 1`
+(each `uᵢ` commutes with `M_{κ i}`, hence is scalar, and
+`tensorMatrix_scalar` gives the product). `localUnitaries κ` is the range of
+`tensorUnitary`; `localUnitaries_free` is freeness on coordinate maps. No
+injectivity of `tensorUnitary` is claimed; `tensorUnitary_scalarSlots_not_injective`
+exhibits its failure with scalar slots.
 
-**N5 — Gauge kernel and free action.** For any `I`,
-`tensorUnitary u = 1 ↔ ∃ z : I → ℂ, (∀ i, ‖z i‖ = 1 ∧ uᵢ = z i • 1) ∧ Π z i = 1`.
-Proof: from `tensorUnitary u = 1`, conjugation fixes every `embedAt κ i Y`, so
-`uᵢ` commutes with `Matrix (κ i) (κ i) ℂ` and is scalar `z i`; then
-`tensorUnitary u = (Π z i) 1`. For `I` empty both sides hold. Free action:
-`tensorUnitary u * F = F` implies `tensorUnitary u = 1` by right-multiplying
-with `F*`. LOCAL.
+**N5 — The reconstruction equivalence.** `Presentations κ n` is the quotient
+of `UnitaryMap (Π i, κ i) n` by `presentationSetoid` (`G ~ F` iff
+`G = (⨂ u) F`), and `CompleteFamilies κ n` the complete families with
+`dim a(i) = (card κᵢ)²`. `presentationFamily` lifts `induced`.
+`Realization.matchProfile` transports a realization to the profile `κ`
+through `Equiv.piCongrRight` (`Realization.induced_matchProfile`), and
+`reconstruct a` applies it to `Realization.ofComplete`, with
+`induced_reconstruct`. `reconstructionEquiv κ n` (`[Nonempty I] [Nonempty n]`)
+has `toFun := presentationFamily`, `invFun a := ⟦reconstruct a⟧`, left inverse
+by N3 and right inverse by `induced_reconstruct`. `fiberEquiv F` identifies
+`{G // induced G = induced F}` with `localUnitaries κ` through `G ↦ G F*`, so
+each fiber is one free and transitive orbit.
 
-**N6 — The reconstruction equivalence.** Let `[Nonempty I]` and fix a profile
-`κ`. Let `Presentations κ n` be the quotient of
-`{F : Matrix (Π i, κ i) n ℂ // unitary}` by `F ~ tensorUnitary u * F`, and
-`CompleteFamilies κ n` the complete families with
-`finrank (a i) = (card (κ i))²`. The map `[F] ↦ (i ↦ induced F i)` is well
-defined (N0), lands in complete families (R9, R7), is injective (N4) and
-surjective (R5 with the profile matched by R7's dimension law and a
-reindexing of `κ`). Both round trips and the induced-algebra computation law
-are the content of `reconstructionEquiv`. The fiber formulation
-`{F // induced F = a} ≃ localUnitaryOrbit` is the same statement through
-Amalgam's fiber lemmas and is provided as a corollary. LOCAL.
+**N6 — Covariance.** Ambient: `induced_comp_symm`
+(`induced (F U*) = U (induced F) U*`), `IsComplete.conj`, `Realization.conj`,
+`CompleteFamilies.conj`, `reconstructionEquiv_comp_symm`. Relabelling along
+`σ : I' ≃ I`: `Realization.relabel` with factors `κ ∘ σ` and
+`Realization.relabel_F = reindex (piCongrLeft κ σ).symm (refl n) r.F`;
+`relabelMap`, `induced_relabelMap : induced (relabelMap F σ) = induced F ∘ σ`,
+`CompleteFamilies.relabel` and `reconstructionEquiv_relabelMap`, which carry the
+profile along with the labels.
 
-**N7 — Permutations of equal-dimension slots.** For `σ : I ≃ I` with
-`card (κ (σ i)) = card (κ i)` and chosen `e i : κ (σ i) ≃ κ i`, the coordinate
-permutation `(Equiv.piCongrLeft κ σ).symm.trans (Equiv.piCongrRight e) : (Π i, κ i) ≃ (Π i, κ i)`,
-`x ↦ fun i => e i (x (σ i))`, is N0's relabelling followed by C5's profile
-matching, and sends realizations of `a` to realizations of `a ∘ σ` on the same
-profile `κ`; the set of unitaries preserving the
-unlabelled family `{a i}` is the image of local unitaries composed with these
-permutation operators. Proof: a unitary that permutes the labelled algebras
-composes with the permutation operator to one that fixes them, then N3.
-Stated on images so that scalar slots create no false faithfulness claim.
-LOCAL.
+**N7 — Permutations of equal-dimension slots.** For `σ : Equiv.Perm I` and
+`e i : κ (σ i) ≃ κ i`, `permOp σ e` is relabelling followed by profile
+matching, `x ↦ fun i => e i (x (σ i))`, with
+`conjAlg (permOp σ e) (LocalAlgebra κ (σ i)) = LocalAlgebra κ i`.
+`exists_perm_iff` (`[Nonempty I]`): `induced G = induced F ∘ σ` for some `σ`
+exactly when `G = (⨂ u) (permOp σ e) F` for some `σ`, `e`, `u`; dimensions
+force `card κ (σ i) = card κ i`. `permutes_localAlgebra_iff` is the same for
+unitaries permuting the local algebras. Both are statements about the image of
+`(σ, e, u)`, so repeated scalar slots are kept and no faithfulness is claimed.
 
 ### (F) Forgetting the access structure (M2)
 
-**F1 — `forget` and its non-injectivity.** `Family.forget a = ⊤` for complete
-`a` is the definition. Non-injectivity at profile `(2,2)`: the standard pair
-`a` and `b := CNOT a CNOT*` on `Fin 2 × Fin 2` are both complete
-(R9 for `a`; N0 ambient covariance for `b`), and `b 0 ≠ a 0`, `b 0 ≠ a 1`
-because `X ⊗ X ∈ b 0` while `X ⊗ X ∉ a 0` and `∉ a 1` (control 2, proved
-by the averaging membership test of R6: `T ∈ M_2 ⊗ 1 ↔ T = (1/2) • (Tr_K T) ⊗ₖ 1`
-with `Tr_K` the partial trace over the second factor). Hence
-`forget a = forget b` while `a ≠ b ∘ σ` for both `σ`. LOCAL.
+Compiled (`Forgetting.lean`, `Models/Cnot.lean`).
 
-**F2 — Equivariant-choice obstruction.** For every complete `a` at profile
-`(2,2)` on `n` with `card n = 4`, there is `U ∈ unitaryGroup n ℂ` such that
-for every `σ : Fin 2 ≃ Fin 2`, `(i ↦ U (a i) U*) ≠ a ∘ σ`. Proof: R5 gives
-`F` realizing `a`; put `U := F* CNOT' F` where `CNOT'` is CNOT transported
-to `Π i : Fin 2, κ i`; then `U a U* = F* (CNOT' L CNOT'*) F` and the claim
-reduces to F1's certificate by injectivity of conjugation. Consequently no
-function from the full algebra (a single point, fixed by all conjugations)
-to complete `(2,2)`-families is equivariant modulo label exchange. LOCAL.
+**F1 — `forget` and its non-injectivity.** `IsComplete.forget_eq_top`.
+`forget_not_injective` on `TwoQubitFamilies (Fin 2 × Fin 2)`, the complete
+families with `profile = ![2, 2]`: `stdPair` and `cnotPair` have equal
+`forget` (`forget_cnotPair`) and differ by `cnotPair_ne_stdPair`, whose
+certificate is `X ⊗ X ∈ cnotPair 0` and `X ⊗ X ∉ stdPair i` for both `i`
+(entry `((0,0),(1,1))`).
+
+**F2 — The universal obstruction.** `exists_stdPair_coords`: every complete
+`a` with `profile = ![2, 2]` (which forces `Nonempty n`) is
+`conjAlg Φ* stdPair` for a unitary `Φ : n → ℂ² ⊗ ℂ²`, by reconstruction,
+profile matching and `pairCoords`. `exists_unitary_moves`: `U = Φ* C Φ` moves
+`a` to `conjAlg Φ* cnotPair`, which differs from every `a ∘ σ` by
+injectivity of `conjAlg Φ*` and F1. `no_equivariant_choice`: since
+`conjAlg U ⊤ = ⊤`, an assignment `c` equivariant modulo label exchange would
+make `c ⊤` fixed modulo label exchange by every `U`, contradicting
+`exists_unitary_moves`.
 
 ### (B) The physical bridge (M3)
 
@@ -837,7 +792,7 @@ casts. LOCAL.
 and its restrictions; restriction is functorial and commutes: the square
 `a_AB ≥ a_B ≤ a_BC` gives
 `restrict (a_B ≤ a_AB) ∘ restrict (a_AB ≤ ⊤) = restrict (a_B ≤ a_BC) ∘ restrict (a_BC ≤ ⊤)`.
-`a_AB ⊓ a_BC = a_B` is R7's grouped law for `S = {A, B}`, `T = {B, C}`. LOCAL.
+`a_AB ⊓ a_BC = a_B` is R2's grouped law `IsComplete.join_inf_join` for `S = {A, B}`, `T = {B, C}`. LOCAL.
 
 **B2 — Observation datum and comparison.** `ObsDatum a := Function.Pullback (restrict : State a_AB → State a_B) (restrict : State a_BC → State a_B)`
 and `compareObs a := Function.Pullback.lift (restrict ∘ ofDensity) (restrict ∘ ofDensity) (B1 square)`;
@@ -872,7 +827,7 @@ from source to target. Likewise for `BC` with `extA Y` and for `B` with
 `X ↦ (ρ X).trace` for a unique `ρ`; `ω 1 = 1` gives unit trace; positivity of
 `ω` on `X* X` gives `ρ` positive semidefinite by testing on rank-one
 `X = v w*`; the identification of `a_AB` with `M_{κ0×κ1} ⊗ 1` in
-right-associated coordinates is R7 with B0. Covers arbitrary lawful local
+right-associated coordinates is `Realization.conjAlg_eq` (R0) with B0. Covers arbitrary lawful local
 functionals with no global completion. LOCAL.
 
 **B4 — Marginal identification.** For `ρ` global, the representative of the
@@ -944,7 +899,7 @@ from `bell_completion_isEmpty` and B5. LOCAL.
 **B10 — Covariance and role permutation, as distinct laws.**
 *B10a, ambient covariance.* For `U ∈ unitaryGroup n ℂ`, the family
 `a.conj U := i ↦ U (a i) U*` is complete with realization `r.conj U` whose
-matrix is `r.F * U*` (N0), so `(r.conj U).Ftri = r.Ftri * U*` and
+matrix is `r.F * U*` (N6), so `(r.conj U).Ftri = r.Ftri * U*` and
 `coords (r.conj U) (conjDensity U ρ) = coords r ρ`. Consequently the
 operators transform by conjugation and the invariants are invariant:
 `thetaFor (a.conj U) _ (d.conj U) = U * thetaFor a h d * U*`,
@@ -956,7 +911,7 @@ by `U`. Keeping `ρ` fixed while changing the family is control 5, and no
 invariance is claimed there. *B10b, role permutation.* For `σ : Fin 3 ≃ Fin 3`,
 the family `a ∘ σ` carries a different ordered role assignment; its
 realization is `r.reindex σ` with factors `fun i => r.κ (σ i)` and matrix
-`Matrix.reindex (Equiv.piCongrLeft r.κ σ).symm (Equiv.refl n) r.F` ✓ (N0), and
+`Matrix.reindex (Equiv.piCongrLeft r.κ σ).symm (Equiv.refl n) r.F` ✓ (N6), and
 `coords (r.reindex σ) ρ = reindexDensity (permute σ) (coords r ρ)` where
 `permute σ := (triple κ).symm.trans ((Equiv.piCongrLeft κ σ).symm.trans (triple fun i => κ (σ i)))`
 has type `κ 0 × (κ 1 × κ 2) ≃ κ (σ 0) × (κ (σ 1) × κ (σ 2))` and action
@@ -971,8 +926,8 @@ asserted. LOCAL.
 
 ## Planned signatures
 
-The M1 block lists compiled declarations (restated in `Merismos/Status.lean`);
-everything else is documentation only, and no signature may become an axiom
+The M1 and M2 blocks list compiled declarations (restated in
+`Merismos/Status.lean`); the M3 blocks are documentation only, and no signature may become an axiom
 or acquire a placeholder proof. Ambient variables:
 
 ```lean
@@ -1045,77 +1000,127 @@ theorem kroneckerLeft_inf_kroneckerRight [Nonempty L] [Nonempty K] :
 `blockIndicator j` is the block-diagonal indicator of block `j`. The operator
 layer `Merismos.Operator` (S1–S5) is internal to the route.
 
-### Reconstruction and uniqueness (M2)
+### Reconstruction and uniqueness (M2, compiled)
 
 ```lean
-theorem Family.IsComplete.center_eq_bot {a : Family I n} (h : a.IsComplete) (i : I) :
-    center (a i) = ⊥
-theorem realization_of_isEmpty [IsEmpty I] {a : Family I n} (h : a.IsComplete) :
-    Fintype.card n = 1 ∧ Nonempty (Realization a)
-theorem Realization.ofComplete {a : Family I n} (h : a.IsComplete) : Nonempty (Realization a)
-theorem Realization.isComplete {a : Family I n} (r : Realization a) : a.IsComplete
-theorem Realization.commutant_eq {a : Family I n} (r : Realization a) (i : I) :
-    commutant (a i) = ⨆ j : {j // j ≠ i}, a j
-theorem Realization.finrank_member {a : Family I n} (r : Realization a) (i : I) :
-    Module.finrank ℂ (a i) = Fintype.card (r.κ i) ^ 2
-theorem Realization.card_eq_prod {a : Family I n} (r : Realization a) :
-    Fintype.card n = ∏ i, Fintype.card (r.κ i)
-theorem Family.commutant_join {a : Family I n} (r : Realization a) (S : Finset I) :
-    commutant (⨆ i ∈ S, a i) = ⨆ i ∈ Sᶜ, a i
-theorem Family.join_inf {a : Family I n} (r : Realization a) (S T : Finset I) :
-    (⨆ i ∈ S, a i) ⊓ (⨆ i ∈ T, a i) = ⨆ i ∈ S ∩ T, a i
+-- conjugation and product coordinates
+structure UnitaryMap (m n : Type) ... where
+  val : Matrix m n ℂ
+  star_mul_self : valᴴ * val = 1
+  mul_star_self : val * valᴴ = 1
+def conjBy (F : UnitaryMap m n) : Matrix n n ℂ ≃⋆ₐ[ℂ] Matrix m m ℂ   -- X ↦ F X Fᴴ
+def conjAlg (F : UnitaryMap m n) (D : Alg n) : Alg m
+theorem coe_conjAlg : (conjAlg F D : Set _) = (fun X => F.val * X * F.valᴴ) '' D
+theorem commutant_conjAlg : commutant (conjAlg F D) = conjAlg F (commutant D)
+theorem commutant_iSup (D : ι → Alg n) : commutant (⨆ i, D i) = ⨅ i, commutant (D i)
+def tensorMatrix (M : ∀ i, Matrix (κ i) (κ i) ℂ) : Matrix (∀ i, κ i) (∀ i, κ i) ℂ
+theorem embedAt_eq_tensorMatrix : embedAt κ i Y = tensorMatrix (update 1 i Y)
+def embedAtHom (i : I) : Matrix (κ i) (κ i) ℂ →⋆ₐ[ℂ] Matrix (∀ j, κ j) (∀ j, κ j) ℂ
+theorem embedAt_injective (i : I) : Function.Injective (embedAt κ i)
+theorem localAlgebra_eq_range (i : I) : LocalAlgebra κ i = (embedAtHom κ i).range
+theorem finrank_localAlgebra (i : I) : finrank ℂ (LocalAlgebra κ i) = card (κ i) ^ 2
+theorem iSup_localAlgebra : ⨆ i, LocalAlgebra κ i = ⊤
+theorem isComplete_localAlgebra : Family.IsComplete (LocalAlgebra κ)
+def tensorUnitary : (∀ i, unitaryGroup (κ i) ℂ) →* unitaryGroup (∀ i, κ i) ℂ
 
--- R8a: the componentwise star on the tensor algebra of the members
-noncomputable instance (a : Family I n) : StarRing (⨂[ℂ] i, a i)
-noncomputable instance (a : Family I n) : StarModule ℂ (⨂[ℂ] i, a i)
-theorem star_tprod (a : Family I n) (X : ∀ i, a i) :
-    star (⨂ₜ[ℂ] i, X i) = ⨂ₜ[ℂ] i, star (X i)
--- R8b–R8g
-noncomputable def prodMap {a : Family I n} (hc : a.Commuting) :
-    MultilinearMap ℂ (fun i => a i) (Matrix n n ℂ)
-theorem prodMap_apply {a : Family I n} (hc : a.Commuting) (X : ∀ i, a i) :
-    prodMap hc X = Finset.univ.noncommProd (fun i => (X i : Matrix n n ℂ)) (hc.pairwise X)
-noncomputable def mulEquiv {a : Family I n} (h : a.IsComplete) :
-    (⨂[ℂ] i, a i) ≃⋆ₐ[ℂ] Matrix n n ℂ
-theorem mulEquiv_tprod {a : Family I n} (h : a.IsComplete) (X : ∀ i, a i) :
-    mulEquiv h (⨂ₜ[ℂ] i, X i) = Finset.univ.noncommProd (fun i => (X i : Matrix n n ℂ)) (h.1.pairwise X)
-theorem mulEquiv_star {a : Family I n} (h : a.IsComplete) (t : ⨂[ℂ] i, a i) :
+-- R1–R6
+theorem eq_commutant_of_le_of_sup_eq_top [Nonempty n] {B C : Alg n}
+    (hC : C ≤ commutant B) (h : B ⊔ C = ⊤) : C = commutant B
+def Family.join (a : Family I n) (S : Set I) : Alg n := ⨆ i ∈ S, a i
+theorem Family.IsComplete.commutant_join (h : a.IsComplete) (S : Set I) :
+    commutant (a.join S) = a.join Sᶜ
+theorem Family.IsComplete.join_inf_join (h : a.IsComplete) (S T : Set I) :
+    a.join S ⊓ a.join T = a.join (S ∩ T)
+theorem Family.join_sup_join (S T : Set I) : a.join S ⊔ a.join T = a.join (S ∪ T)
+theorem Family.IsComplete.commutant_eq (h : a.IsComplete) (i : I) :
+    commutant (a i) = ⨆ j : {j // j ≠ i}, a j
+theorem Family.IsComplete.center_eq_bot (h : a.IsComplete) (i : I) : center (a i) = ⊥
+theorem realization_of_isEmpty [IsEmpty I] [Nonempty n] (h : a.IsComplete) :
+    Fintype.card n = 1 ∧ Nonempty (Realization a)
+theorem nonempty_realization [Nonempty n] (h : a.IsComplete) : Nonempty (Realization a)
+theorem isComplete_iff_nonempty_realization [Nonempty n] :
+    a.IsComplete ↔ Nonempty (Realization a)
+theorem Realization.isComplete (r : Realization a) : a.IsComplete
+theorem Realization.finrank_member (r : Realization a) (i : I) :
+    finrank ℂ (a i) = Fintype.card (r.κ i) ^ 2
+theorem Realization.card_eq_prod (r : Realization a) :
+    Fintype.card n = ∏ i, Fintype.card (r.κ i)
+theorem Realization.card_eq_profile (r : Realization a) (i : I) :
+    Fintype.card (r.κ i) = a.profile i      -- profile a i := Nat.sqrt (finrank ℂ (a i))
+
+-- R7–R8
+noncomputable instance : StarRing (⨂[ℂ] i, A i)      -- A i complex star algebras
+instance : StarModule ℂ (⨂[ℂ] i, A i)
+theorem star_tprod (x : ∀ i, A i) : star (tprod ℂ x) = tprod ℂ fun i => star (x i)
+noncomputable def mulEquiv [Nonempty n] (h : a.IsComplete) : (⨂[ℂ] i, a i) ≃⋆ₐ[ℂ] Matrix n n ℂ
+theorem mulEquiv_tprod [Nonempty n] (h : a.IsComplete) (X : ∀ i, a i) :
+    mulEquiv h (tprod ℂ X) = Finset.univ.noncommProd (fun i => (X i : Matrix n n ℂ)) _
+theorem mulEquiv_star [Nonempty n] (h : a.IsComplete) (t : ⨂[ℂ] i, a i) :
     mulEquiv h (star t) = star (mulEquiv h t)
 
-def tensorUnitary (u : ∀ i, Matrix.unitaryGroup (κ i) ℂ) :
-    Matrix.unitaryGroup (∀ i, κ i) ℂ
-def Realization.reindex {a : Family I n} (r : Realization a) (σ : I' ≃ I) : Realization (a ∘ σ)
-theorem Realization.reindex_F {a : Family I n} (r : Realization a) (σ : I' ≃ I) :
-    (r.reindex σ).F = Matrix.reindex (Equiv.piCongrLeft r.κ σ).symm (Equiv.refl n) r.F
-def induced (F : Matrix (∀ i, κ i) n ℂ) : Family I n :=
-  fun i => (LocalAlgebra κ i).comap (conjBy F)  -- F* LocalAlgebra F
-theorem realization_eq_iff_exists_localUnitary [Nonempty I]
-    {F G : Matrix (∀ i, κ i) n ℂ} (hF : IsUnitaryMap F) (hG : IsUnitaryMap G) :
-    induced F = induced G ↔ ∃ u, G = tensorUnitary u * F
--- The `Nonempty I` hypothesis is necessary: for `I` empty and `n = Fin 1`, `F = 1` and
--- `G = -1` induce the same (empty) family, while `tensorUnitary u = 1` for the only `u`.
-theorem tensorUnitary_eq_one_iff (u : ∀ i, Matrix.unitaryGroup (κ i) ℂ) :
+-- N1–N7
+theorem exists_unitaryMap_of_starAlgHom [Nonempty X] [Nonempty n]
+    (ψ : Matrix X X ℂ →⋆ₐ[ℂ] Matrix n n ℂ)
+    (hψ : ∀ R, (∀ M, R * ψ M = ψ M * R) → ∃ c : ℂ, R = c • 1) :
+    ∃ F : UnitaryMap X n, ∀ M, ψ M = F.valᴴ * M * F.val
+theorem StarAlgEquiv.exists_unitary_conj [Nonempty X] (α : Matrix X X ℂ ≃⋆ₐ[ℂ] Matrix X X ℂ) :
+    ∃ u : unitaryGroup X ℂ, ∀ M, α M = u * M * star u
+theorem conjAlg_localAlgebra_iff [Nonempty I] (W : UnitaryMap (∀ i, κ i) (∀ i, κ i)) :
+    (∀ i, conjAlg W (LocalAlgebra κ i) = LocalAlgebra κ i) ↔ ∃ u, W.val = tensorUnitary u
+def induced (F : UnitaryMap (∀ i, κ i) n) : Family I n :=
+  fun i => conjAlg F.symm (LocalAlgebra κ i)
+theorem coe_induced : (induced F i : Set _) = (fun Y => F.valᴴ * Y * F.val) '' LocalAlgebra κ i
+theorem induced_eq_induced_iff [Nonempty I] (F G : UnitaryMap (∀ i, κ i) n) :
+    induced F = induced G ↔ ∃ u, G.val = tensorUnitary u * F.val
+theorem tensorUnitary_eq_one_iff (u : ∀ i, unitaryGroup (κ i) ℂ) :
     tensorUnitary u = 1 ↔
       ∃ z : I → ℂ, (∀ i, ‖z i‖ = 1 ∧ (u i : Matrix _ _ ℂ) = z i • 1) ∧ ∏ i, z i = 1
-theorem starAlgAut_matrix_inner {K : Type} [Fintype K] [DecidableEq K] [Nonempty K]
-    (α : Matrix K K ℂ ≃⋆ₐ[ℂ] Matrix K K ℂ) :
-    ∃ u ∈ Matrix.unitaryGroup K ℂ, ∀ X, α X = u * X * star u
+def localUnitaries (κ) : Subgroup (unitaryGroup (∀ i, κ i) ℂ) := tensorUnitary.range
+theorem localUnitaries_free (hg : g ∈ localUnitaries κ) (F : UnitaryMap (∀ i, κ i) n)
+    (h : g * F.val = F.val) : g = 1
+abbrev Presentations (κ n) := Quotient (presentationSetoid κ n)   -- G ~ F ↔ ∃ u, G = (⨂ u) F
+def CompleteFamilies (κ n) :=
+  {a : Family I n // a.IsComplete ∧ ∀ i, finrank ℂ (a i) = Fintype.card (κ i) ^ 2}
+noncomputable def reconstructionEquiv [Nonempty I] [Nonempty n] :
+    Presentations κ n ≃ CompleteFamilies κ n
+theorem reconstructionEquiv_mk (F) : (reconstructionEquiv κ n ⟦F⟧).val = induced F
+theorem reconstructionEquiv_symm_apply (a) : (reconstructionEquiv κ n).symm a = ⟦reconstruct a⟧
+theorem induced_reconstruct [Nonempty n] (a) : induced (reconstruct a) = a.val
+noncomputable def fiberEquiv [Nonempty I] (F) :
+    {G : UnitaryMap (∀ i, κ i) n // induced G = induced F} ≃ localUnitaries κ
+theorem induced_comp_symm (F) (U : UnitaryMap n n) :
+    induced (F.comp U.symm) = fun i => conjAlg U (induced F i)
+def Realization.relabel (r : Realization a) (σ : I' ≃ I) : Realization (a ∘ σ)
+theorem Realization.relabel_F (r : Realization a) (σ : I' ≃ I) :
+    (r.relabel σ).F = Matrix.reindex (Equiv.piCongrLeft r.κ σ).symm (Equiv.refl n) r.F
+theorem induced_relabelMap (F) (σ : I' ≃ I) : induced (relabelMap F σ) = induced F ∘ σ
+def permOp (σ : Equiv.Perm I) (e : ∀ i, κ (σ i) ≃ κ i) : UnitaryMap (∀ i, κ i) (∀ i, κ i)
+theorem exists_perm_iff [Nonempty I] (F G) :
+    (∃ σ : Equiv.Perm I, induced G = induced F ∘ σ) ↔
+      ∃ σ e u, G.val = tensorUnitary u * (permOp σ e).val * F.val
+theorem permutes_localAlgebra_iff [Nonempty I] (W) :
+    (∃ σ : Equiv.Perm I, ∀ i, conjAlg W (LocalAlgebra κ (σ i)) = LocalAlgebra κ i) ↔
+      ∃ σ e u, W.val = tensorUnitary u * (permOp σ e).val
 
-noncomputable def reconstructionEquiv [Nonempty I] (κ : I → Type) [...] :
-    Presentations κ n ≃ {a : Family I n // a.IsComplete ∧ ∀ i, Module.finrank ℂ (a i) = Fintype.card (κ i) ^ 2}
-theorem reconstructionEquiv_apply_mk [Nonempty I] (F) : (reconstructionEquiv κ ⟦F⟧).val = induced F
-theorem reconstructionEquiv_symm_apply [Nonempty I] (a) :
-    ∃ F, (reconstructionEquiv κ).symm a = ⟦F⟧ ∧ induced F = a
+-- F1–F2
+theorem Family.IsComplete.forget_eq_top (h : a.IsComplete) : a.forget = ⊤
 theorem forget_not_injective :
-    ¬ Function.Injective (fun a : {a : Family (Fin 2) (Fin 2 × Fin 2) // a.IsComplete ∧ profile a = ![2, 2]} => a.val.forget)
-theorem no_equivariant_family {a : Family (Fin 2) n} (h : a.IsComplete) (hp : profile a = ![2, 2]) :
-    ∃ U : Matrix.unitaryGroup n ℂ, ∀ σ : Fin 2 ≃ Fin 2, (fun i => (a i).conj U) ≠ a ∘ σ
+    ¬ Function.Injective fun a : TwoQubitFamilies (Fin 2 × Fin 2) => a.val.forget
+theorem exists_unitary_moves {a : Family (Fin 2) n} (h : a.IsComplete)
+    (hp : a.profile = ![2, 2]) :
+    ∃ U : UnitaryMap n n, ∀ σ : Equiv.Perm (Fin 2), (fun i => conjAlg U (a i)) ≠ a ∘ σ
+theorem no_equivariant_choice :
+    ¬ ∃ c : Alg n → Family (Fin 2) n, (c ⊤).IsComplete ∧ (c ⊤).profile = ![2, 2] ∧
+      ∀ U D, ∃ σ : Equiv.Perm (Fin 2), c (conjAlg U D) = (fun i => conjAlg U (c D i)) ∘ σ
 ```
 
-`Presentations κ n` is the quotient of unitary coordinate maps by left
-composition with `tensorUnitary`; `profile a i` is the `d_i` read from
-`finrank (a i)`. `Commuting.pairwise` is the pairwise-commutation proof in
-the form `Finset.noncommProd` consumes.
+`tensorUnitary u * F.val` abbreviates the coercion of `tensorUnitary u` to a
+matrix. The M0 names `Realization.reindex`, `realization_eq_iff_exists_localUnitary`,
+`starAlgAut_matrix_inner`, `no_equivariant_family` and `Family.commutant_join`
+are compiled as `Realization.relabel`, `induced_eq_induced_iff`,
+`StarAlgEquiv.exists_unitary_conj`, `exists_unitary_moves` and
+`Family.IsComplete.commutant_join`; grouped laws are over `Set I` and derived from
+completeness rather than from a chosen realization.
 
 ### The bridge (M3)
 
@@ -1234,42 +1239,48 @@ theorem Models.mulMap_tmul (X : blockPair) (Y : commutant blockPair) : mulMap (X
 theorem Models.blockPair_tensor_kernel :
     (⟨P, _⟩ ⊗ₜ[ℂ] ⟨Q, _⟩ : blockPair ⊗[ℂ] commutant blockPair) ≠ 0 ∧ mulMap (⟨P, _⟩ ⊗ₜ ⟨Q, _⟩) = 0
 -- nonvanishing via the bilinear functional `(X, Y) ↦ X₀₀ · Y₂₂`, which is `1` on `P ⊗ₜ Q`.
--- control 1 (M2)
-theorem Models.qubitQutrit_isComplete : (qubitQutrit).IsComplete
-theorem Models.qubitQutrit_profile : profile qubitQutrit = ![2, 3]
-theorem Models.qubitQutrit_realization : induced (1 : Matrix _ _ ℂ) = qubitQutrit
+-- control 1 (M2, compiled); `qqFactors i = Fin (![2, 3] i)`
+theorem Models.qubitQutrit_isComplete : qubitQutrit.IsComplete
+theorem Models.qubitQutrit_profile : qubitQutrit.profile = ![2, 3]
+theorem Models.qubitQutrit_realization : induced qqCoords = qubitQutrit
 theorem Models.qubitQutrit_roundTrip :
-    reconstructionEquiv _ ⟦1⟧ = ⟨qubitQutrit, _⟩ ∧ (reconstructionEquiv _).symm ⟨qubitQutrit, _⟩ = ⟦1⟧
--- control 2 (M2)
-theorem Models.cnot_conj_X : cnot * (X ⊗ₖ 1) * cnotᴴ = X ⊗ₖ X
-theorem Models.cnot_conj_Z : cnot * (1 ⊗ₖ Z) * cnotᴴ = Z ⊗ₖ Z
-theorem Models.xx_notMem_std : X ⊗ₖ X ∉ stdPair 0 ∧ X ⊗ₖ X ∉ stdPair 1
-theorem Models.cnotPair_ne_std : ∀ σ : Fin 2 ≃ Fin 2, cnotPair ≠ stdPair ∘ σ
+    reconstructionEquiv qqFactors (Fin 2 × Fin 3) ⟦qqCoords⟧ = qubitQutritFamily ∧
+      (reconstructionEquiv qqFactors (Fin 2 × Fin 3)).symm qubitQutritFamily = ⟦qqCoords⟧
+-- control 2 (M2, compiled); `cnot = UnitaryMap.ofEquiv cnotEquiv`, `cnotEquiv (a, b) = (a, b + a)`
+theorem Models.cnot_conj_X : cnot.val * (pauliX ⊗ₖ 1) * cnot.valᴴ = pauliX ⊗ₖ pauliX
+theorem Models.cnot_conj_Z : cnot.val * (1 ⊗ₖ pauliZ) * cnot.valᴴ = pauliZ ⊗ₖ pauliZ
+theorem Models.xx_notMem_stdPair (i : Fin 2) : pauliX ⊗ₖ pauliX ∉ stdPair i
+theorem Models.zz_notMem_stdPair (i : Fin 2) : pauliZ ⊗ₖ pauliZ ∉ stdPair i
+theorem Models.cnotPair_ne_stdPair (σ : Equiv.Perm (Fin 2)) : cnotPair ≠ stdPair ∘ σ
 theorem Models.forget_cnotPair : cnotPair.forget = stdPair.forget
--- control 4 (M2)
-theorem Models.leftQubit_normalForm :
-    ∃ nf : SpatialNormalForm leftQubit, nf.J ≃ Fin 1 ∧ ∀ j, (nf.m j, nf.d j) = (4, 2)
-theorem Models.leftQubit_refinements_isComplete : stdRefinement.IsComplete ∧ cnotRefinement.IsComplete
-theorem Models.leftQubit_refinements_ne : stdRefinement ≠ cnotRefinement ∧ stdRefinement 0 = cnotRefinement 0
-theorem Models.leftQubit_fixed_pointwise (V : Matrix.unitaryGroup (Fin 4) ℂ) :
-    ∀ X ∈ leftQubit, ((1 : Matrix (Fin 2) (Fin 2) ℂ) ⊗ₖ (V : Matrix _ _ ℂ)) * X
-      * ((1 : Matrix (Fin 2) (Fin 2) ℂ) ⊗ₖ (V : Matrix _ _ ℂ))ᴴ = X
+-- control 4 (M2, compiled); `leftQubit = kroneckerLeft (Fin 2) (Fin 2 × Fin 2)`
+theorem Models.leftQubit_normalForm_unique (nf : SpatialNormalForm leftQubit) :
+    Nonempty (nf.J ≃ Unit) ∧ ∀ j, nf.m j = 4 ∧ nf.d j = 2
+theorem Models.refinements_isComplete : stdRefinement.IsComplete ∧ cnotRefinement.IsComplete
+theorem Models.refinements_supplied_ne :
+    stdRefinement 0 = leftQubit ∧ cnotRefinement 0 = leftQubit ∧ stdRefinement ≠ cnotRefinement
+theorem Models.leftQubit_fixed_pointwise (V : unitaryGroup (Fin 2 × Fin 2) ℂ) (X) (hX : X ∈ leftQubit) :
+    (1 ⊗ₖ V) * X * (1 ⊗ₖ V)ᴴ = X
 -- control 5 (M3)
 theorem Models.ghz_markovFor_std : MarkovFor stdTriple _ zeroState
 theorem Models.ghz_not_markovFor_ghzFamily : ¬ MarkovFor ghzFamily _ zeroState
 theorem Models.ghz_cmiFor : cmiFor stdTriple _ zeroState = 0 ∧ cmiFor ghzFamily _ zeroState = Real.log 2
 theorem Models.ghz_recoverFor : recoverFor ghzFamily _ (compareObs ghzFamily zeroState) = halfMix000_100
 theorem Models.std_recoverFor : recoverFor stdTriple _ (compareObs stdTriple zeroState) = zeroState
--- boundary (M2)
-theorem Models.singleLabel_isComplete_iff (D : Alg n) : (fun _ : Unit => D).IsComplete ↔ D = ⊤
-theorem Models.doubleFull_not_commuting : ¬ (fun _ : Fin 2 => (⊤ : Alg (Fin 2))).Commuting
-theorem Models.scalarSlots_isComplete : (![⊤, ⊥, ⊥] : Family (Fin 3) (Fin 2)).IsComplete
-theorem Models.scalarSlots_realization :
-    ∃ r : Realization (![⊤, ⊥, ⊥] : Family (Fin 3) (Fin 2)), ∀ i, Fintype.card (r.κ i) = ![2, 1, 1] i
-theorem Models.dimOne : (fun _ : Unit => (⊤ : Alg (Fin 1))).IsComplete ∧ (⊤ : Alg (Fin 1)) = ⊥
+-- boundary (M2, compiled)
+theorem Models.singleLabel_isComplete_iff (D : Alg n) : Family.IsComplete (fun _ : Unit => D) ↔ D = ⊤
+theorem Models.singleLabel_commutant (h : Family.IsComplete (fun _ : Unit => D)) : commutant D = ⊥
+theorem Models.doubleFull_generated_not_commuting :
+    Family.generated (fun _ : Fin 2 => (⊤ : Alg (Fin 2))) = ⊤ ∧
+      ¬ Family.Commuting (fun _ : Fin 2 => (⊤ : Alg (Fin 2)))
+theorem Models.scalarSlots_realization :     -- scalarSlots = ![⊤, ⊥, ⊥] on Fin 2
+    ∃ r : Realization scalarSlots, ∀ i, Fintype.card (r.κ i) = ![2, 1, 1] i
+theorem Models.tensorUnitary_scalarSlots_not_injective :
+    ¬ Function.Injective (tensorUnitary (κ := scalarFactors))
+theorem Models.dimOne : Family.IsComplete (fun _ : Unit => (⊤ : Alg (Fin 1))) ∧ (⊤ : Alg (Fin 1)) = ⊥
 theorem Models.emptyLabels_nonunique :
-    induced (I := Empty) (1 : Matrix (Fin 1) (Fin 1) ℂ) = induced (-1) ∧
-      ∀ u, (-1 : Matrix (Fin 1) (Fin 1) ℂ) ≠ tensorUnitary u * 1
+    induced (emptyCoords 1 _) = induced (emptyCoords (-1) _) ∧
+      ∀ u, (emptyCoords (-1) _).val ≠ tensorUnitary u * (emptyCoords 1 _).val
 ```
 
 Scalar slots `⊥ = ℂ1` are positive-dimensional factors (`card (κ i) = 1`)
@@ -1389,17 +1400,21 @@ Namespace `Merismos` throughout. `Merismos.lean` is the only importer of
 | `Merismos/Algebra/NormalForm.lean` | S6–S9: `SpatialNormalForm`, `spatialNormalForm`, sectors, invariants, matching | M1, implemented |
 | `Merismos/Algebra/Criterion.lean` | S10: the criterion, `exists_bipartite` | M1, implemented |
 | `Merismos/Algebra/Factor.lean` | S11: `kroneckerLeft`, `kroneckerRight` and their commutant laws | M1, implemented |
-| `Merismos/Family/Coordinates.lean` | R0, N0: `embedAt` laws, `tensorUnitary`, `piSplitAt` transport, `conjBy` | M2 |
-| `Merismos/Family/Reconstruction.lean` | R1–R7, R9 | M2 |
-| `Merismos/Family/TensorStar.lean` | R8a: the componentwise star on `⨂ᵢ a(i)` | M2 |
-| `Merismos/Family/Multiplication.lean` | R8b–R8g | M2 |
-| `Merismos/Family/Uniqueness.lean` | N1–N7 | M2 |
-| `Merismos/Forgetting.lean` | F1, F2 | M2 |
+| `Merismos/Algebra/Conjugation.lean` | R0: `UnitaryMap`, `conjBy`, `conjAlg`, `conjOrderIso`, `commutant_iSup` | M2, implemented |
+| `Merismos/Algebra/Complement.lean` | R1: `kronLeftHom`, `kronRightHom`, `kroneckerLeft_sup_kroneckerRight`, `eq_commutant_of_le_of_sup_eq_top` | M2, implemented |
+| `Merismos/Algebra/Inner.lean` | N1: `exists_unitaryMap_of_starAlgHom`, `StarAlgEquiv.exists_unitary_conj` | M2, implemented |
+| `Merismos/Family/Coordinates.lean` | R0: `tensorMatrix`, `embedAtHom`, `LocalAlgebra` laws, `tensorUnitary`, `Option`/relabel/profile transports | M2, implemented |
+| `Merismos/Family/Reconstruction.lean` | R2–R6: grouped laws, `realization_of_isEmpty`, `nonempty_realization`, `Realization.relabel`, `Realization.conj` | M2, implemented |
+| `Merismos/Family/TensorStar.lean` | R7: the componentwise star on `⨂[ℂ] i, A i` | M2, implemented |
+| `Merismos/Family/Multiplication.lean` | R8: `prodMap`, `mulHom`, `mulEquiv` | M2, implemented |
+| `Merismos/Family/Uniqueness.lean` | N2–N7: normalizer, `induced`, uniqueness, gauge kernel, `reconstructionEquiv`, `fiberEquiv`, covariance, `permOp` | M2, implemented |
+| `Merismos/Forgetting.lean` | F1, F2 | M2, implemented |
 | `Merismos/Observation.lean` | B1–B2 | M3 |
 | `Merismos/Bridge/Coordinates.lean` | B0, B3': `triple`, `Ftri`, `Density.conjRect`, `coords` and the agreement lemmas | M3 |
 | `Merismos/Bridge.lean` | B3–B10 | M3 |
 | `Merismos/Models/BlockPair.lean` | control 3 (S12) | M1, implemented |
-| `Merismos/Models/QubitQutrit.lean`, `Models/Cnot.lean`, `Models/Multiplicity.lean`, `Models/Boundary.lean` | controls 1, 2, 4, the boundary instances and the empty-label counterexample | M2 |
+| `Merismos/Models/Pair.lean` | two-factor coordinates `pairCoords`, `induced_pairCoords` | M2, implemented |
+| `Merismos/Models/QubitQutrit.lean`, `Models/Cnot.lean`, `Models/Multiplicity.lean`, `Models/Boundary.lean` | controls 1, 2, 4, the boundary instances and the empty-label counterexample | M2, implemented |
 | `Merismos/Models/Ghz.lean` | control 5 | M3 |
 
 Preamble for matrix modules: `open Matrix` and
@@ -1408,20 +1423,18 @@ Preamble for matrix modules: `open Matrix` and
 
 ## Risks and open questions
 
-- **Dependent index bookkeeping in R4.** The recursion removes one label and
-  works on `Π j : {j // j ≠ i}, κ j`. Mitigation: state R2–R3 for an
-  arbitrary binary split `Matrix (L × K) …` and let a single transport lemma
-  (`Equiv.piSplitAt`) do all the reindexing; alternatively recurse on
-  `Fin k`-indexed families with `Fin.consEquiv` and transport the general `I`
-  through `Fintype.equivFin`. Decide at M2 start after prototyping R0.
-- **The tensor star (R8a).** The basis construction is elementary but the
-  regrouping in `star (tprod x) = tprod (star ∘ x)` needs
-  `MultilinearMap.map_sum_finset` over a dependent product of index sets. If
-  the instance is placed directly on `⨂[ℂ] i, a i`, it must not conflict with
-  any future mathlib instance; a type synonym `TensorStar a` avoids that at
-  the cost of coercions in `mulEquiv`. The endpoint is the `≃⋆ₐ[ℂ]` either
-  way; the choice between a bare instance and a synonym is an M2
-  implementation decision, not a weakening of the statement.
+- **Dependent index types in the recursion (resolved at M2).** The recursion
+  peels `none` from `Option α` with factors `optionFactors d r.κ`, which
+  reduce definitionally at `none` and `some j`; relabelling `I ≃ Option (Fin k)`
+  goes through `Realization.relabel`. Instance paths for
+  `Π j, optionFactors d r.κ (some j)` and `Π j, r.κ j` differ only up to
+  unfolding, so the coordinate equivalence is typed against `r.κ` and the
+  transport lemmas are applied by definitional unification rather than `rw`.
+- **The tensor star (resolved at M2).** The componentwise star is a global
+  `StarRing` instance on `⨂[ℂ] i, A i` for complex star algebras; the pinned
+  mathlib has no `Star` instance on `PiTensorProduct`, so none conflicts. A
+  future mathlib instance would have to agree on elementary tensors, and
+  `eq_star_of_tprod` shows any two such conjugate-linear maps are equal.
 - **Operator layer completeness instance.** The adjoint on `E →L[ℂ] E`
   needs `CompleteSpace E`; route S supplies it from finite dimensionality as
   the local instance `Operator.completeSpace`. `CompleteSpace` is a `Prop`,
@@ -1432,7 +1445,8 @@ Preamble for matrix modules: `open Matrix` and
   different places. Prototype B0 before B3, and state B3' for arbitrary
   index types so that no cast is needed.
 - **Scalar slots.** `Nonempty (κ i)` with `card = 1` is allowed everywhere;
-  `embedAt` on a one-element factor is the identity map on scalars, and N5's
-  kernel includes such slots. The boundary instances of PROPOSAL section 9
-  test this at M2, and `emptyLabels_nonunique` records why the uniqueness
-  endpoints assume `Nonempty I`.
+  `embedAt` on a one-element factor is the identity map on scalars, and N4's
+  kernel includes such slots. `scalarSlots_realization` and
+  `tensorUnitary_scalarSlots_not_injective` test this, and
+  `emptyLabels_nonunique` records why the uniqueness endpoints assume
+  `Nonempty I`.

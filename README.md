@@ -16,9 +16,9 @@ with its actual marginal comparison and recovery theory.
 
 ## Built status
 
-M0 and M1 are accepted. The spatial structure of one observable algebra is
-proved; `REVIEW.md` directs M2, reconstruction of labelled tensor factors.
-Reconstruction and the bridge to Anamnesis (M3) are not yet proved.
+M0 and M1 are accepted; M2 is implemented and under review. The spatial
+structure of one observable algebra and the reconstruction of labelled
+tensor factors are proved. The bridge to Anamnesis (M3) is not yet proved.
 
 `Merismos/Family.lean` defines the datum in finite matrix coordinates: an
 observable algebra is a `StarSubalgebra ℂ (Matrix n n ℂ)`, `commutant` and
@@ -28,7 +28,7 @@ distinct members together with `⨆ i, a i = ⊤`. A `Realization` is a choice
 of factor index types `κ i`, a unitary `F` from the ambient coordinates to
 the product coordinates `Π i, κ i`, and for each label the equality of
 `F a(i) F*` with the full local factor algebra `LocalAlgebra κ i`. Whether a
-realization exists, and how unique it is, are the M2 obligations.
+realization exists, and how unique it is, is proved below.
 
 `Merismos/Recon/Mathlib.lean` and `Merismos/Recon/Anamnesis.lean` compile
 the dependency reconnaissance: each example restates a declaration of the
@@ -64,6 +64,49 @@ commutant and center `ℂ1 ⊕ ℂ1`, two sectors with `(m, d) = (1, 2)` in ever
 normal form, and `D ∨ D' = D ≠ M₄`. Its dimensions are 8, 2, 2, corners 4 and
 ranks 2. The multiplication map `D ⊗[ℂ] D' → M₄` sends the nonzero tensor
 `P ⊗ Q` of the two sector projections to `0`.
+
+On a nonempty finite ambient space, a labelled family is complete exactly
+when it has a realization (`isComplete_iff_nonempty_realization`,
+`Merismos/Family/Reconstruction.lean`). From completeness alone, every
+grouped join `a(S) = ⨆_{i ∈ S} a i` has commutant `a(Sᶜ)`, joins meet as
+`a(S) ⊓ a(T) = a(S ∩ T)`, each member is a factor, and with no labels
+`card n = 1`. The proof splits off one factor at a time by its bipartite
+form; `eq_commutant_of_le_of_sup_eq_top` shows the remaining members
+generate the whole multiplicity algebra. A realization gives
+`dim a(i) = dᵢ²` and `dim H = ∏ dᵢ`.
+
+`⨂[ℂ] i, A i` carries the componentwise star `⨂ₜ xᵢ ↦ ⨂ₜ star xᵢ`
+(`Merismos/Family/TensorStar.lean`). For a complete family,
+`mulEquiv : (⨂[ℂ] i, a i) ≃⋆ₐ[ℂ] Matrix n n ℂ` sends `⨂ₜ Xᵢ` to the
+unordered product `∏ᵢ Xᵢ` of commuting members
+(`Merismos/Family/Multiplication.lean`).
+
+`Merismos/Family/Uniqueness.lean` fixes a profile `κ` and writes
+`induced F i = F* LocalAlgebra(i) F`. A unitary preserving every local factor
+algebra is a tensor product of local unitaries (with nonempty labels; the
+factor automorphisms are inner by `StarAlgEquiv.exists_unitary_conj`), so
+`induced F = induced G ↔ G = (⨂ᵢ uᵢ) F`. The kernel of `u ↦ ⨂ᵢ uᵢ` is the
+scalar phase tuples with product one, and its image acts freely.
+`reconstructionEquiv` identifies coordinate maps modulo local unitaries with
+complete families of dimensions `dᵢ²`, with `induced` forward and
+reconstruction back; each fiber is one orbit. Ambient conjugation, relabelling
+(through `(Equiv.piCongrLeft κ σ).symm`) and profile matching (through
+`Equiv.piCongrRight`) are covariant, and forgetting labels adds exactly the
+permutation operators of equally dimensioned slots.
+
+The models in `Merismos/Models/` are controls 1, 2 and 4 and the boundary
+cases. Control 1 is the qubit–qutrit pair with its round trip. Control 2 is
+CNOT, with `C (X ⊗ 1) C* = X ⊗ X` and `C (1 ⊗ Z) C* = Z ⊗ Z`; the conjugated
+pair differs from the standard one even after exchanging labels. Control 4
+has `(m, d) = (4, 2)` for `M₂ ⊗ 1₄`, which every `1 ⊗ V` fixes pointwise,
+and two complete refinements that share it and differ. The boundary cases
+are a single label, full algebras that generate without commuting, scalar
+slots `(2, 1, 1)` with a non-injective tensor map on local unitaries,
+dimension one, and the empty-label counterexample to uniqueness.
+`Merismos/Forgetting.lean` proves `forget` is not injective at profile
+`(2, 2)`. Every complete `(2, 2)` family is moved by some ambient unitary,
+even modulo label exchange, so no choice from the full algebra is
+equivariant.
 
 `Merismos/Status.lean` restates these results at their full hypotheses.
 `nu tasks.nu axioms` prints the axioms of the closing theorems: `propext`,

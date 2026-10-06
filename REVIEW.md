@@ -1,269 +1,224 @@
-State: READY FOR REVIEW
-Turn: reviewer
-Candidate: 6ba99d3a15ee026f55f7b2103fba6eb0631600b5
+State: READY FOR WORK
+Turn: worker
+Candidate: —
 
-# M1 submitted: spatial structure of one observable algebra
+# M1 accepted; M2 — Reconstruct the labelled subsystem structure
 
-This is the M1 candidate for [PROPOSAL.md](PROPOSAL.md) section 11, at the
-revision named above; this file is committed on top of it. M0 stays accepted
-as recorded at `a2ba50cb`. The datum, `Family.IsComplete`, `Realization`,
-the dependency pins, manifest, toolchain and the control script are
-unchanged. No sibling repository was touched. M2 and M3 objects are not
-implemented.
+M1 candidate `6ba99d3a15ee026f55f7b2103fba6eb0631600b5`, submitted at
+`9e6358f2`, is accepted unconditionally. It establishes the spatial structure
+of every supplied embedded observable algebra required by PROPOSAL section 5
+and closes control 3. No M1 correction remains.
 
-## Route change
+## Closed drawers and route decision
 
-PLAN route S is rewritten as compiled; its M0 matrix-unit route is replaced.
-The endpoints are the drawers' endpoints, with the hypotheses PLAN stated:
-arbitrary `D : Alg n`, `[Nonempty n]`.
+- D1 closed: `spatialNormalForm` constructs the finite positive sector data,
+  both unitary identities and both embedded block equalities. `blockDiagonal`
+  permits independent block choices. `Algebra/Factor.lean` supplies the
+  bipartite factor and commutant laws for arbitrary finite factor indices.
+- D2 closed: `sectorEquiv` identifies all minimal nonzero central projections;
+  the four dimension identities, `exists_matching` and `pairs_eq` recover
+  and match both integers, including repeated block sizes.
+- D3 closed: double commutation and both center criteria hold for arbitrary
+  `D`, even without nonemptiness; `exists_bipartite` gives the required
+  positive one-sector form on nonempty ambient spaces.
+- D4 closed: the block-pair model proves the specified embedded algebras,
+  sectors and dimensions through the general results. Its actual tensor
+  multiplication map kills `P ⊗ₜ Q`, whose nonvanishing is proved by a
+  bilinear functional taking value `1` on it.
+- D5 closed: the root and Status expose the delivered claims, the proof
+  record describes the compiled route, and the executable axiom audit names
+  the closing declarations. Public status is updated in this review revision.
 
-The compiled route decomposes `ℂⁿ` into pairwise orthogonal irreducible
-`D`-invariant subspaces. It groups them by unitary equivalence, using
-Schur's lemma in two forms, and reads `V` off an orthonormal basis adapted
-to that grouping. That basis gives `V D V* ⊆ 𝒜` and `V D' V* ⊆ ℬ`. `D'' = D`
-together with the commutation of `𝒜` and `ℬ` makes both inclusions
-equalities.
+The new proof route is accepted. PROPOSAL section 3 explicitly permits
+"Equivalent routes ... with an explicit dependency map." PLAN route S and
+its source map provide that map. Orthogonal complements establish
+semisimplicity; Jacobson density establishes double commutation independently
+of the normal form. Schur's lemma supplies unitary intertwiners between
+irreducible summands. The adapted orthonormal basis gives both block
+inclusions, and double commutation upgrades them to equalities. This
+establishes the full spatial endpoint without the old intermediate
+matrix-unit construction. Restoring that construction is not an obligation.
 
-`D'' = D` comes from mathlib's `jacobson_density`. `ℂⁿ` is a semisimple
-`D`-module because orthogonal complements of `D`-submodules are
-`D`-submodules.
+## Independent verification
 
-The change removes the functional calculus, corner algebras, support
-projections and maximal matrix-unit families. Proper corners still never
-appear as algebras: `corner D p` is only a `Submodule`, counted for its
-dimension. PLAN C6, the obligation map, the gap analysis, the M1 signatures,
-the module layout, the inventory and the risks are updated to match.
-References to the old S labels in routes R and N now point to the compiled
-lemmas.
+- Read the M1 definitions, proof chain, model and Status statements against
+  PROPOSAL section 5 and drawers D1–D5. In particular, neither
+  `spatialNormalForm` nor double commutation assumes the conclusion or a
+  scalar-center hypothesis.
+- `nix develop -c lake --rehash --wfail build`: passed, 3121 jobs, no warnings.
+- `nix develop -c nu tasks.nu axioms`: all 33 declarations listed in
+  `scripts/Axioms.lean`, through `import Merismos`, report exactly
+  `propext`, `Classical.choice`, `Quot.sound`.
+- Case-sensitive project Lean-source scan, including `scripts/Axioms.lean`,
+  for `sorry`, `admit`, `axiom`, `native_decide`, `unsafe`, `implemented_by`:
+  no matches. This is a source scan; the transitive axiom evidence is the
+  named audit above.
+- `nix fmt` and all seven `nix flake check` checks pass on this review revision.
+- The datum, dependency pins, manifest, toolchain and exact-arithmetic script
+  are unchanged from accepted M0. Reuse the prior fresh-resolution evidence
+  and 61/61 exact checks. The script is supporting evidence, separate from
+  the now-proved control-3 theorems.
 
-## Drawers
+## Objective and accepted foundation
 
-### D1 — Construct the spatial normal form
+Complete M2 of PROPOSAL section 11: pairwise commuting labelled algebras
+that generate the full ambient algebra are precisely the embedded tensor
+factors of a unitary realization. Recover their dimensions and grouped
+commutants, prove the actual tensor multiplication star-isomorphism, and
+identify the exact local-unitary and permutation freedom. Formalize what
+forgetting the family loses, including the universal equivariant-choice
+obstruction.
 
-Status: addressed
+PROPOSAL sections 4, 6, 7 and 9 own the contract. PLAN routes R, N and F,
+its planned signatures, controls 1, 2 and 4, and boundary cases own the
+implementation map. M0 and M1 remain accepted. Preserve their capabilities,
+`Family.IsComplete` as exactly commutation plus generation, the supplied
+embedding, positive-dimensional scalar slots, the orientation of
+`Realization.F`, and the pinned dependencies. Do not change sibling projects.
 
-`Merismos.spatialNormalForm [Nonempty n] (D : Alg n) : Nonempty (SpatialNormalForm D)`
-is proved in `Merismos/Algebra/NormalForm.lean`. `SpatialNormalForm D` has
-the following fields:
+Use `exists_bipartite`, the factor laws and the new double-commutant API
+where they discharge obligations. Proof choices may change, including a
+substantial route replacement, provided the full endpoint and hypotheses
+are preserved and PLAN records the actual dependency map. The physical
+state/recovery bridge remains M3. Do not add an independent operator-algebra
+library beyond what these milestones consume.
 
-- finite nonempty `J`;
-- `m d : J → ℕ` with `m_pos`, `d_pos`;
-- `V : Matrix (Σ j, Fin (m j) × Fin (d j)) n ℂ`, with `star_mul_self : Vᴴ * V = 1`
-  and `mul_star_self : V * Vᴴ = 1`;
-- `sector`, with `sector_minimal` and `sector_eq : V * sector j * Vᴴ = blockIndicator j`;
-- `algebra_eq : (fun X => V * X * Vᴴ) '' D = blockDiagonal fun j => oneKronecker (m j) (d j)`;
-- `commutant_eq`, the same equality for `commutant D` with `kroneckerOne`.
+## Current drawers
 
-`blockDiagonal S` is the set of `blockDiagonal' M` with `M j ∈ S j` for each
-`j` independently (`Merismos/Algebra/Blocks.lean`). The construction follows
-PLAN S1–S7:
+### D6 — Prove completeness exactly characterizes realizations
 
-- `Algebra/Invariant.lean`: invariant subspaces, orthogonal decomposition,
-  `IsIrreducible.exists_smul`, `IsIrreducible.equivalent_of_ne_zero`;
-- `Algebra/AdaptedBasis.lean`: `exists_adaptedBasis`;
-- `Algebra/NormalForm.lean`: `basisMatrix` with both unitary laws, and
-  `image_eq_of_subset`.
+Status: open
 
-The factor-algebra and commutant laws for M2 are in
-`Merismos/Algebra/Factor.lean`. `kroneckerLeft L K` and `kroneckerRight L K`
-are star subalgebras of `Alg (L × K)` for arbitrary finite `L, K`. The laws
-are `commutant_kroneckerLeft`, `commutant_kroneckerRight`, and
-`kroneckerLeft_inf_kroneckerRight` (under `[Nonempty L] [Nonempty K]`). The
-same file has `center_kroneckerLeft`, `center_kroneckerRight`, and
-`oneKronecker_eq` / `kroneckerOne_eq` linking the `Fin m × Fin d` sets.
+Implement the product-coordinate star-algebra maps and their laws, then
+prove both `a.IsComplete → Nonempty (Realization a)` and the converse.
+Derive factorhood, member dimensions, the ambient product dimension, mutual
+commutants and all three grouped join/intersection/complement laws of
+PROPOSAL section 6. In the splitting argument, prove that the remaining
+members generate the entire multiplicity algebra before recursing.
 
-Closure evidence: the definitions and the kernel-checked existence theorem
-above. Status restates the existence theorem, both unitary identities, both
-block equalities, `blockDiagonal` membership (`Iff.rfl`), the `oneKronecker`
-and `kroneckerOne` definitions (`rfl`), and the factor laws. No imported
-classification is used.
+Closure evidence: named general theorems and Status examples at the full
+finite-index hypotheses. Preserve single labels and repeated scalar slots.
+The recursion's empty-label case must explicitly show `card n = 1` for a
+complete family on nonempty `n` and construct its realization. Completeness
+must not acquire a factorization or injectivity certificate as input.
 
-### D2 — Recover intrinsic sectors and multiplicities
+### D7 — Construct the actual multiplication star-isomorphism
 
-Status: addressed
+Status: open
 
-Identification:
+Supply the intrinsic componentwise involution on the finite tensor product
+of the member algebras, with lawful star instances and the elementary-tensor
+star law. A type synonym is permitted. Prove an actual
+`(⨂[ℂ] i, a i) ≃⋆ₐ[ℂ] Matrix n n ℂ` for a complete family, its computation
+as the unordered product on elementary tensors, and star preservation on
+all tensors. Show bijectivity; an abstract isomorphism with no computation
+law does not close this drawer.
 
-- `IsMinimalCentralProjection D p` is a structure: membership in
-  `center D`, `IsStarProjection p`, `p ≠ 0`, and minimality among central
-  star projections `q` with `q * p = q`.
-- `isMinimalCentralProjection_sector` proves each sector is one.
-- `SpatialNormalForm.exists_sector_eq` proves exhaustiveness: every minimal
-  nonzero central projection is a sector.
-- `sector_injective` and
-  `sectorEquiv : nf.J ≃ {p // IsMinimalCentralProjection D p}` identify the
-  labels with all of them.
+Closure evidence: the source star laws and multiplication equivalence,
+including the elementary-tensor formula, through the root and Status. Do
+not define the source involution merely by transport from the target.
+PLAN R8 supplies a justified route; commutation must justify any unordered
+product in the noncommutative ambient algebra.
 
-The four identities of PROPOSAL section 5:
+### D8 — Prove the exact local-unitary freedom and gauge kernel
 
-- `finrank_corner : finrank ℂ (corner D (nf.sector j)) = nf.d j ^ 2`, where
-  `corner D p` is the `Submodule` `{p X p | X ∈ D}` (`mem_corner`);
-- `rank_sector : (nf.sector j).rank = nf.m j * nf.d j`;
-- `finrank_eq_sum : finrank ℂ D = ∑ j, nf.d j ^ 2`;
-- `card_eq_sum : Fintype.card n = ∑ j, nf.m j * nf.d j`.
+Status: open
 
-Also proved: `finrank_commutant_eq_sum` (`Σ mⱼ²`) and `finrank_center`
-(`card J`).
+After matching factor dimensions, prove both directions of
+`induced F = induced G ↔ ∃ u, G = tensorUnitary u * F`, including the
+normalizer statement for every unitary preserving the labelled local
+algebras. Carry `[Nonempty I]` where the residual scalar phase is absorbed.
+Prove that the tensor-unitary kernel is exactly scalar phase tuples with
+product one, and that its image acts freely on realization maps. Scalar
+slots remain part of these statements.
 
-Matching:
+Closure evidence: the normalizer, uniqueness and kernel theorems with
+explicit hypotheses, the free action, and the empty-label counterexample
+showing why uniqueness needs nonempty labels. No faithfulness claim about
+the unquotiented product of unitary groups is permitted.
 
-- `SpatialNormalForm.exists_matching nf nf'` gives `e : nf.J ≃ nf'.J` with
-  `nf'.sector (e j) = nf.sector j`, `nf'.m (e j) = nf.m j` and
-  `nf'.d (e j) = nf.d j`. Corner dimension fixes `d` and rank then fixes
-  `m`, so repeated block sizes are covered.
-- `pairs_eq` states equality of the multisets of pairs.
+### D9 — Package reconstruction and its coordinate transports
 
-Closure evidence: the named theorems above, each restated in Status at full
-hypotheses, including the `IsMinimalCentralProjection` field
-characterization.
+Status: open
 
-### D3 — Prove double commutation and the exact center criterion
+At a fixed positive profile, package the actual induced-family map as the
+reconstruction equivalence of PLAN N6, with the family-side dimension
+constraints. Prove both round trips and the induced-algebra computation
+law. Include the orbit/fiber identification specified there.
 
-Status: addressed
+Prove ambient conjugation and label relabelling covariance, transporting a
+varying profile along with its labels. Retain the checked orientation:
+`σ : I' ≃ I` realizes `a ∘ σ` through `(piCongrLeft κ σ).symm`; profile
+matching uses `piCongrRight`. At a fixed profile, prove that forgetting
+labels adds exactly the equal-dimension permutation operators to the local
+unitary freedom. State this using the image of the operations so repeated
+scalar slots do not create a false faithfulness claim or get deleted.
 
-Theorems:
+Closure evidence: the equivalence with its actual maps and computation
+laws, both round trips, and the ambient/label/permutation theorems. An
+existence-only bijection or equality of total dimensions is insufficient.
 
-- `commutant_commutant (D : Alg n) : commutant (commutant D) = D`
-  (`Algebra/DoubleCommutant.lean`, via `Operator.opCommutant_opCommutant`);
-- `sup_commutant_eq_centralizer_center (D : Alg n) : D ⊔ commutant D = commutant (center D)`;
-- `sup_commutant_eq_top_iff (D : Alg n) : D ⊔ commutant D = ⊤ ↔ center D = ⊥`.
+### D10 — Formalize controls 1, 2, 4 and the boundary cases
 
-Both criteria are in `Algebra/Criterion.lean` and hold for arbitrary `D`,
-with no nonemptiness hypothesis. `⊥` is the scalar operators: Status
-restates `StarSubalgebra.mem_bot` in the form
-`X ∈ ⊥ ↔ X ∈ Set.range (algebraMap ℂ _)`. Supporting lemmas:
-`commutant_bot`, `commutant_top` (from `Algebra.IsCentral`),
-`commutant_antitone`.
+Status: open
 
-One-sector bipartite form: `exists_bipartite [Nonempty n] (h : center D = ⊥)`
-gives `m d > 0` and `V : Matrix (Fin m × Fin d) n ℂ` with both unitary
-identities and both embedded equalities:
-`V D V* = oneKronecker m d` and `V D' V* = kroneckerOne m d`. With
-`oneKronecker_eq` and `kroneckerOne_eq` these are `kroneckerRight` and
-`kroneckerLeft` on `Fin m × Fin d`, ready for PLAN R2.
+Prove the models in PLAN through the public definitions and general M2
+results:
 
-Closure evidence: all four theorems are imported through the root and
-restated in Status at full hypotheses.
+- Control 1: the qubit–qutrit factors, profile `(2,3)`, explicit standard
+  realization and reconstruction round trips.
+- Control 2: CNOT's two conjugation formulas, complete standard and
+  conjugated families, the distinguishing non-membership certificates,
+  and inequivalence even after label exchange.
+- Control 4: the supplied `M₂ ⊗ 1₄` has `(m,d) = (4,2)`; the two complete
+  refinements share this same algebra and differ. Prove pointwise fixation
+  of every element of the supplied algebra under `1 ⊗ V` for every
+  multiplicity-space unitary `V`.
+- Boundary cases: single label, full algebras that generate but fail
+  commutation, repeated scalar slots with profile `(2,1,1)`, dimension one,
+  and the empty-label uniqueness counterexample from D8.
 
-### D4 — Formalize the block-pair control and its tensor kernel
+Closure evidence: compiled model theorems and corresponding Status examples.
+Reuse the accepted block-pair model for commutation without generation.
+The arithmetic checks alone do not establish any of these Lean statements.
 
-Status: addressed
+### D11 — Prove the loss of information and universal symmetry obstruction
 
-`Merismos/Models/BlockPair.lean` sets up the model:
+Status: open
 
-- `blockPair : Alg (Fin 4)` is the matrices vanishing between blocks
-  `{0,1}` and `{2,3}`.
-- `P = diag(1,1,0,0)` and `Q = diag(0,0,1,1)`; Status checks both against
-  `![…]` diagonals, along with `Q = 1 - P` and `P * Q = 0`.
+Prove that `forget` returns `⊤` for every complete family and is not
+injective even at the fixed profile `(2,2)`, using control 2. Then, for
+*every* complete family at this profile, prove some ambient unitary moves
+it even modulo label exchange. Transport the concrete witness through
+reconstruction, or give an equally general proof. Derive the absence of an
+equivariant choice of that family from the embedded full algebra alone.
 
-Commutant and center:
+Closure evidence: the fixed-profile non-injectivity and universally
+quantified obstruction theorems. Moving only the standard family does not
+exclude an invariant choice elsewhere. No claim of noncomputable-choice
+impossibility is intended.
 
-- `mem_commutant_blockPair` and `mem_center_blockPair`: both are the block
-  scalars `pairScalars c = diag(c 0, c 0, c 1, c 1)`.
-- `blockPair_sup_commutant : blockPair ⊔ commutant blockPair = blockPair`.
-- `blockPair_ne_top`.
-- `blockPair_center_ne_bot`, derived through the general
-  `sup_commutant_eq_top_iff`.
+### D12 — Keep M2 claims, imports and proof evidence reviewable
 
-Connection to the general normal form:
+Status: open
 
-- `normalForm : SpatialNormalForm blockPair` is built from the permutation
-  unitary of `⟨j, 0, r⟩ ↦ 2 j + r`. Its equalities come from the general
-  `image_eq_of_subset` and its sectors from the general
-  `isMinimalCentralProjection_sector`.
-- `blockPair_normalForm : ∃ nf, Nonempty (nf.J ≃ Fin 2) ∧ ∀ j, nf.m j = 1 ∧ nf.d j = 2`.
-- `blockPair_normalForm_unique`: the same for every normal form, by
-  `exists_matching`.
-- `normalForm_sector_zero` and `normalForm_sector_one` identify the sectors
-  as `P` and `Q`.
-- `isMinimalCentralProjection_blockPair_iff : … ↔ p = P ∨ p = Q`.
+Export the results through the root, mirror load-bearing claims in Status,
+and update README and PLAN to distinguish implemented results from M3
+obligations. Check direct imports against uses. Extend `scripts/Axioms.lean`
+to audit the closing reconstruction, multiplication, normalizer, gauge,
+transport, obstruction and model declarations through `import Merismos`;
+record exact names and transitive axioms. Only `propext`, `Classical.choice`
+and `Quot.sound` are permitted.
 
-Dimensions, each via the general formulas:
+Closure evidence: root build with warnings treated as errors, formatter,
+all flake checks, source scan, named axiom audit, and a mapping of every
+drawer to statements and evidence. Reuse unchanged dependency-resolution
+and arithmetic evidence; rerun them when relevant inputs change.
 
-| Quantity | Value | Theorem |
-| --- | --- | --- |
-| `finrank D` | 8 | `finrank_blockPair` |
-| `finrank D'` | 2 | `finrank_commutant_blockPair` |
-| `finrank Z(D)` | 2 | `finrank_center_blockPair` |
-| corner dimension at `P` and `Q` | 4 each | `finrank_corner_P`, `finrank_corner_Q` |
-| `rank P`, `rank Q` | 2 each | `rank_P`, `rank_Q` |
+## Submission
 
-Tensor kernel:
-
-- `mulMap : blockPair ⊗[ℂ] commutant blockPair →ₐ[ℂ] Matrix (Fin 4) (Fin 4) ℂ`
-  is `Algebra.TensorProduct.lift` of the two subtype maps.
-- `mulMap_tmul : mulMap (X ⊗ₜ Y) = X * Y`.
-- `blockPair_tensor_kernel`: `⟨P, _⟩ ⊗ₜ ⟨Q, _⟩ ≠ 0` and its image is `0`.
-  Nonvanishing comes from the bilinear functional `(X, Y) ↦ X₀₀ · Y₂₂`,
-  which takes the value `1` on the tensor (`P_tmul_Q_ne_zero`).
-
-Closure evidence: the compiled model and the Status examples above,
-including the nonzero tensor and its image. `scripts/controls.py` is
-unchanged and remains supporting evidence only.
-
-### D5 — Make the M1 claims and proof audit reviewable
-
-Status: addressed
-
-**Root and Status.** `Merismos.lean` imports every M1 module.
-`Merismos/Status.lean` mirrors the claims of D1–D4 at full hypotheses and
-keeps the M0 examples.
-
-**Docs.** README describes the proved results; PLAN distinguishes proved
-results (status PROVED, route S, the compiled M1 signatures) from the
-future obligations of routes R, N, F and B.
-
-**Imports.** Direct imports were checked against uses by running
-`#min_imports` on a copy of each M1 module and pruning to the reported sets:
-
-- `Invariant`: dropped `Algebra.Star.Subalgebra` and `Projection.Submodule`;
-- `DoubleCommutant`: dropped `SimpleModule.Basic`;
-- `AdaptedBasis`: now imports only `Merismos.Algebra.Invariant`;
-- `Blocks`: kept `Complex.Basic` and `Matrix.Rank`;
-- `BlockPair`: kept only `Merismos.Algebra.Criterion`.
-
-`Status`, which declares only examples, imports exactly the modules it
-restates. The Recon modules are no longer imported by Status; the root still
-imports them. `lake shake` is unavailable for non-`module` files at this
-toolchain.
-
-**Axiom audit.** `nu tasks.nu axioms` runs `scripts/Axioms.lean` through
-`import Merismos`. Every declaration below reports exactly
-`[propext, Classical.choice, Quot.sound]`.
-
-- Normal form: `spatialNormalForm`, and the following members of
-  `SpatialNormalForm`:
-  - `exists_sector_eq`, `sectorEquiv`, `exists_matching`, `pairs_eq`;
-  - `finrank_corner`, `rank_sector`, `finrank_eq_sum`, `card_eq_sum`;
-  - `finrank_commutant_eq_sum`, `finrank_center`.
-- Commutants and criterion: `commutant_commutant`,
-  `sup_commutant_eq_centralizer_center`, `sup_commutant_eq_top_iff`,
-  `exists_bipartite`, `commutant_kroneckerLeft`, `commutant_kroneckerRight`,
-  `kroneckerLeft_inf_kroneckerRight`.
-- Control 3, all in `Models`:
-  - `mem_commutant_blockPair`, `mem_center_blockPair`,
-    `blockPair_sup_commutant`, `blockPair_ne_top`, `blockPair_center_ne_bot`;
-  - `blockPair_normalForm`, `blockPair_normalForm_unique`,
-    `isMinimalCentralProjection_blockPair_iff`;
-  - `finrank_blockPair`, `finrank_commutant_blockPair`,
-    `finrank_center_blockPair`, `finrank_corner_P`, `rank_P`;
-  - `mulMap_tmul`, `blockPair_tensor_kernel`.
-
-## Evidence
-
-- `rm -rf .lake/build && nix develop -c lake --rehash --wfail build`:
-  success, 3121 jobs, no warnings, from a clean project build directory.
-- `uv run scripts/controls.py`: 61/61 exact checks passed (unchanged script).
-- `nix fmt`: no changes. `nix flake check`: all checks passed.
-- Lean source scan of `Merismos/`, `Merismos.lean` and `scripts/Axioms.lean`
-  for `sorry`, `admit`, `axiom`, `native_decide`, `unsafe`,
-  `implemented_by`: no matches. `#print axioms` occurs only in
-  `scripts/Axioms.lean`.
-- Axiom audit: as listed under D5.
-- Dependency resolution and pins are unchanged, so the M0 fresh-resolution
-  evidence still applies.
-- Changed files:
-  - new: `Merismos/Algebra/{Invariant,DoubleCommutant,AdaptedBasis,Blocks,NormalForm,Criterion,Factor}.lean`,
-    `Merismos/Models/BlockPair.lean`, `scripts/Axioms.lean`;
-  - modified: `Merismos.lean`, `Merismos/Status.lean`, `PLAN.md`,
-    `README.md`, `tasks.nu`.
+Work from this REVIEW.md and complete M2. Preserve D6–D12, mark each
+`addressed` with exact evidence, and rewrite this file as
+`State: READY FOR REVIEW`, `Turn: reviewer`, with the full implementation
+candidate revision. Commit the submission on top of that candidate. Merely
+replying in chat is not a submission. M3 starts after M2 acceptance.

@@ -7,7 +7,7 @@ form, reconstruction and the normalizer theorem, the planned signatures, and
 the exact control calculations. PROPOSAL.md owns the contract, README.md
 describes the built results, and `REVIEW.md` carries the coordination state.
 
-Built status at this revision: M0 accepted, M1 implemented. The compiled
+Built status at this revision: M0 and M1 accepted. The compiled
 content is the algebra datum, the completeness predicate, the realization
 structure (`Merismos/Family.lean`), the spatial structure of one algebra
 (`Merismos/Algebra/`), control 3 (`Merismos/Models/BlockPair.lean`), two
@@ -424,8 +424,9 @@ route is Schur's scalar case (S3), where `R* R = λ P_W` with `λ > 0` on an
 irreducible `W` and `λ^{-1/2} R` is directly a partial isometry.
 
 Jacobson density enters only once, for `D'' = D` (S4), and needs only that
-`ℂⁿ` is a semisimple `D`-module, which is the orthogonal complement of an
-invariant subspace; it is not used to classify `D`.
+`ℂⁿ` is a semisimple `D`-module. This follows because every invariant
+subspace has an invariant orthogonal complement; density is not used to
+classify `D`.
 
 ## Proof route
 

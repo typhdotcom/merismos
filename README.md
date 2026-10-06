@@ -16,10 +16,9 @@ with its actual marginal comparison and recovery theory.
 
 ## Built status
 
-M0 is accepted. M1, the spatial structure of one observable algebra, is
-implemented and awaiting review; `REVIEW.md` carries the review state.
-Reconstruction of tensor factors (M2) and the bridge to Anamnesis (M3) are
-not yet proved.
+M0 and M1 are accepted. The spatial structure of one observable algebra is
+proved; `REVIEW.md` directs M2, reconstruction of labelled tensor factors.
+Reconstruction and the bridge to Anamnesis (M3) are not yet proved.
 
 `Merismos/Family.lean` defines the datum in finite matrix coordinates: an
 observable algebra is a `StarSubalgebra ℂ (Matrix n n ℂ)`, `commutant` and

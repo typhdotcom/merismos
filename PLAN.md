@@ -7,9 +7,9 @@ form, reconstruction and the normalizer theorem, the planned signatures, and
 the exact control calculations. PROPOSAL.md owns the contract, README.md
 describes the built results, and `REVIEW.md` carries the coordination state.
 
-Built status at this revision: M0 and M1 accepted, M2 implemented and under
-review. The compiled content is the algebra datum, the completeness
-predicate, the realization structure (`Merismos/Family.lean`), the spatial
+Built status at this revision: M0–M2 accepted. The compiled content is the
+algebra datum, the completeness predicate, the realization structure
+(`Merismos/Family.lean`), the spatial
 structure of one algebra (`Merismos/Algebra/`), reconstruction, the
 multiplication isomorphism, uniqueness and the reconstruction equivalence
 (`Merismos/Family/`), the forgetting obstruction (`Merismos/Forgetting.lean`),
@@ -854,7 +854,7 @@ LOCAL.
 
 **B7 — Independence of the realization.** For two realizations `r, r'` of
 the same family with matched profiles (index equivalences `e i : r.κ i ≃ r'.κ i`),
-N4 gives `u` with `r'.F = tensorUnitary u * Matrix.reindex (Equiv.piCongrRight e) (Equiv.refl n) r.F` ✓
+N3 after profile matching gives `u` with `r'.F = tensorUnitary u * Matrix.reindex (Equiv.piCongrRight e) (Equiv.refl n) r.F` ✓
 (`Nonempty (Fin 3)` holds), hence by B0 and
 `triple r'.κ (Equiv.piCongrRight e x) = localEquiv (e 0) (e 1) (e 2) (triple r.κ x)` ✓
 `r'.Ftri = localUnitary (u 0) (u 1) (u 2) * reindex (localEquiv (e 0) (e 1) (e 2)) (refl) r.Ftri`,
@@ -871,7 +871,7 @@ the family: `thetaFor a h := thetaFor (Realization.ofComplete h)`, etc., with
 the choice-independence lemmas `thetaFor_eq`, `recoverFor_eq`,
 `markovFor_iff`, `cmiFor_eq` valid for every realization. The existential
 form of `MarkovFor a h` is equivalent to the statement in every realization
-by the same laws. Dependencies: N4, B0, B3', the eight Anamnesis transport
+by the same laws. Dependencies: N3, N5, B0, B3', the eight Anamnesis transport
 laws ✓. LOCAL.
 
 **B8 — Transported closing results.** `recoverFor a h d` has
@@ -910,13 +910,13 @@ the transport of observation data along the restriction isomorphisms induced
 by `U`. Keeping `ρ` fixed while changing the family is control 5, and no
 invariance is claimed there. *B10b, role permutation.* For `σ : Fin 3 ≃ Fin 3`,
 the family `a ∘ σ` carries a different ordered role assignment; its
-realization is `r.reindex σ` with factors `fun i => r.κ (σ i)` and matrix
+realization is `r.relabel σ` with factors `fun i => r.κ (σ i)` and matrix
 `Matrix.reindex (Equiv.piCongrLeft r.κ σ).symm (Equiv.refl n) r.F` ✓ (N6), and
-`coords (r.reindex σ) ρ = reindexDensity (permute σ) (coords r ρ)` where
+`coords (r.relabel σ) ρ = reindexDensity (permute σ) (coords r ρ)` where
 `permute σ := (triple κ).symm.trans ((Equiv.piCongrLeft κ σ).symm.trans (triple fun i => κ (σ i)))`
 has type `κ 0 × (κ 1 × κ 2) ≃ κ (σ 0) × (κ (σ 1) × κ (σ 2))` and action
 `(x 0, (x 1, x 2)) ↦ (x (σ 0), (x (σ 1), x (σ 2)))` ✓. Since
-`(r.reindex σ).Ftri = reindex (permute σ) (refl) r.Ftri`, `coords_reindex`
+`(r.relabel σ).Ftri = reindex (permute σ) (refl) r.Ftri`, `coords_reindex`
 is the `reindexDensity_val` law. This is *not* Anamnesis's `reindexLocal`, which
 relabels inside each fixed role; the bridge objects for `a ∘ σ` are those of
 Anamnesis applied to the permuted datum, and the only law stated is this
@@ -1212,7 +1212,7 @@ def permute {κ : Fin 3 → Type} (σ : Fin 3 ≃ Fin 3) :
 theorem permute_apply {κ : Fin 3 → Type} (σ : Fin 3 ≃ Fin 3) (x : ∀ i, κ i) :
     permute σ (x 0, (x 1, x 2)) = (x (σ 0), (x (σ 1), x (σ 2)))
 theorem coords_reindex {a} (r : Realization a) (σ : Fin 3 ≃ Fin 3) (ρ) :
-    coords (r.reindex σ) ρ = Anamnesis.reindexDensity (permute σ) (coords r ρ)
+    coords (r.relabel σ) ρ = Anamnesis.reindexDensity (permute σ) (coords r ρ)
 ```
 
 `vonNeumannEntropy` on `Density n` is Anamnesis's; its invariance under

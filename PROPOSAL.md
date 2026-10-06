@@ -7,11 +7,12 @@
 This is the founding proposal for the Lean 4 project `merismos`, namespace
 `Merismos`. It specifies work to implement and prove.
 
-Built status: M0 and M1 are accepted. The spatial normal form, intrinsic
-sectors and multiplicities, double commutant, scalar-center criterion and
-control 3 are proved. M2 is the next milestone. `PLAN.md` owns the
-proof route and source map, `README.md` describes the built results, and root
-`REVIEW.md` carries the single current review state.
+Built status: M0–M2 are accepted. Spatial structure, reconstruction of
+complete labelled families, local-unitary uniqueness, the reconstruction
+equivalence, the forgetting obstruction, controls 1–4 and the boundary
+cases are proved. M3, the observation and recovery bridge, is next. `PLAN.md`
+owns the proof route and source map, `README.md` describes the built results,
+and root `REVIEW.md` carries the single current review state.
 
 The central question is:
 

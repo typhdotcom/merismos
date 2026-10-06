@@ -1,5 +1,4 @@
 import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.RingTheory.SimpleModule.Basic
 import Merismos.Algebra.Invariant
 import Merismos.Family
 

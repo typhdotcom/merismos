@@ -1,7 +1,4 @@
 import Mathlib.Data.Complex.Basic
-import Mathlib.Data.Matrix.Block
-import Mathlib.LinearAlgebra.Dimension.Constructions
-import Mathlib.LinearAlgebra.Matrix.Kronecker
 import Mathlib.LinearAlgebra.Matrix.Rank
 
 /-!

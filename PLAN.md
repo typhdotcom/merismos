@@ -7,11 +7,13 @@ form, reconstruction and the normalizer theorem, the planned signatures, and
 the exact control calculations. PROPOSAL.md owns the contract, README.md
 describes the built results, and `REVIEW.md` carries the coordination state.
 
-Built status at this revision: M0 accepted. The compiled content is the algebra datum,
-the completeness predicate, the realization structure
-(`Merismos/Family.lean`), two reconnaissance modules, and the Status manifest.
-No Merismos theorem is proved. Every lemma named under [Proof route](#proof-route)
-is an obligation of the milestone in its status column, not a result.
+Built status at this revision: M0 accepted, M1 implemented. The compiled
+content is the algebra datum, the completeness predicate, the realization
+structure (`Merismos/Family.lean`), the spatial structure of one algebra
+(`Merismos/Algebra/`), control 3 (`Merismos/Models/BlockPair.lean`), two
+reconnaissance modules, and the Status manifest. Route S below describes the
+compiled M1 proof. Every lemma named under routes R, N, F and B is an
+obligation of the milestone in its status column, not a result.
 
 ## Pinned revisions
 
@@ -39,12 +41,15 @@ manifest entry from its published source was verified at M0 review.
   discharge was identified.
 - **LOCAL-HEAVY** — substantive theorem work with no formal source in the
   pinned dependencies.
+- **PROVED** — compiled in a Merismos module through the root import, with
+  only `propext`, `Classical.choice` and `Quot.sound` in its axiom closure.
 
 Evidence labels in the inventory: **✓** means a compiled `example` in
 `Merismos/Recon/Mathlib.lean` or `Merismos/Recon/Anamnesis.lean` restates the
 declaration with its hypotheses at the pinned revision; **§** means the
 declaration was read at the stated path and line but is not restated in a
-compiled example. In a table cell a label covers every name back to the
+compiled example; **◆** means the declaration is used by a compiled Merismos
+proof of route S, whose compilation is the evidence. In a table cell a label covers every name back to the
 previous label; in prose it covers only the name it follows. Coordinate
 expressions marked ✓ are restated at their types, with their actions, in
 section `CoordinateTransports` of `Merismos/Recon/Mathlib.lean` or beside the
@@ -66,15 +71,16 @@ Anamnesis declaration they use.
 - **Zanardi** — *Virtual Quantum Subsystems*, arXiv:quant-ph/0103030v2.
   Equation (2) is the representation decomposition
   `H ≅ ⊕ⱼ Cᵐʲ ⊗ Cᵈʲ`, `A ≅ ⊕ⱼ 1ₘⱼ ⊗ M_{dⱼ}`, `A' ≅ ⊕ⱼ M_{mⱼ} ⊗ 1_{dⱼ}`. The
-  paper asserts it as standard; route S below is its proof at the level of
-  matrix units, and the three notions it conflates in passing — abstract
+  paper asserts it as standard; route S below is its proof through
+  irreducible subspaces and Schur's lemma, and the three notions it conflates
+  in passing — abstract
   algebra isomorphism, concrete representation, unitary realization — are
   kept apart by conventions C2–C5.
 - **Davidson** — *C\*-algebras by example*, III.1 (finite-dimensional
-  C\*-algebras), for the textbook argument behind route S: central
-  projections, minimal projections, matrix units, and the multiplicity
-  decomposition. Only the finite-dimensional, concrete case is used, and
-  every step is re-derived below in matrix form.
+  C\*-algebras), for the textbook material behind route S: the
+  multiplicity decomposition, minimal central projections and the double
+  commutant theorem. Only the finite-dimensional, concrete case is used, and
+  route S derives it from invariant subspaces of the supplied space.
 
 `Mₙ` abbreviates `Matrix n n ℂ`, `D'` the commutant, `Z(D) = D ∩ D'`,
 `a(S)` the join of the members with labels in `S`. Kronecker products of
@@ -174,15 +180,17 @@ and each local factor by `Matrix.reindexAlgEquiv` along `e i`. This is the
 
 ### C6 — Spatial normal form data
 
-For a single `D : Alg n`, the normal form is a finite sector type `J`,
-multiplicity index types `L j` and block index types `K j` (with
-`m j = card (L j)`, `d j = card (K j)`), and a unitary
-`V : Matrix (Σ j, L j × K j) n ℂ` with `V D V* = ⨁ⱼ 1 ⊗ M_{K j}` and
-`V D' V* = ⨁ⱼ M_{L j} ⊗ 1`, block diagonally. Sectors are identified with the
-minimal nonzero central projections `p j ∈ Z(D)` by `V p_j V* =` the indicator
-of the `j`-th summand. The corner `p_j D p_j` is a subspace (not a unital
-subalgebra) of `Matrix n n ℂ`, and its dimension and the rank of `p_j`
-recover `(m_j, d_j)`.
+For a single `D : Alg n`, the normal form is a finite nonempty sector type
+`J`, positive multiplicities `m j` and block sizes `d j`, and a rectangular
+unitary `V : Matrix (Σ j, Fin (m j) × Fin (d j)) n ℂ` with
+`V D V* = ⨁ⱼ 1_{m j} ⊗ M_{d j}` and `V D' V* = ⨁ⱼ M_{m j} ⊗ 1_{d j}` as
+equalities of embedded sets, the blocks chosen independently
+(`blockDiagonal`, `oneKronecker`, `kroneckerOne` in `Merismos/Algebra/Blocks.lean`).
+Sectors are identified with the minimal nonzero central projections
+`p j ∈ Z(D)` by `V p_j V* = blockIndicator j`. The corner
+`corner D p = {p X p | X ∈ D}` is a `Submodule`, not a unital subalgebra of
+`Matrix n n ℂ`, and its dimension and the rank of `p_j` recover
+`(m_j, d_j)`.
 
 ### C7 — States, restriction, and trace normalization
 
@@ -231,7 +239,7 @@ Amalgam roots where stated. Evidence labels are as in the status legend.
 | `jacobson_density` § | `RingTheory/SimpleModule/Basic.lean:568` | `[IsSemisimpleModule R M] (f : End (End R M) M) (s : Finset M) : ∃ r : R, ∀ m ∈ s, f m = r • m` |
 | `IsSimpleRing.matrix` ✓ | `RingTheory/SimpleRing/Matrix.lean:21` | `IsSimpleRing (Matrix ι ι A)` for simple `A`, `[Nonempty ι]` |
 | `Algebra.IsCentral.matrix` ✓ | `Algebra/Central/Matrix.lean:30` | `IsCentral K (Matrix ι ι D)` for central `D`; with `IsCentral.self` gives `IsCentral ℂ (Matrix n n ℂ)` |
-| `Module.End.iSup_iInf_maxGenEigenspace_eq_top_of_forall_mapsTo` § | `LinearAlgebra/Eigenspace/Pi.lean:148` | simultaneous generalized-eigenspace decomposition of a commuting family; not used by route S, recorded as the alternative to S2 |
+| `Module.End.iSup_iInf_maxGenEigenspace_eq_top_of_forall_mapsTo` § | `LinearAlgebra/Eigenspace/Pi.lean:148` | simultaneous generalized-eigenspace decomposition of a commuting family; not used by route S |
 
 Route S does not use the first two rows. They are inventoried because
 PROPOSAL section 10 names them and because the
@@ -254,7 +262,7 @@ PROPOSAL section 10 names them and because the
 | `Matrix.kronecker_mem_unitary` ✓ | same, line 91 | Kronecker products of unitaries are unitary |
 | `Matrix.IsHermitian.spectral_theorem` ✓ | `Analysis/Matrix/Spectrum.lean:141` | `A = conjStarAlgAut 𝕜 _ hA.eigenvectorUnitary (diagonal (ofReal ∘ hA.eigenvalues))` |
 | `Matrix.IsHermitian.eigenvectorUnitary`, `eigenvalues` § | same, lines 87, 65 | the unitary and the real eigenvalue function |
-| `Matrix.instContinuousFunctionalCalculus` §, `cfc_polynomial` ✓ | `Analysis/Matrix/HermitianFunctionalCalculus.lean:97`, `Analysis/CStarAlgebra/ContinuousFunctionalCalculus/Unital.lean:592` | the Hermitian CFC on matrices; `cfc (fun x => q.eval x) a = aeval a q` for `q : ℝ[X]`; with `cfc_congr` this puts ambient spectral projections of `h ∈ D` inside `D` (S1) |
+| `Matrix.instContinuousFunctionalCalculus` §, `cfc_polynomial` ✓ | `Analysis/Matrix/HermitianFunctionalCalculus.lean:97`, `Analysis/CStarAlgebra/ContinuousFunctionalCalculus/Unital.lean:592` | the Hermitian CFC on matrices; `cfc (fun x => q.eval x) a = aeval a q` for `q : ℝ[X]`; the spectral mechanism of the M0 plan; not used by the compiled route S |
 | `IsStarProjection` § | `Algebra/Star/StarProjection.lean` | self-adjoint idempotents, the projection notion used throughout route S |
 | `Module.finrank_matrix` ✓ | `LinearAlgebra/Dimension/Constructions.lean:263` | `finrank R (Matrix m n M) = card m * card n * finrank R M` |
 | `Submodule.finrank_add_finrank_orthogonal` ✓ | `Analysis/InnerProductSpace/Projection/FiniteDimensional.lean:112` | dimension count for orthogonal complements |
@@ -313,6 +321,22 @@ stated. ✓ rows are compiled in `Merismos/Recon/Anamnesis.lean`.
 
 `Anamnesis.Status` is not imported anywhere, as directed.
 
+### Route S dependencies
+
+| Declaration | File | Use |
+| --- | --- | --- |
+| `jacobson_density` ◆, `isSemisimpleModule_iff` ◆ | `RingTheory/SimpleModule/Basic.lean:568` | `D'' = D` from semisimplicity of `ℂⁿ` as a `D`-module (S4) |
+| `Module.End.exists_eigenvalue` ◆ | `LinearAlgebra/Eigenspace/Triangularizable.lean:63` | Schur's scalar case (S3) |
+| `Submodule.starProjection` laws ◆ | `Analysis/InnerProductSpace/Projection/Basic.lean` | `starProjection_eq_self_iff`, `starProjection_apply_eq_zero_iff`, `sub_starProjection_mem_orthogonal`; S1–S3 |
+| `Submodule.sup_orthogonal_inf_of_hasOrthogonalProjection` ◆ | `Analysis/InnerProductSpace/Projection/Submodule.lean:36` | the decomposition step (S2) |
+| `isSelfAdjoint_starProjection` ◆, `ContinuousLinearMap.adjoint_inner_left` ◆, `adjoint_inner_right` ◆, `star_eq_adjoint` ◆ | `Analysis/InnerProductSpace/Adjoint.lean:391,123,127,274` | star relations on operators (S1, S3) |
+| `Matrix.toEuclideanCLM` ◆ | `Analysis/CStarAlgebra/Matrix.lean:103` | `Matrix n n ℂ ≃⋆ₐ[ℂ] (EuclideanSpace ℂ n →L[ℂ] EuclideanSpace ℂ n)` (S4–S6) |
+| `stdOrthonormalBasis` ◆, `OrthonormalBasis.mk` ◆, `OrthonormalBasis.sum_inner_mul_inner` ◆ | `Analysis/InnerProductSpace/PiL2.lean:714,508` | the adapted basis and Parseval (S5, S6) |
+| `Matrix.blockDiagonal'` laws ◆ | `Data/Matrix/Block.lean` | `_apply_eq`, `_apply_ne`, `_mul`, `_injective`, `_diagonal`; block coordinates |
+| `Matrix.rank_diagonal` ◆, `rank_mul_le_left` ◆, `rank_mul_le_right` ◆, `rank_one` ◆ | `LinearAlgebra/Matrix/Rank.lean:414,182,188,155` | ranks of sectors and of the two unitary laws (S9) |
+| `Algebra.IsCentral.center_eq_bot` ◆ | `Algebra/Central/Basic.lean:35` | `⊤' = ⊥` (S10) |
+| `Algebra.TensorProduct.lift_tmul` ◆, `TensorProduct.lift.tmul` ◆ | `RingTheory/TensorProduct/Maps.lean:168`, `LinearAlgebra/TensorProduct/Basic.lean:127` | the control-3 multiplication map and its kernel witness (S12) |
+
 ### Negative searches
 
 The following searches over `Mathlib/` at the pinned revision returned no
@@ -324,12 +348,12 @@ does not depend on the absence.
 | Searched | Patterns | Consequence |
 | --- | --- | --- |
 | Skolem–Noether | `SkolemNoether`, `skolem` (only model theory and filter lemmas) | N2 proves inner-ness of star automorphisms of `M_d` through matrix units |
-| polar decomposition of matrices or operators | `polar` (only order-theoretic polars) | not on the route: S6 uses the scalar case `x* x = λ e` at a minimal projection |
-| double commutant for subalgebras of `Matrix n n 𝕜` | `centralizer_centralizer` (only the defining property of `VonNeumannAlgebra` and closure lemmas) | S10 derives `D'' = D` from the normal form |
+| polar decomposition of matrices or operators | `polar` (only order-theoretic polars) | not on the route: S3 uses the scalar case `R* R = λ P_W` on an irreducible `W` |
+| double commutant for subalgebras of `Matrix n n 𝕜` | `centralizer_centralizer` (only the defining property of `VonNeumannAlgebra` and closure lemmas) | S4 derives `D'' = D` from `jacobson_density` |
 | star or inner product on `PiTensorProduct` | `Star`/`Inner` in `RingTheory/PiTensorProduct.lean`, `LinearAlgebra/PiTensorProduct/*`, `Analysis` | R8a constructs the componentwise star; no Hilbert structure on the multi-tensor is needed since coordinates are matrices |
 | `finrank` of `PiTensorProduct` | `finrank_piTensorProduct`, `rank_piTensorProduct` | R8f counts through `Basis.piTensorProduct` |
-| matrix-unit systems, conditional expectations | `MatrixUnit`, `conditionalExpectation` in algebra files | S7 and R6 are local |
-| simultaneous unitary diagonalization of commuting Hermitian matrices | `IsHermitian` with `Commute` in `Analysis/Matrix` | S2 builds the joint spectral projections as products of single-element ones |
+| matrix-unit systems, conditional expectations | `MatrixUnit`, `conditionalExpectation` in algebra files | route S needs no matrix-unit system; R6 is local |
+| simultaneous unitary diagonalization of commuting Hermitian matrices | `IsHermitian` with `Commute` in `Analysis/Matrix` | route S needs none; the center is read off the adapted basis (S8) |
 
 ## Source-to-obligation map
 
@@ -341,10 +365,13 @@ milestone.
 | --- | --- | --- | --- | --- |
 | 4 | datum, commutant, center, completeness, realization | `Alg`, `commutant`, `center`, `Family.IsComplete`, `Realization` | — | implemented, M0 |
 | 4 | reindexing and unitary laws of product coordinates | `embedAt` laws, `tensorUnitary`, `piSplitAt` transport, `triple` | R0, N0, B0 | LOCAL, M2 (B0 at M3) |
-| 5 | spatial normal form with sectors and unitary `V` | `spatialNormalForm` | S1–S9 | LOCAL-HEAVY, M1 |
-| 5 | `D'' = D`, minimal central projections are the sectors | `commutant_commutant`, `sector_eq_minimal_central` | S10, S2 | LOCAL, M1 |
-| 5 | intrinsic `(mⱼ, dⱼ)` through corner dimension and rank | `finrank_corner`, `rank_sector`, `finrank_eq_sum`, `card_eq_sum` | S11 | LOCAL, M1 |
-| 5 | `D ∨ D' = Z(D)'` and `D ∨ D' = ⊤ ↔ Z(D) = ⊥` | `sup_commutant_eq_centralizer_center`, `sup_commutant_eq_top_iff` | S12 | LOCAL, M1 |
+| 5 | spatial normal form with sectors and unitary `V` | `spatialNormalForm` | S1–S7 | PROVED, M1 |
+| 5 | `D'' = D` | `commutant_commutant` | S4 | PROVED, M1 |
+| 5 | the sectors are exactly the minimal central projections | `SpatialNormalForm.exists_sector_eq`, `sectorEquiv` | S8 | PROVED, M1 |
+| 5 | intrinsic `(mⱼ, dⱼ)` through corner dimension and rank, and their matching | `finrank_corner`, `rank_sector`, `finrank_eq_sum`, `card_eq_sum`, `exists_matching`, `pairs_eq` | S9 | PROVED, M1 |
+| 5 | `D ∨ D' = Z(D)'` and `D ∨ D' = ⊤ ↔ Z(D) = ⊥`, one-sector bipartite form | `sup_commutant_eq_centralizer_center`, `sup_commutant_eq_top_iff`, `exists_bipartite` | S10 | PROVED, M1 |
+| 5, 6 | bipartite factor and commutant laws on `L × K` | `commutant_kroneckerLeft`, `commutant_kroneckerRight`, `center_kroneckerLeft` | S11 | PROVED, M1 |
+| 9 | control 3 | `Models.blockPair_normalForm`, `blockPair_tensor_kernel` and the dimension laws | S12 | PROVED, M1 |
 | 6 | completeness ⇒ realization, including the empty-label base case | `Realization.ofComplete`, `realization_of_isEmpty` | R1–R5 | LOCAL-HEAVY, M2 |
 | 6 | realization ⇒ completeness | `Realization.isComplete` | R0, R9 | LOCAL, M2 |
 | 6 | factors, mutual commutants, dimension laws | `center_eq_bot`, `commutant_eq_generated_others`, `finrank_member`, `card_eq_prod` | R7 | LOCAL, M2 |
@@ -384,224 +411,133 @@ block and the unitary `V` are not in its conclusion. The semisimple version
 has the same defects plus the loss of the identification between its `Fin n`
 sector index and the central projections of `D`.
 
-Resolution adopted: route S below never leaves the concrete algebra. Every
-object it produces — central projections, minimal projections, partial
-isometries, matrix units, the isometry `L ⊗ ℂᵈ → range p` — is an element of
-`D`, of `D'`, or a matrix built from them, and the star relations hold by
-construction because each step uses the star of `D`. Semisimplicity and the
-Wedderburn isomorphism are consequences of the normal form, not inputs to it,
-and are not proved because nothing consumes them. The polar-decomposition
-alternative of PROPOSAL section 3 is likewise not needed: the only
-"unitarization" on the route is the scalar case at a minimal projection (S6),
-where `x* x = λ e` with `λ > 0` and `v := λ^{-1/2} x` is directly a partial
-isometry. The general polar decomposition would only be needed to unitarize
-an arbitrary intertwiner between two abstractly given star representations,
-which the route never has to do.
+Resolution adopted: route S below never leaves the concrete representation.
+Every object it produces — invariant subspaces of `ℂⁿ`, their orthogonal
+projections, intertwiners in `D'`, the adapted orthonormal basis and the
+coordinate unitary `V` — is a subspace of the supplied space, an element of
+`D'`, or a matrix built from them, and the star relations hold by
+construction because each step uses the star of `D`. The Wedderburn
+isomorphism is a consequence of the normal form, not an input to it, and is
+not proved because nothing consumes it. The polar-decomposition alternative of
+PROPOSAL section 3 is likewise not needed: the only "unitarization" on the
+route is Schur's scalar case (S3), where `R* R = λ P_W` with `λ > 0` on an
+irreducible `W` and `λ^{-1/2} R` is directly a partial isometry.
 
-Why this is a justified selection and not merely an aversion to Wedderburn:
-the two absent ingredients (inner-ness of automorphisms and the positivity
-upgrade) are each at least as long as the matrix-unit construction they would
-replace, and the matrix-unit construction is needed anyway for the multiplicity
-space and the unitary `V`. The choice also matches PROPOSAL section 3's
-"possible route" and its warning against arbitrary algebraic matrix units.
+Jacobson density enters only once, for `D'' = D` (S4), and needs only that
+`ℂⁿ` is a semisimple `D`-module, which is the orthogonal complement of an
+invariant subspace; it is not used to classify `D`.
 
 ## Proof route
 
-Every lemma below is a planned statement with hypotheses, a proof argument,
-its dependencies, its API status, and its owning milestone. Lemma labels are
-referenced from the obligation map and from the risks. Ambient variables are
-those of C1–C5. Nothing here is compiled; PROPOSAL section 11 keeps unproved
-signatures in documentation.
+Route S is compiled (M1). Every lemma in routes R, N, F and B is a planned
+statement with hypotheses, a proof argument, its dependencies, its API
+status, and its owning milestone. Lemma labels are referenced from the
+obligation map and from the risks. Ambient variables are those of C1–C5;
+PROPOSAL section 11 keeps unproved signatures in documentation.
 
 ### (S) The spatial normal form of one algebra (M1)
 
-Input: `D : Alg n`, `[Nonempty n]`.
+Compiled. Input: `D : Alg n`, `[Nonempty n]`. The operator steps S1–S5 are
+stated for a unital star subalgebra `A` of `E →L[ℂ] E` on a finite-dimensional
+complex inner product space `E` (`Merismos.Operator`); the matrix statements
+use `E = EuclideanSpace ℂ n` and `toOp D := D.map Matrix.toEuclideanCLM`,
+a star-algebra equivalence under which `toOp (commutant D) = opCommutant (toOp D)`.
+This replaces the matrix-unit route of the M0 plan (support projections,
+corner algebras, maximal families of partial isometries): the endpoints are
+unchanged, and the representation-theoretic route needs no functional
+calculus and no rank-maximality arguments. Proper corners never appear as
+algebras; `corner D p` is only a subspace whose dimension is counted (S9).
 
-Three functional calculi appear, and they are not interchangeable. The
-**ambient** calculus is mathlib's unital `cfc` on `Matrix n n ℂ`, whose
-spectral projections resolve the ambient identity `1`. The **corner** calculus
-(S1') lives in a corner `C` with unit `p`, where a Hermitian `h = p h p` has
-spectral projections resolving `p`, and its zero-eigenvalue projection is
-`p - Σ_{t ≠ 0} P_t(h)`, which needs `p`. The **ideal** calculus (also S1')
-lives in a subspace closed under products and star but with no unit at hand,
-where only the projections for nonzero eigenvalues are available. The
-proper-corner example that separates them: `p = diag(1, 0)`, `h = p`. The
-ambient zero spectral projection of `h` is `1 - p`, which is not in the corner
-`{p x p}` (its `(2,2)` entry is `1`), so an ambient calculus applied to a
-corner element produces elements outside the corner. This is checked in
-`scripts/controls.py`.
+**S1 — Invariant subspaces** (`Algebra/Invariant.lean`). `W` is `A`-invariant
+when `T W ⊆ W` for all `T ∈ A`. Because `A` is star-closed, `Wᗮ` is invariant
+(`IsInvariant.orthogonal`) and `P_W := W.starProjection ∈ A'`
+(`IsInvariant.starProjection_mem`); the range of any `U ∈ A'` is invariant.
 
-**S1 — Ambient spectral projections lie in `D`.** For `h ∈ D` Hermitian and
-`t : ℝ`, put `P_t(h) := cfc (fun x => if x = t then 1 else 0) h`. Then
-`P_t(h) ∈ D`, it is a star projection, the `P_t(h)` for distinct `t` are
-orthogonal, they sum to `1`, and `h = Σₜ t • P_t(h)`. Proof: `spectrum ℝ h`
-is finite; take the Lagrange polynomial `q_t` with `q_t(s) = [s = t]` on the
-spectrum; `cfc_congr` and `cfc_polynomial` give `P_t(h) = aeval h q_t ∈ D`,
-since `D` is a subalgebra containing `h`. Projection and orthogonality laws
-are `cfc_mul`, `cfc_star`, `cfc_sum` with the indicator identities.
-Dependencies: `cfc_polynomial` ✓, `cfc_congr`, subalgebra closure. LOCAL.
-Corollary S1c: if `D ≠ ℂ1` then `D` contains a projection other than `0, 1`
-(a non-scalar Hermitian element exists since `D` is star-closed and
-`x = (x + x*)/2 + i (x - x*)/(2i)`; a Hermitian element with a single
-eigenvalue is scalar). LOCAL.
+**S2 — Orthogonal decomposition.** An irreducible subspace is nonzero,
+invariant, with no invariant subspace strictly between `⊥` and itself. Every
+nonzero invariant `U` contains one (least dimension), and by strong induction
+on `finrank U`, `U` is the join of a finite family of pairwise orthogonal
+irreducibles, via `W ⊔ (Wᗮ ⊓ U) = U` (`exists_decomposition`).
 
-**S1' — Nonzero spectral projections of a non-unital star algebra.** Let
-`C ⊆ Matrix n n ℂ` be a subspace closed under products and star (no unit
-assumed). For `h ∈ C` Hermitian and `t ≠ 0`, the ambient `P_t(h)` lies in
-`C`. Proof: the Lagrange polynomial `q_t` on `spectrum ℝ h ∪ {0}` with
-`q_t(t) = 1`, `q_t(s) = 0` for the other spectral values and `q_t(0) = 0`
-has zero constant term, so `aeval h q_t` is a linear combination of
-`h, h², …`, all in `C`; `cfc_congr` identifies it with `P_t(h)` because the
-two functions agree on the spectrum. Consequently every Hermitian `h ∈ C`
-satisfies `h = Σ_{t ≠ 0} t • P_t(h)` with all summands in `C`, and
-`P_{≠0}(h) := Σ_{t ≠ 0} P_t(h) ∈ C` is the support projection of `h`
-(`P_{≠0}(h) h = h = h P_{≠0}(h)`). The projection for `t = 0` is
-**not** claimed to lie in `C`; the example above shows it need not.
-Dependencies: S1's polynomial mechanism. LOCAL.
+**S3 — Schur's lemma.** (a) If `R ∈ A'` maps an irreducible `W` into itself,
+it is scalar on `W`: an eigenvalue `c` of `R|_W` exists over `ℂ`, and
+`W ⊓ ker (R - c)` is invariant and nonzero (`IsIrreducible.exists_smul`).
+(b) If `S ∈ A'` and `P_{W'} S x₀ ≠ 0` for some `x₀ ∈ W`, with `W, W'`
+irreducible, then `R := P_{W'} S P_W ∈ A'`, `R* R` is scalar `λ` on `W` by (a),
+`λ = ‖R x₀‖² / ‖x₀‖² > 0`, and `U := λ^{-1/2} R` satisfies `U* U = P_W`; its
+range is a nonzero invariant subspace of `W'`, hence `W'`, and `U U* = P_{W'}`
+(`IsIrreducible.equivalent_of_ne_zero`). Unitary equivalence through such `U`
+is an equivalence relation (`Intertwines.symm`, `Intertwines.trans`).
 
-**S2 — Center is spanned by orthogonal minimal projections.** Choose a
-Hermitian basis `h₁, …, h_k` of `Z(D)` (exists: real and imaginary parts of any
-basis span). For each `χ : Fin k → ℝ` put `p_χ := Πᵢ P_{χ i}(hᵢ)` with the
-ambient calculus of S1 (legitimate: `Z(D)` is a unital star subalgebra).
-Then each `p_χ ∈ Z(D)`, the nonzero `p_χ` are pairwise orthogonal projections
-summing to `1`, every `z = Σ cᵢ hᵢ ∈ Z(D)` satisfies
-`z p_χ = (Σᵢ cᵢ χ i) p_χ`, hence `Z(D) = span {p_χ}` and each nonzero `p_χ`
-is minimal in `Z(D)`. Conversely every minimal nonzero projection of `Z(D)` is
-one of them. Define `J := {χ // p_χ ≠ 0}`, `p j := p_χ`. Proof:
-commutativity of `Z(D)` makes the products projections; the eigenvalue
-computation is the definition of `P_t`. Dependencies: S1. LOCAL. This is the
-"spectral splitting" of PROPOSAL section 3, item 1.
+**S4 — Double commutation** (`Algebra/DoubleCommutant.lean`). `E` is a
+semisimple `A`-module: the orthogonal complement of an `A`-submodule is an
+`A`-submodule and a complement. For `T ∈ A''`, `x ↦ T x` commutes with every
+`A`-linear endomorphism (each is a `ℂ`-linear operator in `A'`), so
+`jacobson_density` gives `r ∈ A` with `T = r` on a basis
+(`opCommutant_opCommutant`). Transported: `commutant_commutant`.
 
-**S3 — Corner algebras and sector reduction.** A *corner algebra* is a
-structure `CornerAlgebra p` for a star projection `p`: a subspace
-`C ⊆ Matrix n n ℂ` with `p ∈ C`, closed under products and star, with
-`x = p x p` for all `x ∈ C`. Its unit is `p`; it is not a `StarSubalgebra` of
-`Matrix n n ℂ` unless `p = 1`. For `j : J`, the sector
-`D_j := {x ∈ D | x = p_j x p_j} = {p_j x p_j | x ∈ D}` is a corner algebra
-with unit `p_j`, and its center is scalar: if `z ∈ D_j` commutes with every
-element of `D_j`, then `z ∈ ℂ p_j`. Proof: `z` commutes with every `x ∈ D`,
-since `x = Σₖ p_k x p_k` and `z = p_j z p_j` kills the other blocks; so
-`z ∈ Z(D)`, and `z = z p_j` forces `z ∈ ℂ p_j` by minimality (S2).
-Dependencies: S2. LOCAL. Lemmas S4–S8 are stated for an arbitrary
-`CornerAlgebra p` with scalar center, and S1' applies to it because a corner
-algebra is closed under products and star.
+**S5 — Adapted basis** (`Algebra/AdaptedBasis.lean`). Group the summands of S2
+into classes `J` of S3(b)-equivalence; class `j` has `m j` members and
+dimension `d j` (of a chosen representative), both positive. With an
+orthonormal basis `f_j` of the representative and unitary intertwiners
+`U_{j,a}` onto its members, `b ⟨j, a, r⟩ := U_{j,a} f_{j,r}` is an orthonormal
+basis of `E`. For `T ∈ A`, `⟪b ⟨j,a,r⟩, T b ⟨j',a',r'⟩⟫ = δ_{jj'} δ_{aa'} ⟪f_r, T f_{r'}⟫`
+(invariance, orthogonality of members, `T U = U T`); for `T ∈ A'` it is
+`δ_{jj'} Z_{aa'} δ_{rr'}` with `Z_{aa'}` the scalar of `U_a* T U_{a'}` on the
+representative (S3a), and zero across classes by S3(b) (`exists_adaptedBasis`).
 
-**S4 — Minimal projections and their corners.** In a corner algebra `C` with
-unit `p ≠ 0`: (a) there is a nonzero projection `e ∈ C` of minimal rank among
-nonzero projections of `C`; for such `e` every projection `f ∈ C` with
-`f ≤ e` is `0` or `e`. (b) `e C e = ℂ e`. Proof of (b): a Hermitian
-`y ∈ e C e` satisfies `y = e y e`, so `y^k = e y^k e` and, by S1', every
-nonzero-eigenvalue projection `P_t(y)` lies in `C` and satisfies
-`P_t(y) = e P_t(y) e`, i.e. `P_t(y) ≤ e`. If `y` had two distinct eigenvalues
-on `range e`, some nonzero eigenvalue `t` would have `0 < rank P_t(y) < rank e`
-(the other eigenspace is nonzero inside `range e`), contradicting minimality;
-so `y` is a single scalar on `range e` and `y = t e`. Every element of
-`e C e` is a combination of two Hermitian ones, so `e C e = ℂ e`.
-Dependencies: S1', rank arithmetic. LOCAL.
+**S6 — The coordinate unitary** (`Algebra/NormalForm.lean`).
+`V ⟨j,a,r⟩ i := conj (b ⟨j,a,r⟩ i)` satisfies `V V* = 1` (orthonormality) and
+`V* V = 1` (Parseval), and `(V X V*)_{kl} = ⟪b k, X b l⟫`. S5 gives
+`V D V* ⊆ ⨁ⱼ 1 ⊗ M_{d j}` and `V D' V* ⊆ ⨁ⱼ M_{m j} ⊗ 1`.
 
-**S5 — Support projection of a finite-dimensional star algebra without a
-unit.** Let `I ⊆ Matrix n n ℂ` be a nonzero subspace closed under products and
-star. Then there is a projection `q ∈ I` with `q x = x = x q` for all `x ∈ I`.
-Proof, noncircular: (1) `I` contains a nonzero projection: pick `x ∈ I`
-nonzero; `h := x* x ∈ I` is Hermitian and nonzero (`Tr(x* x) > 0`); by S1' its
-nonzero-eigenvalue projections are in `I`, and one is nonzero. (2) Among the
-projections in `I` choose `q` of maximal rank (finite). (3) Suppose some
-`x ∈ I` has `x ≠ q x`. Put `y := x - q x ∈ I`; then `y ≠ 0` and `q y = 0`.
-`h := y y* ∈ I` is Hermitian, nonzero, and `q h = 0`, hence `q P_t(h) = 0` for
-every `t ≠ 0` because `P_t(h)` is a polynomial in `h` without constant term
-(S1'), and `P_t(h) q = 0` by star. Take `e := P_t(h)` for some `t ≠ 0` with
-`e ≠ 0`; then `e ∈ I`, `e q = q e = 0`, and `q + e ∈ I` is a projection of
-rank `rank q + rank e > rank q`, contradicting maximality. So `q x = x` for
-all `x ∈ I`, and `x q = x` by star. Dependencies: S1'. LOCAL. The claimed
-larger projection belongs to `I` because `I` is closed under sums and
-contains `q` and `e`; its rank exceeds `rank q` because `q` and `e` are
-orthogonal projections.
+**S7 — Equalities.** The two block algebras commute (mixed-product rule). If
+`V D V* ⊆ 𝒜`, `V D' V* ⊆ ℬ` and `𝒜`, `ℬ` commute, then `V D' V* = ℬ` (an
+element of `ℬ` pulls back into the commutant of `D`) and `V D V* = 𝒜` (an
+element of `𝒜` pulls back into `D'' = D`) (`image_eq_of_subset`). The
+sectors are `V* (blockIndicator j) V`; `spatialNormalForm` bundles `J`, `m`,
+`d`, `V`, both unitary laws, the sectors and both equalities.
 
-**S5' — Centrality and simplicity.** Let `C` be a corner algebra with unit
-`p` and scalar center, and `I ⊆ C` a nonzero subspace with `C I ⊆ I`,
-`I C ⊆ I`, `star I ⊆ I`. Then `I = C`. Proof: S5 gives the support
-projection `q ∈ I`. For `c ∈ C`, `c q ∈ I` so `c q = q (c q) = q c q`, and
-`q c ∈ I` so `q c = (q c) q = q c q`; hence `c q = q c` for all `c ∈ C`, so
-`q` is central in `C`, `q ∈ ℂ p` (S3), and being a nonzero projection,
-`q = p`. Then `x = x q = x p ∈ I` for all `x ∈ C`, i.e. `I = C`.
-Dependencies: S5, S3. LOCAL. This is the only ideal argument on the route;
-it consumes the support projection, not the conclusion.
+**S8 — Sectors are the minimal central projections.** In coordinates,
+`Z(D)` is `𝒜 ∩ ℬ`, the block scalars `⨁ⱼ cⱼ 1` (`exists_blockScalar_of_mem`,
+needs `m j > 0`). A central star projection has `cⱼ ∈ {0, 1}`; below a block
+indicator it is `0` or the indicator, so each sector is minimal
+(`isMinimalCentralProjection_sector`). Conversely a minimal one has some
+`cⱼ = 1`, the `j`-th sector lies below it, and minimality forces equality
+(`exists_sector_eq`). Sectors are injective, so `sectorEquiv` identifies `J`
+with the minimal nonzero central projections.
 
-**S6 — Partial isometries from a minimal projection (the scalar polar
-step).** Hypotheses: `C` a corner algebra, `e ∈ C` a minimal projection in
-the sense of S4, `x ∈ C` with `x = x e` and `x ≠ 0`. Then `x* x ∈ e C e`, so
-by S4(b) `x* x = λ e` with `λ = Tr(x* x)/Tr(e) > 0`, and `v := λ^{-1/2} x`
-satisfies `v* v = e` and `v v*` is a projection in `C` with
-`rank (v v*) = rank e`. If moreover `q ∈ C` is a projection with `x = q x`,
-then `v v* = q (v v*) q`, i.e. `v v* ≤ q`. Dependencies: S4(b), trace
-positivity. LOCAL. No general polar decomposition is used: minimality makes
-`x* x` scalar on `e`.
+**S9 — Intrinsic invariants.** `card n = Σ mⱼ dⱼ` (rank of the two unitary
+laws); `rank p_j = mⱼ dⱼ` (rank is conjugation invariant, and the indicator
+is diagonal with `mⱼ dⱼ` ones); `finrank D = Σ dⱼ²`, `finrank D' = Σ mⱼ²`,
+`finrank Z(D) = card J` and `finrank (p_j D p_j) = dⱼ²` (conjugation by `V`
+is a linear equivalence onto the range of an injective linear map out of
+`Π j, M_{d j}`, `Π j, M_{m j}`, `J → ℂ`, `M_{d j}`). Two normal forms are matched
+through `sectorEquiv`; corner dimension then fixes `d`, and rank fixes `m`
+(`exists_matching`, `pairs_eq`).
 
-**S7 — Matrix units.** In a corner algebra `C` with unit `p ≠ 0` and scalar
-center there are `d ≥ 1` and elements `e_rs ∈ C` (`r s : Fin d`) with
-`e_rs* = e_sr`, `e_rs e_tu = δ_st e_ru`, `Σ_r e_rr = p`, and
-`C = span {e_rs}`. Proof: take `e` minimal (S4). Consider families
-`(v_r)_{r < k}` with `v_r ∈ C`, `v_r* v_r = e`, `v_0 = e`, and the projections
-`e_r := v_r v_r*` pairwise orthogonal; the family with `k = 1` exists, and
-`k ≤ rank p / rank e`, so choose a family with `k` maximal and put `d := k`.
-Let `q := p - Σ_r e_r`, a projection in `C`. If `q ≠ 0`: the subspace
-`C e C := span {c e c' | c, c' ∈ C}` is a nonzero two-sided star ideal of
-`C`, so by S5' it is `C`, and `p = Σ_k c_k e c'_k`. If `q c e = 0` for every
-`c ∈ C`, then `q = q p = Σ_k (q c_k e) c'_k = 0`, contradiction; so some
-`x := q c e ≠ 0`, with `x = x e` and `x = q x`. S6 gives `v` with
-`v* v = e` and `v v* ≤ q`, hence `v v*` orthogonal to every `e_r`
-(`e_r q = 0`), and the family extended by `v` contradicts maximality. So
-`q = 0`, `Σ_r e_r = p`. Put `e_rs := v_r v_s*`. The relations: `e_rs* = e_sr`
-is immediate; `e_rs e_tu = v_r (v_s* v_t) v_u*` and `v_s* v_t = δ_st e` for
-`s ≠ t` because `v_s* v_t = v_s* e_s e_t v_t = 0`, and `v_s* v_s = e`; so
-`e_rs e_tu = δ_st v_r e v_u* = δ_st e_ru` using `v_r e = v_r`
-(`v_r = v_r v_r* v_r = v_r e`). Spanning: for `x ∈ C`,
-`x = p x p = Σ_{r,s} e_rr x e_ss = Σ v_r (v_r* x v_s) v_s*` and
-`v_r* x v_s ∈ e C e = ℂ e` (S4(b)), so `x = Σ λ_rs v_r e v_s* = Σ λ_rs e_rs`.
-Dependencies: S4, S5', S6, and the finiteness of rank for maximality.
-LOCAL-HEAVY (the longest single lemma of M1).
+**S10 — Criterion** (`Algebra/Criterion.lean`). `D ⊔ D' ≤ Z(D)'` since
+`Z(D) ⊆ D, D'`; conversely the commutant of `D ⊔ D'` lies in `D' ⊓ D'' = Z(D)`,
+so `Z(D)' ≤ (D ⊔ D')'' = D ⊔ D'` by S4. Then `D ⊔ D' = ⊤` forces
+`Z(D) = Z(D)'' = ⊤' = ⊥` (`Algebra.IsCentral` for matrices), and `Z(D) = ⊥`
+gives `D ⊔ D' = ⊥' = ⊤`. With scalar center every sector is the nonzero scalar
+projection `1`, so `J` is a singleton and reindexing `V` along
+`Equiv.uniqueSigma` gives `exists_bipartite`.
 
-**S8 — The multiplicity isometry.** With `e_rs` as in S7 for the sector
-`D_j` and `L := range e_11 ≤ (n → ℂ)` (a `Submodule`, `m := finrank L`), the
-map `W : L ⊗ ℂᵈ → range p_j`, `v ⊗ b_r ↦ e_r1 v`, extended linearly, is a
-surjective isometry, and `W (1 ⊗ E_rs) W* = e_rs` on `range p_j`. In matrix
-form: choose an orthonormal basis `ℓ : Fin m → (n → ℂ)` of `L`; then
-`V_j : Matrix (Fin m × Fin d) n ℂ` with rows `(a, r) ↦ (e_r1 ℓ_a)*` satisfies
-`V_j V_j* = 1`, `V_j* V_j = p_j`, and `V_j e_rs V_j* = 1 ⊗ₖ E_rs`. Proof:
-`⟨e_r1 v, e_s1 w⟩ = ⟨v, e_1r e_s1 w⟩ = δ_rs ⟨v, e_11 w⟩ = δ_rs ⟨v, w⟩` for
-`v, w ∈ L`; surjectivity from `w = Σ_r e_r1 (e_1r w)` with `e_1r w ∈ L`.
-The diagonal units `e_rr` have rank `m`, which can exceed one; the
-construction of `V_j` does not pass through N2 (whose rank-one argument
-needs multiplicity one) but through the explicit basis of `L`.
-Dependencies: S7, orthonormal bases of finite-dimensional subspaces. LOCAL.
+**S11 — Bipartite factor laws** (`Algebra/Factor.lean`). On `L × K`,
+`kroneckerLeft L K = {Y ⊗ 1}` and `kroneckerRight L K = {1 ⊗ Z}` are star
+subalgebras; `commutant (kroneckerLeft L K) = kroneckerRight L K` entrywise
+(commuting with `E_{a₀ b} ⊗ 1` forces `X_{(b,k),(b',l)} = δ_{bb'} X_{(a₀,k),(a₀,l)}`),
+the converse by S4, and their intersection is `⊥` for nonempty `L, K`.
+`oneKronecker m d` and `kroneckerOne m d` are the sets of these on
+`Fin m × Fin d`.
 
-**S9 — Assembly of `V`.** `V : Matrix (Σ j, Fin (m j) × Fin (d j)) n ℂ` is the
-vertical stack of the `V_j`; it is unitary because the `p_j` are orthogonal
-and sum to `1`; `V D V* = ⨁ⱼ 1 ⊗ M_{d j}` by S7 spanning; the block form of
-`V D' V*` is S10. Dependencies: S2, S8. LOCAL. The statement
-`spatialNormalForm` bundles `J`, `m`, `d`, `V`, and the three equalities,
-with `p_j` identified.
-
-**S10 — Commutant in coordinates, and `D'' = D`.** In
-`Matrix (Fin m × Fin d) (Fin m × Fin d) ℂ`, the commutant of `{1 ⊗ₖ Y}` is
-`{X ⊗ₖ 1}` and symmetrically; across blocks, an operator commuting with all
-`p_j` is block diagonal. Hence `V D' V* = ⨁ⱼ M_{m j} ⊗ 1` and applying the
-same lemma again `V D'' V* = ⨁ⱼ 1 ⊗ M_{d j} = V D V*`, so `D'' = D`. Proof of
-the coordinate lemma: entrywise, `(1 ⊗ Y) Z = Z (1 ⊗ Y)` for all `Y`
-(matrix units suffice) forces `Z_{(a,r),(b,s)} = δ_rs Z'_{ab}`. LOCAL.
-
-**S11 — Intrinsic invariants.** For the matched `p_j`:
-`finrank (p_j D p_j) = d_j²`, `rank p_j = m_j d_j`, `finrank D = Σ d_j²`,
-`card n = Σ m_j d_j`. Proof: transport by `V` and count in the block form;
-`p_j D p_j = span {e_rs}` in sector `j`. Consequence (the matching statement
-of PROPOSAL section 5): two normal forms with their sector identifications
-give the same function `p ↦ (m, d)` on minimal central projections, hence
-the same multiset of pairs. LOCAL.
-
-**S12 — Criterion.** `D ⊔ D' = (Z(D))'` and `D ⊔ D' = ⊤ ↔ Z(D) = ⊥`. Proof in
-coordinates: `⨁ⱼ M_{m j} ⊗ M_{d j}` is the commutant of the diagonal scalars
-`⨁ⱼ ℂ 1`; and it is everything iff there is one sector. LOCAL. Control 3 is
-the instance with `J = Fin 2`, `(m, d) = (1, 2), (1, 2)`.
+**S12 — Control 3** (`Models/BlockPair.lean`). The commutant of `M₂ ⊕ M₂` is
+computed from commutation with the matrix units `E_ii`, `E_01`, `E_23`. The
+permutation `⟨j, 0, r⟩ ↦ 2 j + r` is a coordinate unitary for which the
+inclusions of S7 hold, so S7 and S8 give an explicit normal form with
+`J = Fin 2`, `(m, d) = (1, 2)`, sectors `P` and `Q`; S9 then gives every
+dimension and, through `exists_matching`, the same data for every normal form.
 
 ### (R) Reconstruction (M2)
 
@@ -628,9 +564,9 @@ subalgebra containing every `a j`, hence `⨆ a j = ⊤`; so `z` is central in
 `Matrix n n ℂ` and `Algebra.IsCentral.matrix` makes it scalar. LOCAL.
 
 **R2 — Splitting off one factor.** For `i : I` and `D := a i` with
-`Z(D) = ⊥`, S9 with one sector gives `L`, `K := Fin d`, and unitary
-`V : Matrix (L × K) n ℂ` with `V D V* = 1 ⊗ M_K`, `V D' V* = M_L ⊗ 1`.
-AVAILABLE from M1.
+`Z(D) = ⊥`, `exists_bipartite` (S10) gives `L := Fin m`, `K := Fin d`, and
+unitary `V : Matrix (L × K) n ℂ` with `V D V* = 1 ⊗ M_K`, `V D' V* = M_L ⊗ 1`
+as embedded sets. PROVED at M1.
 
 **R3 — The other members generate the multiplicity algebra.** With
 `B := ⨆_{j ≠ i} a j`, completeness gives `B ≤ D'` and `B ⊔ D = ⊤`. Then
@@ -658,7 +594,7 @@ axiom assumes; here it is derived.
 
 **R4 — Recursion on labels.** Transport the family `j ↦ V (a j) V*` for
 `j ≠ i` to `L`: each such member is `(a' j) ⊗ 1` for a unique
-`a' j : Alg L` (by S10's coordinate lemma, elements of `D'` are `X ⊗ 1`), and
+`a' j : Alg L` (by S11, elements of `D'` are `X ⊗ 1`), and
 `a' : Family {j // j ≠ i} L` is complete on `L` (commutation inherited;
 generation is R3). Induction on `Fintype.card I` (via `Fintype.induction_empty_option`
 or well-founded recursion on the card with `Equiv.piSplitAt`) yields a
@@ -680,7 +616,7 @@ partial trace over `K` (Anamnesis's `traceRight` on `L × K`); identified with
 that partial trace when the bridge needs it (B4). LOCAL.
 
 **R7 — Consequences of a realization.** For `r : Realization a`:
-`center (a i) = ⊥`; `commutant (a i) = ⨆_{j ≠ i} a j` (in coordinates, S10 and
+`center (a i) = ⊥`; `commutant (a i) = ⨆_{j ≠ i} a j` (in coordinates, S11 and
 R0 give `(LocalAlgebra i)' = ⨆_{j≠i} LocalAlgebra j`); for the single-label
 case the right side is `⊥ = ℂ1`; `finrank (a i) = d_i²` and
 `card n = Π d_i` (`Module.finrank_matrix` and `Fintype.card_pi`); the
@@ -809,8 +745,8 @@ trace of `f_1r f_r1`), so `card K · Tr f_11 = card K`, `f_11` is a rank-one
 projection `ξ ξ*`; `u := Σ_r f_r1 ξ e_r*` satisfies `u* u = 1 = u u*` and
 `u E_rs u* = f_rs`; linearity finishes. This uses that the target is the
 full `Matrix K K ℂ` of the same size, which forces multiplicity one; it does
-not apply to the matrix units of S7 inside a sector of multiplicity `m > 1`,
-where `e_11` has rank `m`, and S8 does not use it. LOCAL-HEAVY (the local
+not apply to a sector of multiplicity `m > 1`, and route S does not use it.
+LOCAL-HEAVY (the local
 Skolem–Noether, used only by N3).
 
 **N3 — Normalizing unitaries are local up to a scalar.** Let `[Nonempty I]`.
@@ -1034,8 +970,9 @@ asserted. LOCAL.
 
 ## Planned signatures
 
-Documentation only; nothing here is compiled, and no signature may become an
-axiom or acquire a placeholder proof. Ambient variables:
+The M1 block lists compiled declarations (restated in `Merismos/Status.lean`);
+everything else is documentation only, and no signature may become an axiom
+or acquire a placeholder proof. Ambient variables:
 
 ```lean
 variable {n : Type} [Fintype n] [DecidableEq n] [Nonempty n]
@@ -1043,16 +980,16 @@ variable {I : Type} [Fintype I] [DecidableEq I]
 variable {κ : I → Type} [∀ i, Fintype (κ i)] [∀ i, DecidableEq (κ i)] [∀ i, Nonempty (κ i)]
 ```
 
-### Spatial normal form (M1)
+### Spatial normal form (M1, compiled)
 
 ```lean
-structure CornerAlgebra (p : Matrix n n ℂ) where
-  carrier : Submodule ℂ (Matrix n n ℂ)
-  proj : IsStarProjection p
-  unit_mem : p ∈ carrier
-  mul_mem : ∀ x ∈ carrier, ∀ y ∈ carrier, x * y ∈ carrier
-  star_mem : ∀ x ∈ carrier, star x ∈ carrier
-  corner : ∀ x ∈ carrier, x = p * x * p
+structure IsMinimalCentralProjection (D : Alg n) (p : Matrix n n ℂ) : Prop where
+  mem_center : p ∈ center D
+  isStarProjection : IsStarProjection p
+  ne_zero : p ≠ 0
+  minimal : ∀ q ∈ center D, IsStarProjection q → q * p = q → q = 0 ∨ q = p
+
+def corner (D : Alg n) (p : Matrix n n ℂ) : Submodule ℂ (Matrix n n ℂ)  -- {p X p | X ∈ D}
 
 structure SpatialNormalForm (D : Alg n) where
   J : Type
@@ -1065,32 +1002,47 @@ structure SpatialNormalForm (D : Alg n) where
   star_mul_self : Vᴴ * V = 1
   mul_star_self : V * Vᴴ = 1
   sector : J → Matrix n n ℂ
-  sector_mem_center : ∀ j, sector j ∈ center D
   sector_minimal : ∀ j, IsMinimalCentralProjection D (sector j)
   sector_eq : ∀ j, V * sector j * Vᴴ = blockIndicator j
-  algebra_eq : (fun X => V * X * Vᴴ) '' (D : Set _) = blockDiagonal (fun j => oneKronecker (m j) (d j))
-  commutant_eq : (fun X => V * X * Vᴴ) '' (commutant D : Set _) = blockDiagonal (fun j => kroneckerOne (m j) (d j))
+  algebra_eq : (fun X => V * X * Vᴴ) '' (D : Set _) =
+    blockDiagonal fun j => oneKronecker (m j) (d j)
+  commutant_eq : (fun X => V * X * Vᴴ) '' (commutant D : Set _) =
+    blockDiagonal fun j => kroneckerOne (m j) (d j)
 
-theorem spatialNormalForm (D : Alg n) : Nonempty (SpatialNormalForm D)
+theorem spatialNormalForm [Nonempty n] (D : Alg n) : Nonempty (SpatialNormalForm D)
 theorem commutant_commutant (D : Alg n) : commutant (commutant D) = D
-theorem finrank_corner (D : Alg n) (nf : SpatialNormalForm D) (j : nf.J) :
-    Module.finrank ℂ (corner D (nf.sector j)) = nf.d j ^ 2
-theorem rank_sector (D : Alg n) (nf : SpatialNormalForm D) (j : nf.J) :
-    (nf.sector j).rank = nf.m j * nf.d j
-theorem finrank_eq_sum (D : Alg n) (nf : SpatialNormalForm D) :
-    Module.finrank ℂ D = ∑ j, nf.d j ^ 2
-theorem card_eq_sum (D : Alg n) (nf : SpatialNormalForm D) :
-    Fintype.card n = ∑ j, nf.m j * nf.d j
-theorem sup_commutant_eq_centralizer_center (D : Alg n) :
-    D ⊔ commutant D = commutant (center D)
+theorem SpatialNormalForm.exists_sector_eq (nf : SpatialNormalForm D)
+    (hp : IsMinimalCentralProjection D p) : ∃ j, nf.sector j = p
+noncomputable def SpatialNormalForm.sectorEquiv (nf : SpatialNormalForm D) :
+    nf.J ≃ {p : Matrix n n ℂ // IsMinimalCentralProjection D p}
+theorem SpatialNormalForm.finrank_corner (nf) (j) : finrank ℂ (corner D (nf.sector j)) = nf.d j ^ 2
+theorem SpatialNormalForm.rank_sector (nf) (j) : (nf.sector j).rank = nf.m j * nf.d j
+theorem SpatialNormalForm.finrank_eq_sum (nf) : finrank ℂ D = ∑ j, nf.d j ^ 2
+theorem SpatialNormalForm.card_eq_sum (nf) : Fintype.card n = ∑ j, nf.m j * nf.d j
+theorem SpatialNormalForm.finrank_commutant_eq_sum (nf) : finrank ℂ (commutant D) = ∑ j, nf.m j ^ 2
+theorem SpatialNormalForm.finrank_center (nf) : finrank ℂ (center D) = Fintype.card nf.J
+theorem SpatialNormalForm.exists_matching (nf nf' : SpatialNormalForm D) :
+    ∃ e : nf.J ≃ nf'.J, ∀ j, nf'.sector (e j) = nf.sector j ∧ nf'.m (e j) = nf.m j ∧
+      nf'.d (e j) = nf.d j
+theorem SpatialNormalForm.pairs_eq (nf nf' : SpatialNormalForm D) :
+    (Finset.univ.val.map fun j => (nf.m j, nf.d j)) = Finset.univ.val.map fun j => (nf'.m j, nf'.d j)
+theorem sup_commutant_eq_centralizer_center (D : Alg n) : D ⊔ commutant D = commutant (center D)
 theorem sup_commutant_eq_top_iff (D : Alg n) : D ⊔ commutant D = ⊤ ↔ center D = ⊥
+theorem exists_bipartite [Nonempty n] {D : Alg n} (h : center D = ⊥) :
+    ∃ m d : ℕ, 0 < m ∧ 0 < d ∧ ∃ V : Matrix (Fin m × Fin d) n ℂ, Vᴴ * V = 1 ∧ V * Vᴴ = 1 ∧
+      (fun X => V * X * Vᴴ) '' (D : Set _) = oneKronecker m d ∧
+      (fun X => V * X * Vᴴ) '' (commutant D : Set _) = kroneckerOne m d
+theorem commutant_kroneckerLeft : commutant (kroneckerLeft L K) = kroneckerRight L K
+theorem commutant_kroneckerRight : commutant (kroneckerRight L K) = kroneckerLeft L K
+theorem kroneckerLeft_inf_kroneckerRight [Nonempty L] [Nonempty K] :
+    kroneckerLeft L K ⊓ kroneckerRight L K = ⊥
 ```
 
-`IsMinimalCentralProjection`, `corner`, `blockIndicator`, `blockDiagonal`,
-`oneKronecker`, `kroneckerOne` are M1 definitions on the block index
-`Σ j, Fin (m j) × Fin (d j)`. The sector identification makes two normal
-forms comparable through `sector`, which is the concrete matching PROPOSAL
-section 5 requires. `CornerAlgebra` is internal to route S.
+`blockDiagonal S` is the set of `blockDiagonal' M` with `M j ∈ S j` for every
+`j`; `oneKronecker m d = Set.range (1 ⊗ₖ ·)` and
+`kroneckerOne m d = Set.range (· ⊗ₖ 1)` on `Fin m × Fin d`;
+`blockIndicator j` is the block-diagonal indicator of block `j`. The operator
+layer `Merismos.Operator` (S1–S5) is internal to the route.
 
 ### Reconstruction and uniqueness (M2)
 
@@ -1263,21 +1215,24 @@ theorem coords_reindex {a} (r : Realization a) (σ : Fin 3 ≃ Fin 3) (ρ) :
 ### Controls (M1–M3)
 
 ```lean
--- control 3 (M1)
-theorem Models.blockPair_normalForm :
-    ∃ nf : SpatialNormalForm blockPair, nf.J ≃ Fin 2 ∧ ∀ j, (nf.m j, nf.d j) = (1, 2)
+-- control 3 (M1, compiled); `P = diag(1,1,0,0)`, `Q = diag(0,0,1,1)`
+theorem Models.mem_commutant_blockPair : X ∈ commutant blockPair ↔ ∃ c, pairScalars c = X
+theorem Models.mem_center_blockPair : X ∈ center blockPair ↔ ∃ c, pairScalars c = X
 theorem Models.blockPair_sup_commutant : blockPair ⊔ commutant blockPair = blockPair
+theorem Models.blockPair_ne_top : blockPair ≠ ⊤
 theorem Models.blockPair_center_ne_bot : center blockPair ≠ ⊥
-noncomputable def Models.blockPair_mulMap :
-    (blockPair ⊗[ℂ] commutant blockPair) →ₐ[ℂ] Matrix (Fin 4) (Fin 4) ℂ :=
-  Algebra.TensorProduct.lift blockPair.val (commutant blockPair).val (commute proof)
-theorem Models.blockPair_mulMap_tmul (X : blockPair) (Y : commutant blockPair) :
-    Models.blockPair_mulMap (X ⊗ₜ Y) = X * Y
+theorem Models.blockPair_normalForm :
+    ∃ nf : SpatialNormalForm blockPair, Nonempty (nf.J ≃ Fin 2) ∧ ∀ j, nf.m j = 1 ∧ nf.d j = 2
+theorem Models.blockPair_normalForm_unique (nf : SpatialNormalForm blockPair) :
+    Nonempty (nf.J ≃ Fin 2) ∧ ∀ j, nf.m j = 1 ∧ nf.d j = 2
+theorem Models.isMinimalCentralProjection_blockPair_iff :
+    IsMinimalCentralProjection blockPair p ↔ p = P ∨ p = Q
+theorem Models.finrank_blockPair : finrank ℂ blockPair = 8  -- also D' and Z(D): 2, corners: 4, ranks: 2
+noncomputable def Models.mulMap : blockPair ⊗[ℂ] commutant blockPair →ₐ[ℂ] Matrix (Fin 4) (Fin 4) ℂ
+theorem Models.mulMap_tmul (X : blockPair) (Y : commutant blockPair) : mulMap (X ⊗ₜ Y) = X * Y
 theorem Models.blockPair_tensor_kernel :
-    (P ⊗ₜ[ℂ] Q : blockPair ⊗[ℂ] commutant blockPair) ≠ 0 ∧ Models.blockPair_mulMap (P ⊗ₜ Q) = 0
--- with `P := ⟨diag(1,1,0,0), _⟩ : blockPair`, `Q := ⟨1 - diag(1,1,0,0), _⟩ : commutant blockPair`;
--- nonvanishing of `P ⊗ₜ Q` via two functionals `f, g` with `f P ≠ 0`, `g Q ≠ 0` and
--- `TensorProduct.lift (f ⊗ g) (P ⊗ₜ Q) = f P * g Q`.
+    (⟨P, _⟩ ⊗ₜ[ℂ] ⟨Q, _⟩ : blockPair ⊗[ℂ] commutant blockPair) ≠ 0 ∧ mulMap (⟨P, _⟩ ⊗ₜ ⟨Q, _⟩) = 0
+-- nonvanishing via the bilinear functional `(X, Y) ↦ X₀₀ · Y₂₂`, which is `1` on `P ⊗ₜ Q`.
 -- control 1 (M2)
 theorem Models.qubitQutrit_isComplete : (qubitQutrit).IsComplete
 theorem Models.qubitQutrit_profile : profile qubitQutrit = ![2, 3]
@@ -1385,10 +1340,12 @@ certificate F1 uses.
 
 `D = M₂ ⊕ M₂` has dimension `8`; `D' = ℂ1 ⊕ ℂ1` has dimension `2`; they
 commute; `D ⊔ D' = D ≠ M₄`; `Z(D) = D'` has two sectors; `D'' = D`.
-`P = diag(1,1,0,0) ∈ D`, `Q = 1 - P ∈ D'`, both nonzero with `P Q = 0`, which
-is the kernel witness of `blockPair_tensor_kernel` once `P ⊗ₜ Q ≠ 0` is
-supplied in Lean. Each sector has `dim (p D p) = 4 = 2²` and
-`rank p = 2 = 1 · 2`, so `(m, d) = (1, 2)` twice, `8 = 4 + 4`, `4 = 2 + 2`.
+`P = diag(1,1,0,0) ∈ D`, `Q = 1 - P ∈ D'`, both nonzero with `P Q = 0`, and
+`P ⊗ₜ Q ≠ 0` in `D ⊗[ℂ] D'`, the kernel witness of `blockPair_tensor_kernel`.
+Each sector has `dim (p D p) = 4 = 2²` and `rank p = 2 = 1 · 2`, so
+`(m, d) = (1, 2)` twice, `8 = 4 + 4`, `4 = 2 + 2`. All of these are compiled
+in `Merismos/Models/BlockPair.lean` (S12); the script checks the same numbers
+independently.
 
 ### Control 4
 
@@ -1424,11 +1381,13 @@ Namespace `Merismos` throughout. `Merismos.lean` is the only importer of
 | `Merismos/Recon/Mathlib.lean` | compiled dependency reconnaissance against mathlib | M0, implemented |
 | `Merismos/Recon/Anamnesis.lean` | compiled reconnaissance of the Anamnesis and Amalgam interfaces | M0, implemented |
 | `Merismos/Status.lean` | typed manifest | M0, every milestone |
-| `Merismos/Algebra/Spectral.lean` | S1, S1': ambient and non-unital spectral projections | M1 |
-| `Merismos/Algebra/Corner.lean` | S3–S6: corner algebras, minimal projections, support projections, centrality and simplicity, the scalar polar step | M1 |
-| `Merismos/Algebra/MatrixUnits.lean` | S7: matrix units | M1 |
-| `Merismos/Algebra/Commutant.lean` | S10, S12: coordinate commutant lemma, `commutant_commutant`, the criterion | M1 |
-| `Merismos/Algebra/NormalForm.lean` | S2, S8, S9, S11: `SpatialNormalForm`, sectors, invariants | M1 |
+| `Merismos/Algebra/Invariant.lean` | S1–S3: invariant subspaces, orthogonal decomposition, Schur's lemma, intertwiners | M1, implemented |
+| `Merismos/Algebra/DoubleCommutant.lean` | S4: `opCommutant_opCommutant`, `toOp`, `commutant_commutant` | M1, implemented |
+| `Merismos/Algebra/AdaptedBasis.lean` | S5: `AdaptedBasis`, `exists_adaptedBasis` | M1, implemented |
+| `Merismos/Algebra/Blocks.lean` | block coordinates: `blockDiagonal`, `oneKronecker`, `kroneckerOne`, `blockScalar`, `blockIndicator` and their laws | M1, implemented |
+| `Merismos/Algebra/NormalForm.lean` | S6–S9: `SpatialNormalForm`, `spatialNormalForm`, sectors, invariants, matching | M1, implemented |
+| `Merismos/Algebra/Criterion.lean` | S10: the criterion, `exists_bipartite` | M1, implemented |
+| `Merismos/Algebra/Factor.lean` | S11: `kroneckerLeft`, `kroneckerRight` and their commutant laws | M1, implemented |
 | `Merismos/Family/Coordinates.lean` | R0, N0: `embedAt` laws, `tensorUnitary`, `piSplitAt` transport, `conjBy` | M2 |
 | `Merismos/Family/Reconstruction.lean` | R1–R7, R9 | M2 |
 | `Merismos/Family/TensorStar.lean` | R8a: the componentwise star on `⨂ᵢ a(i)` | M2 |
@@ -1438,7 +1397,7 @@ Namespace `Merismos` throughout. `Merismos.lean` is the only importer of
 | `Merismos/Observation.lean` | B1–B2 | M3 |
 | `Merismos/Bridge/Coordinates.lean` | B0, B3': `triple`, `Ftri`, `Density.conjRect`, `coords` and the agreement lemmas | M3 |
 | `Merismos/Bridge.lean` | B3–B10 | M3 |
-| `Merismos/Models/BlockPair.lean` | control 3 | M1 |
+| `Merismos/Models/BlockPair.lean` | control 3 (S12) | M1, implemented |
 | `Merismos/Models/QubitQutrit.lean`, `Models/Cnot.lean`, `Models/Multiplicity.lean`, `Models/Boundary.lean` | controls 1, 2, 4, the boundary instances and the empty-label counterexample | M2 |
 | `Merismos/Models/Ghz.lean` | control 5 | M3 |
 
@@ -1462,13 +1421,10 @@ Preamble for matrix modules: `open Matrix` and
   the cost of coercions in `mulEquiv`. The endpoint is the `≃⋆ₐ[ℂ]` either
   way; the choice between a bare instance and a synonym is an M2
   implementation decision, not a weakening of the statement.
-- **S5/S7 length.** The support-projection and maximal-family arguments are
-  elementary but long in Lean; both are inductions on rank. The alternative
-  through Jacobson density (`jacobson_density` §) would need semisimplicity
-  of `D` first and is not planned.
-- **Corner algebras.** S3–S8 are stated for `CornerAlgebra p`, a local
-  structure, to avoid restating closure hypotheses. Keep it minimal and
-  internal to `Merismos/Algebra`; nothing public depends on it.
+- **Operator layer completeness instance.** The adjoint on `E →L[ℂ] E`
+  needs `CompleteSpace E`; route S supplies it from finite dimensionality as
+  the local instance `Operator.completeSpace`. `CompleteSpace` is a `Prop`,
+  so it cannot conflict with the `EuclideanSpace` instance at use sites.
 - **Bridge coordinates.** `triple` and `Ftri` fix the index types
   `r.κ 0`, `r.κ 1`, `r.κ 2` and their instances from `Realization`; the
   risk is that `Fin 3` literals `0, 1, 2` elaborate to different terms in

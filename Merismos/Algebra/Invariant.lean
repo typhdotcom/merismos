@@ -1,7 +1,5 @@
-import Mathlib.Algebra.Star.Subalgebra
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.Analysis.InnerProductSpace.Adjoint
-import Mathlib.Analysis.InnerProductSpace.Projection.Submodule
 import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
 
 /-!

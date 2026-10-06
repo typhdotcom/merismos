@@ -1,4 +1,12 @@
+import Merismos.Algebra.AdaptedBasis
+import Merismos.Algebra.Blocks
+import Merismos.Algebra.Criterion
+import Merismos.Algebra.DoubleCommutant
+import Merismos.Algebra.Factor
+import Merismos.Algebra.Invariant
+import Merismos.Algebra.NormalForm
 import Merismos.Family
+import Merismos.Models.BlockPair
 import Merismos.Recon.Anamnesis
 import Merismos.Recon.Mathlib
 import Merismos.Status

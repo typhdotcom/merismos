@@ -1,6 +1,3 @@
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Data.Matrix.Block
-import Mathlib.LinearAlgebra.Matrix.Kronecker
 import Merismos.Algebra.Invariant
 
 /-!

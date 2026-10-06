@@ -1,4 +1,5 @@
 import Anamnesis.Diagonal.Recovery
+import Merismos.Bridge.Closing
 import Merismos.Models.ThreeQubit
 
 /-!

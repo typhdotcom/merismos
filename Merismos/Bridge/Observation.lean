@@ -1,5 +1,5 @@
-import Anamnesis.Comparison
 import Merismos.Bridge.Coordinates
+import Merismos.Bridge.State
 
 /-!
 # Observation data and their density representatives

@@ -1,4 +1,6 @@
+import Merismos.Bridge.Covariance
 import Merismos.Forgetting
+import Merismos.Models.Ghz
 import Merismos.Family.Multiplication
 import Merismos.Models.BlockPair
 import Merismos.Models.Boundary
@@ -10,8 +12,9 @@ import Merismos.Models.QubitQutrit
 
 Typed examples mirroring the load-bearing claims of `README.md`: the algebra datum, the
 completeness predicate and the realization structure (M0), the spatial structure of one
-observable algebra with control 3 (M1), and the reconstruction of labelled subsystem structure
-with controls 1, 2, 4, the boundary cases and the forgetting obstruction (M2). Every milestone extends this manifest so that
+observable algebra with control 3 (M1), the reconstruction of labelled subsystem structure
+with controls 1, 2, 4, the boundary cases and the forgetting obstruction (M2), and the
+observation and recovery bridge to Anamnesis with control 5 (M3). Every milestone extends this manifest so that
 renaming, weakening or deleting a result breaks the build.
 
 No library module imports this file; only the root `Merismos` aggregator does.
@@ -539,5 +542,292 @@ example {n : Type} [Fintype n] [DecidableEq n] :
   no_equivariant_choice
 
 end Controls
+
+section Bridge
+
+open Anamnesis
+
+variable {n : Type} [Fintype n] [DecidableEq n] {a : Family (Fin 3) n}
+
+/-! ### M3: intrinsic observations and coordinate transport (D13) -/
+
+/-- A state is a complex-linear unital functional, nonnegative on every `X* X`. -/
+example {A : Type} [Ring A] [StarRing A] [Algebra ℂ A] (ω : State A) :
+    ω 1 = 1 ∧ ∀ X : A, 0 ≤ (ω (star X * X)).re ∧ (ω (star X * X)).im = 0 :=
+  ⟨ω.map_one', ω.nonneg'⟩
+
+/-- Restriction is precomposition with the inclusion, and it composes. -/
+example {A B C : Alg n} (h₁ : A ≤ B) (h₂ : B ≤ C) (ω : State C) (X : A) :
+    State.restrict h₁ (State.restrict h₂ ω) X = ω (StarSubalgebra.inclusion (h₁.trans h₂) X) ∧
+      State.restrict h₁ (State.restrict h₂ ω) = State.restrict (h₁.trans h₂) ω :=
+  ⟨rfl, State.restrict_restrict h₁ h₂ ω⟩
+
+/-- The overlap law `a_AB ⊓ a_BC = a_B`, from the grouped laws. -/
+example (h : a.IsComplete) : (a 0 ⊔ a 1) ⊓ (a 1 ⊔ a 2) = a 1 := h.roleAB_inf_roleBC
+
+/-- The observation datum is the pullback of the two restrictions; comparison restricts
+`X ↦ Tr (ρ X)`; the ordinary completion type is its fiber. -/
+example : ObsDatum a = Function.Pullback (State.restrict a.roleB_le_roleAB : State a.roleAB → _)
+    (State.restrict a.roleB_le_roleBC : State a.roleBC → _) := rfl
+
+example (ρ : Density n) (X : a.roleAB) (Y : a.roleBC) :
+    (compareObs a ρ).fst X = (ρ.val * X).trace ∧ (compareObs a ρ).snd Y = (ρ.val * Y).trace :=
+  ⟨rfl, rfl⟩
+
+example (d : ObsDatum a) : ObsCompletion a d = {ρ : Density n // compareObs a ρ = d} := rfl
+
+/-- Right-associated coordinates and the coordinate matrix of a realization. -/
+example (κ : Fin 3 → Type) (x : ∀ i, κ i) : triple κ x = (x 0, (x 1, x 2)) := rfl
+
+example (r : Realization a) :
+    r.Ftri = Matrix.reindex (triple r.κ) (Equiv.refl n) r.F ∧ r.Ftriᴴ * r.Ftri = 1 ∧
+      r.Ftri * r.Ftriᴴ = 1 :=
+  ⟨r.Ftri_eq, r.Ftri_unitary⟩
+
+/-- The role algebras in coordinates: `AB` through `extC`, `BC` through `extA`, `B` through
+`extB`. -/
+example (r : Realization a) (X : Matrix (r.κ 0 × r.κ 1) (r.κ 0 × r.κ 1) ℂ)
+    (Y : Matrix (r.κ 1 × r.κ 2) (r.κ 1 × r.κ 2) ℂ) (Z : Matrix (r.κ 1) (r.κ 1) ℂ) :
+    (r.roleAB X : Matrix n n ℂ) = r.Ftriᴴ * extC X * r.Ftri ∧
+      (r.roleBC Y : Matrix n n ℂ) = r.Ftriᴴ * extA Y * r.Ftri ∧
+      (r.roleB Z : Matrix n n ℂ) = r.Ftriᴴ * extB Z * r.Ftri :=
+  ⟨r.roleAB_apply X, r.roleBC_apply Y, r.roleB_apply Z⟩
+
+/-- Rectangular density transport, its inverse, and its agreements and entropy invariance. -/
+example {m : Type} [Fintype m] [DecidableEq m] (F : UnitaryMap m n) (ρ : Density n)
+    (σ : Density m) :
+    (Density.conjRect F ρ).val = F.val * ρ.val * F.valᴴ ∧
+      ((Density.conjRect F).symm σ).val = F.valᴴ * σ.val * F.val ∧
+      (Density.conjRect F).symm (Density.conjRect F ρ) = ρ ∧
+      Density.conjRect F ((Density.conjRect F).symm σ) = σ ∧
+      vonNeumannEntropy (Density.conjRect F ρ) = vonNeumannEntropy ρ :=
+  ⟨rfl, rfl, Equiv.symm_apply_apply _ ρ, Equiv.apply_symm_apply _ σ,
+    vonNeumannEntropy_conjRect F ρ⟩
+
+example (U : unitaryGroup n ℂ) (ρ : Density n) :
+    Density.conjRect (UnitaryMap.ofUnitary U) ρ = conjDensity U ρ :=
+  Density.conjRect_ofUnitary U ρ
+
+example {m : Type} [Fintype m] [DecidableEq m] (e : n ≃ m) (ρ : Density n) :
+    Density.conjRect (UnitaryMap.ofEquiv e) ρ = reindexDensity e ρ :=
+  Density.conjRect_ofEquiv e ρ
+
+/-! ### M3: density representatives and the datum equivalence (D14) -/
+
+/-- States on a full matrix algebra are densities. -/
+example {k : Type} [Fintype k] [DecidableEq k] (ω : State (Matrix k k ℂ)) (X : Matrix k k ℂ) :
+    ω X = (ω.density.val * X).trace :=
+  ω.apply_eq_trace_density X
+
+noncomputable example {k : Type} [Fintype k] [DecidableEq k] :
+    State (Matrix k k ℂ) ≃ Density k :=
+  State.densityEquiv
+
+/-- Unique local representatives of arbitrary states on the roles. -/
+example (r : Realization a) (ω : State a.roleAB) (σ : Density (r.κ 0 × r.κ 1)) :
+    r.repAB ω = σ ↔ ∀ X, ω (r.roleAB X) = (σ.val * X).trace :=
+  r.repAB_eq_iff ω σ
+
+example (r : Realization a) (ω : State a.roleBC) (τ : Density (r.κ 1 × r.κ 2)) :
+    r.repBC ω = τ ↔ ∀ Y, ω (r.roleBC Y) = (τ.val * Y).trace :=
+  r.repBC_eq_iff ω τ
+
+example (r : Realization a) (ω : State (a 1)) (γ : Density (r.κ 1)) :
+    r.repB ω = γ ↔ ∀ Z, ω (r.roleB Z) = (γ.val * Z).trace :=
+  r.repB_eq_iff ω γ
+
+/-- Agreement of restricted functionals is the overlap equation. -/
+example (r : Realization a) (ω : State a.roleAB) (ω' : State a.roleBC) :
+    State.restrict a.roleB_le_roleAB ω = State.restrict a.roleB_le_roleBC ω' ↔
+      traceLeftDensity (r.repAB ω) = traceRightDensity (r.repBC ω') :=
+  r.restrict_eq_iff_overlap ω ω'
+
+/-- The datum equivalence on the whole datum types. -/
+noncomputable example (r : Realization a) : ObsDatum a ≃ Datum (r.κ 0) (r.κ 1) (r.κ 2) :=
+  r.obsDatumEquiv
+
+example (r : Realization a) (d : ObsDatum a) :
+    (r.obsDatumEquiv d).sigma = r.repAB d.fst ∧ (r.obsDatumEquiv d).tau = r.repBC d.snd :=
+  ⟨rfl, rfl⟩
+
+example (r : Realization a) (e : Datum (r.κ 0) (r.κ 1) (r.κ 2)) (X Y) :
+    (r.obsDatumEquiv.symm e).fst (r.roleAB X) = (e.sigma.val * X).trace ∧
+      (r.obsDatumEquiv.symm e).snd (r.roleBC Y) = (e.tau.val * Y).trace :=
+  r.obsDatumEquiv_symm_apply e X Y
+
+/-- Representatives of a restricted global state are the actual marginals. -/
+example (r : Realization a) (ρ : Density n) :
+    r.repAB (compareObs a ρ).fst = marginalAB (r.coords ρ) ∧
+      r.repBC (compareObs a ρ).snd = marginalBC (r.coords ρ) :=
+  ⟨r.repAB_compareObs ρ, r.repBC_compareObs ρ⟩
+
+/-- Normalization: `(1_m / m) ⊗ σ` represents `σ` under `X ↦ 1 ⊗ X`; `1_m ⊗ σ` gives `m` on
+the identity. -/
+example {k : Type} [Fintype k] [DecidableEq k] (m : Type) [Fintype m] [DecidableEq m]
+    [Nonempty m] (σ : Density k) (X : Matrix k k ℂ) :
+    ((uniformExtension m σ).val * ((1 : Matrix m m ℂ) ⊗ₖ X)).trace = (σ.val * X).trace ∧
+      (((1 : Matrix m m ℂ) ⊗ₖ σ.val) * ((1 : Matrix m m ℂ) ⊗ₖ (1 : Matrix k k ℂ))).trace =
+        Fintype.card m :=
+  ⟨trace_uniformExtension_mul m σ X, trace_one_kronecker_density m σ⟩
+
+/-! ### M3: comparison and completion fibers (D15) -/
+
+example (r : Realization a) (ρ : Density n) :
+    r.obsDatumEquiv (compareObs a ρ) = Anamnesis.compare (r.coords ρ) :=
+  r.obsDatumEquiv_compareObs ρ
+
+noncomputable example (r : Realization a) (d : ObsDatum a) :
+    ObsCompletion a d ≃ Completion (r.obsDatumEquiv d) :=
+  r.completionEquiv d
+
+example (r : Realization a) (d : ObsDatum a) (ρ : ObsCompletion a d)
+    (σ : Completion (r.obsDatumEquiv d)) :
+    (r.completionEquiv d ρ).val = r.coords ρ.val ∧
+      ((r.completionEquiv d).symm σ).val = r.coords.symm σ.val :=
+  ⟨rfl, rfl⟩
+
+/-- Bell calibration: a lawful intrinsic datum with empty ordinary fiber. -/
+example : Models.bellObs = Models.rStd.obsDatumEquiv.symm Anamnesis.Models.bellDatum := rfl
+
+example : IsEmpty (ObsCompletion Models.stdTriple Models.bellObs) :=
+  Models.bellObs_completion_isEmpty
+
+/-! ### M3: realization independence (D16) -/
+
+variable [Nonempty n]
+
+example (h : a.IsComplete) (r : Realization a) (d : ObsDatum a) (ρ : Density n) :
+    thetaFor h d = r.Ftriᴴ * Theta (r.obsDatumEquiv d) * r.Ftri ∧
+      r.coords (recoverFor h d) = Anamnesis.recover (r.obsDatumEquiv d) ∧
+      (MarkovFor h ρ ↔ Anamnesis.Markov (r.coords ρ)) ∧
+      cmiFor h ρ = Anamnesis.cmi (r.coords ρ) :=
+  ⟨thetaFor_eq h r d, recoverFor_eq h r d, markovFor_iff h r ρ, cmiFor_eq h r ρ⟩
+
+example (h : a.IsComplete) (ρ : Density n) :
+    MarkovFor h ρ ↔ ∃ r : Realization a, Anamnesis.Markov (r.coords ρ) :=
+  markovFor_iff_exists h ρ
+
+/-- Two realizations differ by `localEquiv` after `localUnitary` in right-associated
+coordinates. -/
+example (r r' : Realization a) :
+    ∃ (f : ∀ i, r.κ i ≃ r'.κ i) (u : ∀ i, unitaryGroup (r.κ i) ℂ),
+      r'.F = (UnitaryMap.ofEquiv (Equiv.piCongrRight f)).val *
+        ((tensorUnitary u : Matrix (∀ i, r.κ i) (∀ i, r.κ i) ℂ) * r.F) :=
+  r.exists_change r'
+
+/-! ### M3: the closing results (D17) -/
+
+variable (h : a.IsComplete)
+
+example (d : ObsDatum a) :
+    (recoverFor h d).val = thetaFor h d * (thetaFor h d)ᴴ ∧
+      (compareObs a (recoverFor h d)).snd = d.snd ∧
+      ((compareObs a (recoverFor h d)).fst = d.fst ↔ IsStarNormal (thetaFor h d)) :=
+  ⟨recoverFor_val h d, compareObs_recoverFor_snd h d, compareObs_recoverFor_fst_iff h d⟩
+
+example (ρ : Density n) : 0 ≤ cmiFor h ρ ∧ (MarkovFor h ρ ↔ cmiFor h ρ = 0) :=
+  ⟨cmiFor_nonneg h ρ, markovFor_iff_cmiFor_eq_zero h ρ⟩
+
+example (d : ObsDatum a) :
+    (Nonempty (MarkovCompletionFor h d) ↔ IsStarNormal (thetaFor h d)) ∧
+      Subsingleton (MarkovCompletionFor h d) :=
+  ⟨markovCompletionFor_nonempty_iff h d, inferInstance⟩
+
+example (d : ObsDatum a) (hd : IsStarNormal (thetaFor h d)) (ρ : Density n)
+    (hρ : MarkovFor h ρ) :
+    compareObs a (recoverFor h d) = d ∧ recoverFor h (compareObs a ρ) = ρ :=
+  ⟨compareObs_recoverFor h d hd, recoverFor_compareObs h hρ⟩
+
+noncomputable example :
+    {ρ : Density n // MarkovFor h ρ} ≃ {d : ObsDatum a // IsStarNormal (thetaFor h d)} :=
+  markovEquivFor h
+
+example (ρ : {ρ : Density n // MarkovFor h ρ})
+    (d : {d : ObsDatum a // IsStarNormal (thetaFor h d)}) :
+    (markovEquivFor h ρ).val = compareObs a ρ.val ∧
+      ((markovEquivFor h).symm d).val = recoverFor h d.val :=
+  ⟨rfl, rfl⟩
+
+example (d : ObsDatum a) (hd : IsStarNormal (thetaFor h d)) (ρ : ObsCompletion a d) :
+    vonNeumannEntropy (recoverFor h d) - vonNeumannEntropy ρ.val = cmiFor h ρ.val ∧
+      vonNeumannEntropy ρ.val ≤ vonNeumannEntropy (recoverFor h d) ∧
+      (vonNeumannEntropy ρ.val = vonNeumannEntropy (recoverFor h d) ↔ ρ.val = recoverFor h d) :=
+  ⟨entropy_gap_for h d hd ρ, entropy_le_recoverFor h d hd ρ, entropy_eq_recoverFor_iff h d hd ρ⟩
+
+/-- In every realization the recovery is the ampliated CPTP `petzChannel` applied to the
+supplied `AB` density. -/
+example (r : Realization a) (d : ObsDatum a) :
+    (r.coords (recoverFor h d)).val =
+        ampliate (r.κ 0) (petzChannel (r.obsDatumEquiv d)) (r.obsDatumEquiv d).sigma.val ∧
+      IsChannel (petzChannel (r.obsDatumEquiv d)) ∧
+      petzChannel (r.obsDatumEquiv d) (gamma (r.obsDatumEquiv d)) =
+        (r.obsDatumEquiv d).tau.val :=
+  ⟨recoverFor_eq_channel h r d, isChannel_petzChannel_for r d, petzChannel_for_gamma r d⟩
+
+/-! ### M3: ambient covariance and ordered roles (D18) -/
+
+example (U : UnitaryMap n n) (ρ : Density n) (d : ObsDatum a) :
+    compareObs (a.conj U) (Density.conjRect U ρ) = ObsDatum.conj U (compareObs a ρ) ∧
+      thetaFor (h.conj U) (ObsDatum.conj U d) = U.val * thetaFor h d * U.valᴴ ∧
+      recoverFor (h.conj U) (ObsDatum.conj U d) = Density.conjRect U (recoverFor h d) ∧
+      (MarkovFor (h.conj U) (Density.conjRect U ρ) ↔ MarkovFor h ρ) ∧
+      cmiFor (h.conj U) (Density.conjRect U ρ) = cmiFor h ρ :=
+  ⟨compareObs_conj U ρ, thetaFor_conj U h d, recoverFor_conj U h d, markovFor_conj U h ρ,
+    cmiFor_conj U h ρ⟩
+
+example (r : Realization a) (U : UnitaryMap n n) (ρ : Density n) :
+    (r.conj U).F = r.F * U.valᴴ ∧ (r.conj U).Ftri = r.Ftri * U.valᴴ ∧
+      (r.conj U).coords (Density.conjRect U ρ) = r.coords ρ :=
+  ⟨rfl, r.conj_Ftri U, r.conj_coords U ρ⟩
+
+example {κ : Fin 3 → Type} (σ : Equiv.Perm (Fin 3)) (x : ∀ i, κ i) :
+    permute σ (x 0, (x 1, x 2)) = (x (σ 0), (x (σ 1), x (σ 2))) :=
+  permute_apply σ x
+
+example (r : Realization a) (σ : Equiv.Perm (Fin 3)) (ρ : Density n) :
+    (r.relabel σ).Ftri = Matrix.reindex (permute σ) (Equiv.refl n) r.Ftri ∧
+      (r.relabel σ).coords ρ = reindexDensity (permute σ) (r.coords ρ) ∧
+      Family.roleAB (a ∘ σ) = a (σ 0) ⊔ a (σ 1) ∧ (a ∘ σ) 1 = a (σ 1) :=
+  ⟨r.relabel_Ftri σ, r.relabel_coords σ ρ, rfl, rfl⟩
+
+end Bridge
+
+section Ghz
+
+open Anamnesis Models
+
+/-! ### M3: fixed-state control 5 (D19) -/
+
+example : stdTriple.IsComplete ∧ ghzFamily.IsComplete :=
+  ⟨stdTriple_isComplete, ghzFamily_isComplete⟩
+
+example : ghzG.val *ᵥ ket000 = ghzVector ∧ rGhz.coords zeroState = ghzState ∧
+    rStd.coords zeroState = zeroState :=
+  ⟨ghzG_mulVec, rGhz_coords_zeroState, rStd_coords_zeroState⟩
+
+example : MarkovFor stdTriple_isComplete zeroState ∧ cmiFor stdTriple_isComplete zeroState = 0 ∧
+    recoverFor stdTriple_isComplete (compareObs stdTriple zeroState) = zeroState :=
+  ⟨markovFor_std, cmiFor_std, recoverFor_std⟩
+
+example : ¬ MarkovFor ghzFamily_isComplete zeroState ∧
+    cmiFor ghzFamily_isComplete zeroState = Real.log 2 ∧ 0 < Real.log 2 :=
+  ⟨not_markovFor_ghz, cmiFor_ghz, log_two_pos⟩
+
+example : vonNeumannEntropy ghzState = 0 ∧
+    vonNeumannEntropy (marginalAB ghzState) = Real.log 2 ∧
+    vonNeumannEntropy (marginalBC ghzState) = Real.log 2 ∧
+    vonNeumannEntropy (marginalB ghzState) = Real.log 2 :=
+  ⟨entropy_ghzState, ghz_marginal_entropies⟩
+
+example : IsStarNormal (thetaFor stdTriple_isComplete (compareObs stdTriple zeroState)) ∧
+    IsStarNormal (thetaFor ghzFamily_isComplete (compareObs ghzFamily zeroState)) :=
+  ⟨std_markovCompletion.2, ghz_markovCompletion.2⟩
+
+example : rGhz.coords (recoverFor ghzFamily_isComplete (compareObs ghzFamily zeroState)) = ghzMix ∧
+    recoverFor ghzFamily_isComplete (compareObs ghzFamily zeroState) = halfMix000_100 ∧
+    recoverFor ghzFamily_isComplete (compareObs ghzFamily zeroState) ≠ zeroState :=
+  ⟨recoverFor_ghz_coords, recoverFor_ghz_ambient, recoverFor_ghz_ne⟩
+
+end Ghz
 
 end Merismos.Status

@@ -1,7 +1,6 @@
-import Anamnesis.Extension
 import Anamnesis.Transport.Reindex
-import Merismos.Bridge.State
-import Merismos.Family.Uniqueness
+import Anamnesis.Transport.Unitary
+import Merismos.Family.Reconstruction
 
 /-!
 # Bridge coordinates

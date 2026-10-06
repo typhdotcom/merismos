@@ -1,5 +1,5 @@
 import Anamnesis.Models.Bell
-import Merismos.Bridge.Covariance
+import Merismos.Bridge.Independence
 
 /-!
 # Three qubits and the Bell calibration

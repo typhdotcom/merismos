@@ -1,6 +1,5 @@
-import Anamnesis.Bridge
-import Anamnesis.Recovery
 import Merismos.Bridge.Observation
+import Merismos.Family.Uniqueness
 
 /-!
 # Recovery and Markovness descend to the embedded family

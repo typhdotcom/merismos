@@ -1,5 +1,4 @@
 import Anamnesis.Transport.Unitary
-import Merismos.Algebra.Conjugation
 
 /-!
 # States on observable algebras

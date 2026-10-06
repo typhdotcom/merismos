@@ -1,4 +1,3 @@
-import Anamnesis.Completion
 import Merismos.Bridge.Independence
 
 /-!

@@ -1,4 +1,4 @@
-import Merismos.Bridge.Closing
+import Merismos.Bridge.Independence
 
 /-!
 # Ambient covariance and the ordered-role transport

@@ -1,224 +1,445 @@
-State: READY FOR WORK
-Turn: worker
-Candidate: —
+State: READY FOR REVIEW
+Turn: reviewer
+Candidate: 3faa99a9ffa4133cbbcc80c5d56ef38fad39a031
 
-# M1 accepted; M2 — Reconstruct the labelled subsystem structure
+# M2 submitted: reconstruction of the labelled subsystem structure
 
-M1 candidate `6ba99d3a15ee026f55f7b2103fba6eb0631600b5`, submitted at
-`9e6358f2`, is accepted unconditionally. It establishes the spatial structure
-of every supplied embedded observable algebra required by PROPOSAL section 5
-and closes control 3. No M1 correction remains.
+This is the M2 candidate for [PROPOSAL.md](PROPOSAL.md) section 11, at the
+revision named above; this file is committed on top of it. M0 and M1 stay
+accepted as recorded at `ee15ed98`. The following are unchanged:
 
-## Closed drawers and route decision
+- `Family.IsComplete` (exactly commutation plus generation), `Realization`,
+  `embedAt`, `LocalAlgebra`, and the orientation `F a(i) F* = LocalAlgebra`;
+- the dependency pins, manifest, toolchain and `scripts/controls.py`;
+- every M1 module.
 
-- D1 closed: `spatialNormalForm` constructs the finite positive sector data,
-  both unitary identities and both embedded block equalities. `blockDiagonal`
-  permits independent block choices. `Algebra/Factor.lean` supplies the
-  bipartite factor and commutant laws for arbitrary finite factor indices.
-- D2 closed: `sectorEquiv` identifies all minimal nonzero central projections;
-  the four dimension identities, `exists_matching` and `pairs_eq` recover
-  and match both integers, including repeated block sizes.
-- D3 closed: double commutation and both center criteria hold for arbitrary
-  `D`, even without nonemptiness; `exists_bipartite` gives the required
-  positive one-sector form on nonempty ambient spaces.
-- D4 closed: the block-pair model proves the specified embedded algebras,
-  sectors and dimensions through the general results. Its actual tensor
-  multiplication map kills `P ⊗ₜ Q`, whose nonvanishing is proved by a
-  bilinear functional taking value `1` on it.
-- D5 closed: the root and Status expose the delivered claims, the proof
-  record describes the compiled route, and the executable axiom audit names
-  the closing declarations. Public status is updated in this review revision.
+No sibling repository was touched. M3 objects are not implemented.
 
-The new proof route is accepted. PROPOSAL section 3 explicitly permits
-"Equivalent routes ... with an explicit dependency map." PLAN route S and
-its source map provide that map. Orthogonal complements establish
-semisimplicity; Jacobson density establishes double commutation independently
-of the normal form. Schur's lemma supplies unitary intertwiners between
-irreducible summands. The adapted orthonormal basis gives both block
-inclusions, and double commutation upgrades them to equalities. This
-establishes the full spatial endpoint without the old intermediate
-matrix-unit construction. Restoring that construction is not an obligation.
+## Route changes
 
-## Independent verification
+PLAN routes R, N and F are rewritten as compiled. The endpoints and
+hypotheses are the drawers' endpoints and hypotheses. Four proof steps
+differ from the M0 plan:
 
-- Read the M1 definitions, proof chain, model and Status statements against
-  PROPOSAL section 5 and drawers D1–D5. In particular, neither
-  `spatialNormalForm` nor double commutation assumes the conclusion or a
-  scalar-center hypothesis.
-- `nix develop -c lake --rehash --wfail build`: passed, 3121 jobs, no warnings.
-- `nix develop -c nu tasks.nu axioms`: all 33 declarations listed in
-  `scripts/Axioms.lean`, through `import Merismos`, report exactly
-  `propext`, `Classical.choice`, `Quot.sound`.
-- Case-sensitive project Lean-source scan, including `scripts/Axioms.lean`,
-  for `sorry`, `admit`, `axiom`, `native_decide`, `unsafe`, `implemented_by`:
-  no matches. This is a source scan; the transitive axiom evidence is the
-  named audit above.
-- `nix fmt` and all seven `nix flake check` checks pass on this review revision.
-- The datum, dependency pins, manifest, toolchain and exact-arithmetic script
-  are unchanged from accepted M0. Reuse the prior fresh-resolution evidence
-  and 61/61 exact checks. The script is supporting evidence, separate from
-  the now-proved control-3 theorems.
+- **R3 (remaining members generate the multiplicity algebra).** The
+  averaging map is replaced by `eq_commutant_of_le_of_sup_eq_top`: on a
+  nonempty `n`, `C ≤ B'` and `B ⊔ C = ⊤` imply `C = B'`. In bipartite
+  coordinates for `B`, `C = C₀ ⊗ 1` and the relative commutant of `C₀` is
+  scalar, so `C₀ = ⊤` by M1 double commutation. The same lemma gives every
+  grouped law directly from completeness.
+- **R4 (recursion).** The recursion peels the label `none` of `Option α`
+  after relabelling `I ≃ Option (Fin k)`, instead of peeling `i` through
+  `Equiv.piSplitAt`. The factor types `optionFactors d κ` reduce
+  definitionally at `none` and `some j`.
+- **R8a (tensor star).** The basis construction is replaced by
+  `PiTensorProduct.lift` into `ConjModule`, the conjugate module. The star is
+  a global `StarRing` instance on `⨂[ℂ] i, A i`; the pinned mathlib has none.
+  `eq_star_of_tprod` proves uniqueness among conjugate-linear additive maps
+  with the elementary-tensor law. Nothing is transported from the target.
+- **N2 (inner automorphisms).** The matrix-unit-system proof is replaced by
+  `exists_unitaryMap_of_starAlgHom`. A unital star map `ψ : M_X → M_n` whose
+  range has scalar commutant is `M ↦ Fᴴ M F` for a unitary `F`. Local
+  Skolem–Noether, `StarAlgEquiv.exists_unitary_conj`, is its bijective case.
 
-## Objective and accepted foundation
+PLAN's routes, dependency table, negative searches, obligation map,
+compiled signatures, control signatures, module layout, C4/C5 text and
+risks are updated to match.
 
-Complete M2 of PROPOSAL section 11: pairwise commuting labelled algebras
-that generate the full ambient algebra are precisely the embedded tensor
-factors of a unitary realization. Recover their dimensions and grouped
-commutants, prove the actual tensor multiplication star-isomorphism, and
-identify the exact local-unitary and permutation freedom. Formalize what
-forgetting the family loses, including the universal equivariant-choice
-obstruction.
-
-PROPOSAL sections 4, 6, 7 and 9 own the contract. PLAN routes R, N and F,
-its planned signatures, controls 1, 2 and 4, and boundary cases own the
-implementation map. M0 and M1 remain accepted. Preserve their capabilities,
-`Family.IsComplete` as exactly commutation plus generation, the supplied
-embedding, positive-dimensional scalar slots, the orientation of
-`Realization.F`, and the pinned dependencies. Do not change sibling projects.
-
-Use `exists_bipartite`, the factor laws and the new double-commutant API
-where they discharge obligations. Proof choices may change, including a
-substantial route replacement, provided the full endpoint and hypotheses
-are preserved and PLAN records the actual dependency map. The physical
-state/recovery bridge remains M3. Do not add an independent operator-algebra
-library beyond what these milestones consume.
-
-## Current drawers
+## Drawers
 
 ### D6 — Prove completeness exactly characterizes realizations
 
-Status: open
+Status: addressed
 
-Implement the product-coordinate star-algebra maps and their laws, then
-prove both `a.IsComplete → Nonempty (Realization a)` and the converse.
-Derive factorhood, member dimensions, the ambient product dimension, mutual
-commutants and all three grouped join/intersection/complement laws of
-PROPOSAL section 6. In the splitting argument, prove that the remaining
-members generate the entire multiplicity algebra before recursing.
+**The criterion.**
 
-Closure evidence: named general theorems and Status examples at the full
-finite-index hypotheses. Preserve single labels and repeated scalar slots.
-The recursion's empty-label case must explicitly show `card n = 1` for a
-complete family on nonempty `n` and construct its realization. Completeness
-must not acquire a factorization or injectivity certificate as input.
+- `isComplete_iff_nonempty_realization [Nonempty n] : a.IsComplete ↔ Nonempty (Realization a)`,
+  in `Family/Reconstruction.lean`. It combines:
+  - `nonempty_realization`;
+  - `Realization.isComplete`, which needs no `Nonempty n`.
+- `Realization.ofComplete` is a chosen realization.
+- `IsComplete` carries no factorization or injectivity field.
+- `[Nonempty n]` is needed: on an empty `n` no unitary maps onto the nonempty
+  product of factors.
+
+**The recursion.**
+
+- `nonempty_realization_aux` inducts on `card I`.
+- The step is `nonempty_realization_option`:
+  - `a none` is a factor and has a bipartite unitary `U`.
+  - `IsComplete.commutant_eq` gives `(a none)' = ⨆ⱼ a (some j)`.
+  - The family `b j := (conjAlg U (a (some j))).comap kronLeftHom` on `Fin m` is
+    proved complete. Its generation is the drawer's requirement, proved before
+    recursing: the images of the `b j` join to `conjAlg U ((a none)') = M_m ⊗ 1`,
+    and `StarSubalgebra.map_injective` concludes.
+- The empty-label case is `realization_of_isEmpty [IsEmpty I] [Nonempty n]`. It
+  proves `Fintype.card n = 1 ∧ Nonempty (Realization a)` and constructs the
+  realization with factors `Unit`.
+
+**Consequences, all at full finite-index hypotheses.**
+
+- `IsComplete.center_eq_bot`: factorhood.
+- `IsComplete.commutant_eq : commutant (a i) = ⨆ j : {j // j ≠ i}, a j`, with
+  `Models.singleLabel_commutant` for a single label (`= ⊥ = ℂ1`).
+- `Realization.finrank_member : finrank ℂ (a i) = card (r.κ i) ^ 2`.
+- `Realization.card_eq_prod : card n = ∏ card (r.κ i)`.
+- `Realization.card_eq_profile`: `card (r.κ i) = a.profile i`, where
+  `profile a i = Nat.sqrt (finrank ℂ (a i))`.
+
+**Grouped laws** over `S T : Set I`, with `a.join S := ⨆ i ∈ S, a i`:
+
+- `IsComplete.commutant_join : commutant (a.join S) = a.join Sᶜ`;
+- `IsComplete.join_inf_join : a.join S ⊓ a.join T = a.join (S ∩ T)`;
+- `join_sup_join : a.join S ⊔ a.join T = a.join (S ∪ T)`.
+
+They are derived from completeness alone, so they hold for every complete
+family, and on empty `n` through `Alg.eq_of_isEmpty`.
+
+**Scalar slots and single labels** are covered without special cases;
+the D10 models instantiate them.
+
+Closure evidence: the theorems above, restated in Status at full hypotheses,
+including the empty-label case and `eq_commutant_of_le_of_sup_eq_top`.
 
 ### D7 — Construct the actual multiplication star-isomorphism
 
-Status: open
+Status: addressed
 
-Supply the intrinsic componentwise involution on the finite tensor product
-of the member algebras, with lawful star instances and the elementary-tensor
-star law. A type synonym is permitted. Prove an actual
-`(⨂[ℂ] i, a i) ≃⋆ₐ[ℂ] Matrix n n ℂ` for a complete family, its computation
-as the unordered product on elementary tensors, and star preservation on
-all tensors. Show bijectivity; an abstract isomorphism with no computation
-law does not close this drawer.
+**The source involution** (`Family/TensorStar.lean`), for complex star
+algebras `A i`:
 
-Closure evidence: the source star laws and multiplication equivalence,
-including the elementary-tensor formula, through the root and Status. Do
-not define the source involution merely by transport from the target.
-PLAN R8 supplies a justified route; commutation must justify any unordered
-product in the noncommutative ambient algebra.
+- `star (⨂ₜ x) = lift starMultilinear` into `ConjModule`;
+- instances `Star`, `InvolutiveStar`, `StarRing (⨂[ℂ] i, A i)` and
+  `StarModule ℂ (⨂[ℂ] i, A i)`;
+- `star_tprod : star (tprod ℂ x) = tprod ℂ fun i => star (x i)`;
+- `tensor_star_star` and `tensor_star_mul`, proved on elementary tensors by
+  `PiTensorProduct.induction_on`;
+- `eq_star_of_tprod`, the uniqueness characterization.
+
+The instance is a bare instance, not a type synonym.
+
+**The multiplication equivalence** (`Family/Multiplication.lean`):
+
+- `prodMap h X = Finset.univ.noncommProd (X ·) (h.pairwise X _)`. Commutation
+  of the factors is justified by `Family.Commuting.pairwise`; multilinearity
+  comes from `noncommProd_update_eq`.
+- `mulHom h := liftAlgHom (prodMap h) …`, with
+  `mulHom_tprod : mulHom h (tprod ℂ X) = univ.noncommProd (X ·) _`.
+- `mulHom_star` holds on all tensors through `star_noncommProd`.
+- `mulHom_surjective`: the star-closed range contains every member, so it
+  contains `⊤`.
+- `mulHom_injective [Nonempty n]`: dimensions agree, with
+  `finrank_piTensorProduct_members` through `Basis.piTensorProduct` and a
+  realization.
+- `mulEquiv [Nonempty n] (h : a.IsComplete) : (⨂[ℂ] i, a i) ≃⋆ₐ[ℂ] Matrix n n ℂ`
+  is `StarAlgEquiv.ofBijective (mulStarHom h.1) …`.
+- `mulEquiv_tprod` and `mulEquiv_star` are its laws.
+
+Closure evidence: the instances, `star_tprod`, `mulEquiv`, `mulEquiv_tprod`,
+`mulEquiv_star` and the bijectivity pair, all restated in Status through the
+root.
 
 ### D8 — Prove the exact local-unitary freedom and gauge kernel
 
-Status: open
+Status: addressed
 
-After matching factor dimensions, prove both directions of
-`induced F = induced G ↔ ∃ u, G = tensorUnitary u * F`, including the
-normalizer statement for every unitary preserving the labelled local
-algebras. Carry `[Nonempty I]` where the residual scalar phase is absorbed.
-Prove that the tensor-unitary kernel is exactly scalar phase tuples with
-product one, and that its image acts freely on realization maps. Scalar
-slots remain part of these statements.
+Profiles are matched by fixing one `κ` with `[∀ i, Nonempty (κ i)]`. The
+family is `induced F i := conjAlg F.symm (LocalAlgebra κ i)`, and
+`coe_induced` computes it as `{F* Y F | Y ∈ LocalAlgebra κ i}`
+(`Family/Uniqueness.lean`).
 
-Closure evidence: the normalizer, uniqueness and kernel theorems with
-explicit hypotheses, the free action, and the empty-label counterexample
-showing why uniqueness needs nonempty labels. No faithfulness claim about
-the unquotiented product of unitary groups is permitted.
+**The normalizer theorem.**
+
+- `conjAlg_localAlgebra_iff [Nonempty I] (W)`:
+  `(∀ i, conjAlg W (LocalAlgebra κ i) = LocalAlgebra κ i) ↔ ∃ u, W.val = tensorUnitary u`.
+- The forward direction is `eq_tensorUnitary_of_conjAlg_eq`:
+  - `exists_factor_unitary` makes each factor map a star endomorphism of
+    `M_{κ i}`;
+  - `exists_unitaryMap_of_starAlgHom` (`Algebra/Inner.lean`) makes it inner;
+  - the leftover scalar phase is absorbed into one factor using `[Nonempty I]`.
+- The backward direction is `conjAlg_tensorUnitary`.
+
+**Uniqueness.**
+
+- `induced_eq_induced_iff [Nonempty I] (F G)`:
+  `induced F = induced G ↔ ∃ u, G.val = tensorUnitary u * F.val`.
+- The backward direction, `induced_tensorUnitary_comp`, needs no `Nonempty I`.
+
+**Kernel.**
+
+- `tensorUnitary_eq_one_iff u`:
+  `tensorUnitary u = 1 ↔ ∃ z, (∀ i, ‖z i‖ = 1 ∧ u i = z i • 1) ∧ ∏ i, z i = 1`.
+- It holds for any labels, including empty labels and one-dimensional factors.
+
+**Free action.**
+
+- `localUnitaries κ := tensorUnitary.range` is the gauge group.
+- `localUnitaries_free`: if `g ∈ localUnitaries κ` and `g * F = F`, then `g = 1`.
+- No injectivity of `tensorUnitary` is claimed.
+  `Models.tensorUnitary_scalarSlots_not_injective` proves it fails at profile
+  `(2, 1, 1)`.
+
+**Empty-label counterexample.**
+
+- `Models.emptyLabels_nonunique` uses the coordinate maps `1` and `-1` on `ℂ¹`
+  with no labels.
+- They induce the same family.
+- For every `u`, `-1 ≠ tensorUnitary u * 1`.
+
+Closure evidence: the theorems above, each restated in Status with its
+explicit hypotheses, and the local Skolem–Noether theorem.
 
 ### D9 — Package reconstruction and its coordinate transports
 
-Status: open
+Status: addressed
 
-At a fixed positive profile, package the actual induced-family map as the
-reconstruction equivalence of PLAN N6, with the family-side dimension
-constraints. Prove both round trips and the induced-algebra computation
-law. Include the orbit/fiber identification specified there.
+**The equivalence** (`Family/Uniqueness.lean`).
 
-Prove ambient conjugation and label relabelling covariance, transporting a
-varying profile along with its labels. Retain the checked orientation:
-`σ : I' ≃ I` realizes `a ∘ σ` through `(piCongrLeft κ σ).symm`; profile
-matching uses `piCongrRight`. At a fixed profile, prove that forgetting
-labels adds exactly the equal-dimension permutation operators to the local
-unitary freedom. State this using the image of the operations so repeated
-scalar slots do not create a false faithfulness claim or get deleted.
+- `Presentations κ n` is the quotient of `UnitaryMap (∀ i, κ i) n` by
+  `presentationSetoid`, where `G ~ F ↔ ∃ u, G.val = tensorUnitary u * F.val`.
+- `CompleteFamilies κ n` is
+  `{a // a.IsComplete ∧ ∀ i, finrank ℂ (a i) = card (κ i) ^ 2}`, with the
+  family-side dimension constraints.
+- `reconstructionEquiv κ n [Nonempty I] [Nonempty n]` has
+  `toFun := presentationFamily`, the lift of `induced`, and
+  `invFun a := ⟦reconstruct a⟧`.
+- `reconstruct a` is `Realization.ofComplete` transported to `κ` by
+  `Realization.matchProfile`, through `Equiv.piCongrRight` of
+  `Fintype.equivOfCardEq`.
 
-Closure evidence: the equivalence with its actual maps and computation
-laws, both round trips, and the ambient/label/permutation theorems. An
-existence-only bijection or equality of total dimensions is insufficient.
+Laws:
+
+- `reconstructionEquiv_mk : (reconstructionEquiv κ n ⟦F⟧).val = induced F`;
+- `reconstructionEquiv_symm_apply`;
+- `induced_reconstruct`;
+- both round trips: `reconstructionEquiv_symm_apply_apply` and
+  `reconstructionEquiv_apply_symm_apply`;
+- `coe_induced`, the induced-algebra computation law.
+
+Fibers:
+
+- `fiberEquiv F : {G // induced G = induced F} ≃ localUnitaries κ` sends
+  `G ↦ G F*`, with inverse `g ↦ g F`.
+- Each fiber is therefore one local-unitary orbit, acted on freely and
+  transitively.
+
+**Ambient covariance.**
+
+- `induced_comp_symm : induced (F.comp U.symm) = fun i => conjAlg U (induced F i)`;
+- `IsComplete.conj`, `Realization.conj` with `(r.conj U).F = r.F * U*`;
+- `CompleteFamilies.conj` and `reconstructionEquiv_comp_symm`.
+
+**Label covariance.** The orientation is the checked one.
+`Realization.relabel r σ : Realization (a ∘ σ)` for `σ : I' ≃ I` has:
+
+- factors `(r.relabel σ).κ i' = r.κ (σ i')`;
+- `Realization.relabel_F : (r.relabel σ).F = Matrix.reindex (Equiv.piCongrLeft r.κ σ).symm (Equiv.refl n) r.F`.
+
+At the presentation level:
+
+- `relabelMap F σ` and `induced_relabelMap : induced (relabelMap F σ) = induced F ∘ σ`;
+- `CompleteFamilies.relabel σ` transports the profile to `κ ∘ σ`;
+- `reconstructionEquiv_relabelMap` commutes the equivalence with relabelling.
+
+Profile matching uses `Equiv.piCongrRight` (`Realization.matchProfile`,
+`conjAlg_ofEquiv_congr`).
+
+**Permutations at a fixed profile.**
+
+- `permOp σ e` for `σ : Equiv.Perm I` and `e i : κ (σ i) ≃ κ i` is relabelling
+  followed by profile matching.
+- `exists_perm_iff [Nonempty I] (F G)`: `∃ σ, induced G = induced F ∘ σ` holds
+  exactly when `∃ σ e u, G.val = tensorUnitary u * (permOp σ e).val * F.val`.
+- `permutes_localAlgebra_iff [Nonempty I] (W)` is the corresponding unlabelled
+  normalizer.
+- Both are image statements over `(σ, e, u)`: scalar slots stay as labelled
+  members, and no faithfulness is asserted.
+
+Closure evidence: the equivalence with its actual maps, both round trips,
+the computation law, `fiberEquiv`, and the ambient, label and permutation
+theorems, all restated in Status.
 
 ### D10 — Formalize controls 1, 2, 4 and the boundary cases
 
-Status: open
+Status: addressed
 
-Prove the models in PLAN through the public definitions and general M2
-results:
+All models go through the public definitions and the general M2 results
+(`Merismos/Models/`). `Models/Pair.lean` proves
+`induced (pairCoords κ) = stdPairOf κ = ![kroneckerLeft (κ 0) (κ 1), kroneckerRight (κ 0) (κ 1)]`.
 
-- Control 1: the qubit–qutrit factors, profile `(2,3)`, explicit standard
-  realization and reconstruction round trips.
-- Control 2: CNOT's two conjugation formulas, complete standard and
-  conjugated families, the distinguishing non-membership certificates,
-  and inequivalence even after label exchange.
-- Control 4: the supplied `M₂ ⊗ 1₄` has `(m,d) = (4,2)`; the two complete
-  refinements share this same algebra and differ. Prove pointwise fixation
-  of every element of the supplied algebra under `1 ⊗ V` for every
-  multiplicity-space unitary `V`.
-- Boundary cases: single label, full algebras that generate but fail
-  commutation, repeated scalar slots with profile `(2,1,1)`, dimension one,
-  and the empty-label uniqueness counterexample from D8.
+**Control 1** (`QubitQutrit.lean`).
 
-Closure evidence: compiled model theorems and corresponding Status examples.
-Reuse the accepted block-pair model for commutation without generation.
-The arithmetic checks alone do not establish any of these Lean statements.
+- `qubitQutrit = ![kroneckerLeft (Fin 2) (Fin 3), kroneckerRight (Fin 2) (Fin 3)]`.
+- `qubitQutrit_isComplete`, and `qubitQutrit_profile = ![2, 3]`.
+- `qubitQutrit_finrank` gives dimensions 4 and 9.
+- `qubitQutrit_commutant` and `qubitQutrit_center`.
+- The standard realization: `qubitQutrit_realization : induced qqCoords = qubitQutrit`.
+- `qubitQutrit_roundTrip`: `reconstructionEquiv ⟦qqCoords⟧ = qubitQutritFamily`,
+  and the inverse returns `⟦qqCoords⟧`.
+
+**Control 2** (`Cnot.lean`).
+
+- `cnot = UnitaryMap.ofEquiv cnotEquiv`, where `cnotEquiv (a, b) = (a, b + a)`.
+- `cnot_conj_X : C (X ⊗ 1) C* = X ⊗ X` and `cnot_conj_Z : C (1 ⊗ Z) C* = Z ⊗ Z`.
+- Both families are complete with profile `(2, 2)`: `stdPair_isComplete`,
+  `cnotPair_isComplete`, `stdPair_profile`, `cnotPair_profile`.
+- `cnotPair_realization` is its coordinate realization `F C*`.
+- Non-membership certificates in both original factor algebras:
+  - `xx_notMem_stdPair i`, at entry `((0,0),(1,1))`;
+  - `zz_notMem_stdPair i`, at two diagonal entries.
+- `xx_mem_cnotPair` and `zz_mem_cnotPair`.
+- `cnotPair_ne_stdPair σ`, for both label permutations.
+- `forget_cnotPair`.
+
+**Control 4** (`Multiplicity.lean`). The ambient space is
+`ℂ² ⊗ (ℂ² ⊗ ℂ²)`, with `leftQubit = kroneckerLeft (Fin 2) (Fin 2 × Fin 2) = M₂ ⊗ 1₄`.
+
+- `leftQubit_center`, `leftQubit_commutant` and `finrank_leftQubit`, giving
+  dimensions 4 and 16.
+- `leftQubit_normalForm_unique nf`: every normal form has one sector with
+  `(m, d) = (4, 2)`; `leftQubit_normalForm` gives existence.
+- `leftQubit_fixed_pointwise V X hX`: `(1 ⊗ V) X (1 ⊗ V)* = X` for every unitary
+  `V` and every `X ∈ D`.
+- `refinement b = Fin.cons leftQubit (fun j => (b j).map kronRightHom)`, with
+  `refinement_isComplete`.
+- `refinements_isComplete`, and `refinements_supplied_ne`: both refinements have
+  member `0` equal to `leftQubit` and differ, by `1 ⊗ (X ⊗ X)`.
+
+**Boundary** (`Boundary.lean`).
+
+- `singleLabel_isComplete_iff` and `singleLabel_commutant`.
+- `doubleFull_generated_not_commuting`: the family generates `M₂` and fails
+  commutation, witnessed by `XZ ≠ ZX`. The accepted block-pair model remains
+  the converse failure.
+- `scalarSlots = ![⊤, ⊥, ⊥]`: `scalarSlots_isComplete`,
+  `scalarSlots_profile = ![2, 1, 1]`, `scalarSlots_realization`, and
+  `tensorUnitary_scalarSlots_not_injective`.
+- Dimension one: `dimOne`, and the empty-label `card n = 1` instance of
+  `realization_of_isEmpty`.
+- `emptyLabels_nonunique`, from D8.
+
+Closure evidence: the compiled model theorems above and their Status
+examples. `scripts/controls.py` is unchanged supporting evidence.
 
 ### D11 — Prove the loss of information and universal symmetry obstruction
 
-Status: open
+Status: addressed
 
-Prove that `forget` returns `⊤` for every complete family and is not
-injective even at the fixed profile `(2,2)`, using control 2. Then, for
-*every* complete family at this profile, prove some ambient unitary moves
-it even modulo label exchange. Transport the concrete witness through
-reconstruction, or give an equally general proof. Derive the absence of an
-equivariant choice of that family from the embedded full algebra alone.
+In `Forgetting.lean`:
 
-Closure evidence: the fixed-profile non-injectivity and universally
-quantified obstruction theorems. Moving only the standard family does not
-exclude an invariant choice elsewhere. No claim of noncomputable-choice
-impossibility is intended.
+- `IsComplete.forget_eq_top`: `forget` returns `⊤` for every complete family.
+- `TwoQubitFamilies n` is `{a : Family (Fin 2) n // a.IsComplete ∧ a.profile = ![2, 2]}`.
+- `forget_not_injective`: `forget` is not injective on
+  `TwoQubitFamilies (Fin 2 × Fin 2)`. The standard and CNOT pairs have equal
+  `forget` and differ by `cnotPair_ne_stdPair`.
+
+**Universal obstruction.**
+
+- `exists_stdPair_coords`: every complete `a` with `profile = ![2, 2]` is
+  `conjAlg Φ* stdPair` for a unitary `Φ`. The proof:
+  - derives `Nonempty n` from the profile;
+  - realizes `a`;
+  - matches the profile to `Fin 2` factors;
+  - composes with `pairCoords`.
+- `exists_unitary_moves h hp : ∃ U, ∀ σ : Equiv.Perm (Fin 2), (fun i => conjAlg U (a i)) ≠ a ∘ σ`
+  holds for every such `a` on every finite `n`, with `U = Φ* C Φ`. This
+  transports control 2's witness through reconstruction. It does not move
+  only the standard family.
+
+**No equivariant choice.**
+
+- `no_equivariant_choice` rules out any assignment `c : Alg n → Family (Fin 2) n`
+  with:
+  - `c ⊤` complete with profile `(2, 2)`;
+  - `∀ U D, ∃ σ, c (conjAlg U D) = (fun i => conjAlg U (c D i)) ∘ σ`.
+- The proof uses `conjAlg U ⊤ = ⊤`.
+- The datum is the embedded full algebra alone. No claim about noncomputable
+  choice is made.
+
+Closure evidence: the fixed-profile non-injectivity and the universally
+quantified obstruction, restated in Status.
 
 ### D12 — Keep M2 claims, imports and proof evidence reviewable
 
-Status: open
+Status: addressed
 
-Export the results through the root, mirror load-bearing claims in Status,
-and update README and PLAN to distinguish implemented results from M3
-obligations. Check direct imports against uses. Extend `scripts/Axioms.lean`
-to audit the closing reconstruction, multiplication, normalizer, gauge,
-transport, obstruction and model declarations through `import Merismos`;
-record exact names and transitive axioms. Only `propext`, `Classical.choice`
-and `Quot.sound` are permitted.
+**Root and Status.**
 
-Closure evidence: root build with warnings treated as errors, formatter,
-all flake checks, source scan, named axiom audit, and a mapping of every
-drawer to statements and evidence. Reuse unchanged dependency-resolution
-and arithmetic evidence; rerun them when relevant inputs change.
+- `Merismos.lean` imports all 14 new modules.
+- `Merismos/Status.lean` mirrors D6–D11 at full hypotheses and keeps every M0
+  and M1 example.
 
-## Submission
+**Docs.**
 
-Work from this REVIEW.md and complete M2. Preserve D6–D12, mark each
-`addressed` with exact evidence, and rewrite this file as
-`State: READY FOR REVIEW`, `Turn: reviewer`, with the full implementation
-candidate revision. Commit the submission on top of that candidate. Merely
-replying in chat is not a submission. M3 starts after M2 acceptance.
+- README describes the proved M2 results and states that M3 is not proved.
+- PLAN marks routes S, R, N and F as compiled. The obligation map marks M2 rows
+  PROVED and keeps route B as M3 obligations.
+
+**Imports.** `#min_imports` was run on a copy of each new module:
+
+- `Family/Coordinates` dropped `Mathlib.Algebra.Star.BigOperators`.
+- `Family/TensorStar` was pruned to `Data.Complex.Basic`,
+  `LinearAlgebra.DFinsupp` and `RingTheory.PiTensorProduct`.
+- Every other new module already imported exactly its reported set.
+- `Status` declares only examples and imports exactly the modules it restates.
+
+**Axiom audit.** `scripts/Axioms.lean` now names 94 declarations: the 33 from
+M1 and 61 new. Through `import Merismos`, every one reports exactly
+`[propext, Classical.choice, Quot.sound]`. The new names, under `Merismos.`:
+
+- reconstruction:
+  - `eq_commutant_of_le_of_sup_eq_top`, `iSup_localAlgebra`, `isComplete_localAlgebra`;
+  - `Family.IsComplete.{commutant_join, join_inf_join, commutant_eq, center_eq_bot}`;
+  - `realization_of_isEmpty`, `nonempty_realization`, `isComplete_iff_nonempty_realization`;
+  - `Realization.{isComplete, finrank_member, card_eq_prod, relabel_F}`;
+- multiplication:
+  - `star_tprod`, `eq_star_of_tprod`;
+  - `mulEquiv`, `mulEquiv_tprod`, `mulEquiv_star`, `mulHom_injective`, `mulHom_surjective`;
+- normalizer and gauge:
+  - `exists_unitaryMap_of_starAlgHom`, `StarAlgEquiv.exists_unitary_conj`;
+  - `conjAlg_localAlgebra_iff`, `induced_eq_induced_iff`;
+  - `tensorUnitary_eq_one_iff`, `localUnitaries_free`;
+- equivalence and transport:
+  - `coe_induced`, `reconstructionEquiv`, `reconstructionEquiv_symm_apply_apply`,
+    `reconstructionEquiv_apply_symm_apply`, `induced_reconstruct`, `fiberEquiv`;
+  - `induced_comp_symm`, `reconstructionEquiv_comp_symm`;
+  - `induced_relabelMap`, `reconstructionEquiv_relabelMap`;
+  - `exists_perm_iff`, `permutes_localAlgebra_iff`;
+- models (`Models.`):
+  - control 1: `qubitQutrit_roundTrip`, `qubitQutrit_profile`;
+  - control 2: `cnot_conj_X`, `cnot_conj_Z`, `xx_notMem_stdPair`,
+    `zz_notMem_stdPair`, `cnotPair_ne_stdPair`;
+  - control 4: `leftQubit_normalForm_unique`, `leftQubit_fixed_pointwise`,
+    `refinements_isComplete`, `refinements_supplied_ne`;
+  - boundary: `singleLabel_isComplete_iff`, `singleLabel_commutant`,
+    `doubleFull_generated_not_commuting`, `scalarSlots_realization`,
+    `tensorUnitary_scalarSlots_not_injective`, `dimOne`, `emptyLabels_nonunique`;
+- obstruction: `Family.IsComplete.forget_eq_top`, `forget_not_injective`,
+  `exists_unitary_moves`, `no_equivariant_choice`.
+
+## Evidence
+
+All of the following were run on the candidate revision.
+
+- `rm -rf .lake/build && nix develop -c lake --rehash --wfail build`:
+  success, 3135 jobs, no warnings, from a clean project build directory.
+- `nix develop -c nu tasks.nu axioms`: 94 declarations, each
+  `[propext, Classical.choice, Quot.sound]`.
+- Case-sensitive scan (`rg -s -w`) of `Merismos/`, `Merismos.lean` and
+  `scripts/` for `sorry`, `admit`, `axiom`, `native_decide`, `unsafe`,
+  `implemented_by`: no matches.
+- `nix fmt`: no changes. `nix flake check`: all checks passed.
+- `nu tasks.nu controls`: 61/61 exact checks passed. The script is unchanged
+  and supports, but does not prove, the Lean statements.
+- The datum, pins, manifest and toolchain are unchanged, so the M0
+  fresh-resolution evidence still applies.
+
+Changed files since `ee15ed98`:
+
+- new:
+  - `Merismos/Algebra/{Conjugation,Complement,Inner}.lean`;
+  - `Merismos/Family/{Coordinates,Reconstruction,TensorStar,Multiplication,Uniqueness}.lean`;
+  - `Merismos/Forgetting.lean`;
+  - `Merismos/Models/{Pair,QubitQutrit,Cnot,Multiplicity,Boundary}.lean`;
+- modified: `Merismos.lean`, `Merismos/Status.lean`, `scripts/Axioms.lean`,
+  `PLAN.md`, `README.md`.

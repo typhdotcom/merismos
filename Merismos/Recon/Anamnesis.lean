@@ -2,6 +2,7 @@ import Amalgam.Core.Comparison
 import Anamnesis.Bridge
 import Anamnesis.Comparison
 import Anamnesis.Completion
+import Anamnesis.Extension
 import Anamnesis.Marginal
 import Anamnesis.Models.Bell
 import Anamnesis.Recovery
@@ -206,6 +207,26 @@ example {ιA' ιB' ιC' : Type} [Fintype ιA'] [DecidableEq ιA'] [Fintype ιB']
     (ρ : Density (ιA × ιB × ιC)) :
     cmi (reindexLocal eA eB eC ρ) = cmi ρ :=
   cmi_reindexLocal eA eB eC ρ
+
+/-- PLAN B3: an `AB` observable acts on right-associated coordinates as `extC X`, the Kronecker
+extension carried from `(ιA × ιB) × ιC` to `ιA × (ιB × ιC)` by the associator. -/
+example (X : Matrix (ιA × ιB) (ιA × ιB) ℂ) :
+    extC (ιC := ιC) X =
+      Matrix.reindex (Equiv.prodAssoc ιA ιB ιC) (Equiv.prodAssoc ιA ιB ιC)
+        (X ⊗ₖ (1 : Matrix ιC ιC ℂ)) :=
+  rfl
+
+example (X : Matrix (ιA × ιB) (ιA × ιB) ℂ) (a a' : ιA) (b b' : ιB) (c c' : ιC) :
+    extC X (a, b, c) (a', b', c') = if c = c' then X (a, b) (a', b') else 0 :=
+  extC_apply X a a' b b' c c'
+
+/-- PLAN B7: per-factor profile matching on `Π i : Fin 3, κ i`, read through any `triple` with
+the defining property of PLAN C4, is `localEquiv` of the three factor equivalences. -/
+example (triple : ∀ κ : Fin 3 → Type, (∀ i, κ i) ≃ κ 0 × (κ 1 × κ 2))
+    (htriple : ∀ (κ : Fin 3 → Type) (x : ∀ i, κ i), triple κ x = (x 0, (x 1, x 2)))
+    {κ κ' : Fin 3 → Type} (e : ∀ i, κ i ≃ κ' i) (x : ∀ i, κ i) :
+    triple κ' (Equiv.piCongrRight e x) = localEquiv (e 0) (e 1) (e 2) (triple κ x) := by
+  simp [htriple, localEquiv]
 
 /-- Normality and entropy are invariant under square unitary conjugation and relabelling. -/
 example {ι : Type} [Fintype ι] [DecidableEq ι] {K : Matrix ι ι ℂ}

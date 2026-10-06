@@ -80,10 +80,10 @@ section MatrixAlgebra
 variable {n : Type} [Fintype n] [DecidableEq n] [Nonempty n]
 
 /-- The full matrix algebra is simple. -/
-example : IsSimpleRing (Matrix n n ℂ) := inferInstance
+example : IsSimpleRing (Matrix n n ℂ) := IsSimpleRing.matrix n ℂ
 
 /-- The full matrix algebra is central over `ℂ`. -/
-example : Algebra.IsCentral ℂ (Matrix n n ℂ) := inferInstance
+example : Algebra.IsCentral ℂ (Matrix n n ℂ) := Algebra.IsCentral.matrix ℂ ℂ n
 
 /-- Hence conjugations by two unitaries agree exactly when the unitaries differ by a scalar. -/
 example (u₁ u₂ : unitary (Matrix n n ℂ)) :
@@ -134,6 +134,8 @@ example (s : Set A) :
   StarAlgebra.adjoin_le_centralizer_centralizer ℂ s
 
 /-- Star subalgebras form a complete lattice, so the join `⨆ i, a i` of a family exists. -/
+example : CompleteLattice (StarSubalgebra ℂ A) := StarSubalgebra.completeLattice
+
 example {I : Type} (a : I → StarSubalgebra ℂ A) : StarSubalgebra ℂ A := ⨆ i, a i
 
 /-- Centralizers of a sup are the inf of centralizers, at the plain-subalgebra level. -/
@@ -177,12 +179,12 @@ example (e : m ≃ n) : Matrix m m ℂ ≃ₐ[ℂ] Matrix n n ℂ :=
 on them at this revision. -/
 example {I : Type} (K : I → Type) [∀ i, Ring (K i)] [∀ i, Algebra ℂ (K i)] :
     Algebra ℂ (⨂[ℂ] i, K i) :=
-  inferInstance
+  PiTensorProduct.instAlgebra
 
 /-- The binary Hilbert tensor product carries the product inner product. -/
 noncomputable example (E F : Type) [NormedAddCommGroup E] [InnerProductSpace ℂ E]
     [NormedAddCommGroup F] [InnerProductSpace ℂ F] : InnerProductSpace ℂ (E ⊗[ℂ] F) :=
-  inferInstance
+  TensorProduct.instInnerProductSpace
 
 end Tensor
 
@@ -215,6 +217,11 @@ example {κ : I → Type} {M : I → Type} [∀ i, AddCommGroup (M i)] [∀ i, M
     (Basis.piTensorProduct b).repr (PiTensorProduct.tprod ℂ x) p = ∏ i, (b i).repr (x i) (p i) :=
   Basis.piTensorProduct_repr_tprod_apply b x p
 
+example {κ : I → Type} {M : I → Type} [∀ i, AddCommGroup (M i)] [∀ i, Module ℂ (M i)]
+    (b : ∀ i, Module.Basis (κ i) ℂ (M i)) (p : ∀ i, κ i) :
+    Basis.piTensorProduct b p = PiTensorProduct.tprod ℂ (fun i => b i (p i)) :=
+  Basis.piTensorProduct_apply b p
+
 /-- Finiteness of the multi-tensor product of finite modules. -/
 example {M : I → Type} [∀ i, AddCommGroup (M i)] [∀ i, Module ℂ (M i)]
     [∀ i, Module.Finite ℂ (M i)] : Module.Finite ℂ (⨂[ℂ] i, M i) :=
@@ -235,6 +242,34 @@ example {M : I → Type} [∀ i, AddCommGroup (M i)] [∀ i, Module ℂ (M i)] {
     [AddCommGroup E] [Module ℂ E] :
     MultilinearMap ℂ M E ≃ₗ[ℂ] (⨂[ℂ] i, M i) →ₗ[ℂ] E :=
   PiTensorProduct.lift
+
+/-- `PiTensorProduct.liftAlgHom`: a multilinear map that sends `1` to `1` and is multiplicative
+lifts to an algebra map, with the elementary-tensor computation law (PLAN R8c). -/
+noncomputable example {A : I → Type} [∀ i, Ring (A i)] [∀ i, Algebra ℂ (A i)] {S : Type}
+    [Ring S] [Algebra ℂ S] (f : MultilinearMap ℂ A S) (one : f 1 = 1)
+    (mul : ∀ x y, f (x * y) = f x * f y) : (⨂[ℂ] i, A i) →ₐ[ℂ] S :=
+  PiTensorProduct.liftAlgHom f one mul
+
+example {A : I → Type} [∀ i, Ring (A i)] [∀ i, Algebra ℂ (A i)] {S : Type} [Ring S]
+    [Algebra ℂ S] (f : MultilinearMap ℂ A S) (one : f 1 = 1)
+    (mul : ∀ x y, f (x * y) = f x * f y) (x : ∀ i, A i) :
+    PiTensorProduct.liftAlgHom f one mul (PiTensorProduct.tprod ℂ x) = f x := by
+  simp
+
+/-- A bijective algebra map is an algebra equivalence, and an algebra equivalence that preserves
+`star` is a star-algebra equivalence with the same underlying map (PLAN R8g). -/
+noncomputable example {A B : Type} [Ring A] [Ring B] [Algebra ℂ A] [Algebra ℂ B]
+    (f : A →ₐ[ℂ] B) (hf : Function.Bijective f) : A ≃ₐ[ℂ] B :=
+  AlgEquiv.ofBijective f hf
+
+example {A B : Type} [Ring A] [Ring B] [Algebra ℂ A] [Algebra ℂ B] [Star A] [Star B]
+    (f : A ≃ₐ[ℂ] B) (map_star : ∀ x, f (star x) = star (f x)) : A ≃⋆ₐ[ℂ] B :=
+  StarAlgEquiv.ofAlgEquiv f map_star
+
+example {A B : Type} [Ring A] [Ring B] [Algebra ℂ A] [Algebra ℂ B] [Star A] [Star B]
+    (f : A ≃ₐ[ℂ] B) (map_star : ∀ x, f (star x) = star (f x)) (x : A) :
+    StarAlgEquiv.ofAlgEquiv f map_star x = f x :=
+  rfl
 
 /-- The unordered product of pairwise commuting matrices, and its peeling law (PLAN R8b). -/
 example {n : Type} [Fintype n] [DecidableEq n] (f : I → Matrix n n ℂ)
@@ -294,5 +329,70 @@ example {k : ℕ} (κ : Fin (k + 1) → Type) : κ 0 × (∀ i : Fin k, κ i.suc
   Fin.consEquiv κ
 
 end RouteInputs
+
+section CoordinateTransports
+
+/-! The three coordinate transports of the bridge, with domain, codomain and action. An
+equivalence `e : m ≃ l` reindexes `Matrix m _ ℂ` to `Matrix l _ ℂ`, so each must point from the
+source coordinates to the target coordinates. -/
+
+open scoped Kronecker
+
+/-- PLAN B3: `X ⊗ₖ 1_C` lives on `(A × B) × C`; the associator `(A × B) × C ≃ A × (B × C)`
+carries it to right-associated coordinates. -/
+example {A B C : Type} [DecidableEq C] (X : Matrix (A × B) (A × B) ℂ) :
+    Matrix (A × (B × C)) (A × (B × C)) ℂ :=
+  Matrix.reindex (Equiv.prodAssoc A B C) (Equiv.prodAssoc A B C) (X ⊗ₖ (1 : Matrix C C ℂ))
+
+example {A B C : Type} [DecidableEq C] (X : Matrix (A × B) (A × B) ℂ) (a a' : A) (b b' : B)
+    (c c' : C) :
+    Matrix.reindex (Equiv.prodAssoc A B C) (Equiv.prodAssoc A B C) (X ⊗ₖ (1 : Matrix C C ℂ))
+        (a, (b, c)) (a', (b', c')) = X (a, b) (a', b') * (1 : Matrix C C ℂ) c c' :=
+  rfl
+
+variable {I : Type}
+
+/-- PLAN B7, C5: matching profiles by `e i : κ i ≃ κ' i` acts inside each factor,
+`x ↦ fun i => e i (x i)`; the base label type is unchanged. -/
+example {κ κ' : I → Type} (e : ∀ i, κ i ≃ κ' i) : (∀ i, κ i) ≃ ∀ i, κ' i :=
+  Equiv.piCongrRight e
+
+example {κ κ' : I → Type} (e : ∀ i, κ i ≃ κ' i) (x : ∀ i, κ i) :
+    Equiv.piCongrRight e x = fun i => e i (x i) :=
+  rfl
+
+example {κ κ' : I → Type} {n : Type} (e : ∀ i, κ i ≃ κ' i) (F : Matrix (∀ i, κ i) n ℂ)
+    (y : ∀ i, κ' i) (k : n) :
+    Matrix.reindex (Equiv.piCongrRight e) (Equiv.refl n) F y k = F (fun i => (e i).symm (y i)) k :=
+  rfl
+
+/-- PLAN N0, N7, B10b: relabelling along `σ : I' ≃ I` realizes `a ∘ σ` on the factors `κ ∘ σ`,
+through `(piCongrLeft κ σ).symm` with action `x ↦ fun i' => x (σ i')`. -/
+example {I' : Type} (κ : I → Type) (σ : I' ≃ I) : (∀ i, κ i) ≃ ∀ i', κ (σ i') :=
+  (Equiv.piCongrLeft κ σ).symm
+
+example {I' : Type} (κ : I → Type) (σ : I' ≃ I) (x : ∀ i, κ i) :
+    (Equiv.piCongrLeft κ σ).symm x = fun i' => x (σ i') :=
+  funext (Equiv.piCongrLeft_symm_apply κ σ x)
+
+example {I' n : Type} (κ : I → Type) (σ : I' ≃ I) (F : Matrix (∀ i, κ i) n ℂ) :
+    Matrix (∀ i', κ (σ i')) n ℂ :=
+  Matrix.reindex (Equiv.piCongrLeft κ σ).symm (Equiv.refl n) F
+
+/-- PLAN B10b: `permute σ` conjugates the label relabelling by the right-associated coordinates
+of any `triple` with the defining property of PLAN C4, and permutes the three components. -/
+example (triple : ∀ κ : Fin 3 → Type, (∀ i, κ i) ≃ κ 0 × (κ 1 × κ 2)) (κ : Fin 3 → Type)
+    (σ : Fin 3 ≃ Fin 3) : κ 0 × (κ 1 × κ 2) ≃ κ (σ 0) × (κ (σ 1) × κ (σ 2)) :=
+  (triple κ).symm.trans ((Equiv.piCongrLeft κ σ).symm.trans (triple fun i => κ (σ i)))
+
+example (triple : ∀ κ : Fin 3 → Type, (∀ i, κ i) ≃ κ 0 × (κ 1 × κ 2))
+    (htriple : ∀ (κ : Fin 3 → Type) (x : ∀ i, κ i), triple κ x = (x 0, (x 1, x 2)))
+    (κ : Fin 3 → Type) (σ : Fin 3 ≃ Fin 3) (x : ∀ i, κ i) :
+    ((triple κ).symm.trans ((Equiv.piCongrLeft κ σ).symm.trans (triple fun i => κ (σ i))))
+        (x 0, (x 1, x 2)) = (x (σ 0), (x (σ 1), x (σ 2))) := by
+  rw [← htriple κ x, Equiv.trans_apply, Equiv.symm_apply_apply, Equiv.trans_apply, htriple]
+  simp only [Equiv.piCongrLeft_symm_apply]
+
+end CoordinateTransports
 
 end Merismos.Recon

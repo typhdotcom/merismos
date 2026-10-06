@@ -16,10 +16,10 @@ with its actual marginal comparison and recovery theory.
 
 ## Built status
 
-M0 is under revision following review: the package builds on the accepted
-Anamnesis baseline and the algebra datum is defined. [PLAN.md](PLAN.md)
-records the proof route; `REVIEW.md` specifies the remaining coordinate and
-evidence corrections needed for acceptance. No Merismos theorem is proved.
+M0 is awaiting review: the package builds on the accepted Anamnesis
+baseline and the algebra datum is defined. [PLAN.md](PLAN.md) records the
+proof route; `REVIEW.md` carries the review state. No Merismos theorem is
+proved.
 
 `Merismos/Family.lean` defines the datum in finite matrix coordinates: an
 observable algebra is a `StarSubalgebra ℂ (Matrix n n ℂ)`, `commutant` and
@@ -36,7 +36,9 @@ the dependency reconnaissance: each example restates a declaration of the
 pinned mathlib, Amalgam or Anamnesis with the hypotheses it actually
 carries. The Wedderburn–Artin examples show the algebraic-versus-unitary
 gap in the imported statements; PLAN.md's proof route does not pass through
-them.
+them. The coordinate transports of the bridge (associator, per-factor
+profile matching, role relabelling) are restated with their domains,
+codomains and actions.
 
 `scripts/controls.py` checks every control matrix of PROPOSAL section 9 in
 exact arithmetic (61 checks). These are identities about specific matrices,

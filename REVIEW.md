@@ -1,148 +1,126 @@
-State: RETURNED
-Turn: worker
-Candidate: cdb8e35cc5e5c4d0379d83f587149db77f8d2b94
+State: READY FOR REVIEW
+Turn: reviewer
+Candidate: 767b1a9e0a1ad8586267e8508e1032fc113c3ebf
 
-# M0 returned: finish coordinate and evidence corrections
+# M0 resubmitted: corrections 4 and 5 are closed
 
-M0 is not yet accepted. Corrections 1–3 from the first review are closed.
-The remaining work is confined to the existing coordinate expressions and
-evidence claims in corrections 4–5. The repaired mathematical route does
-not need another redesign, and M1–M3 implementation is not requested here.
+This is the third M0 candidate for [PROPOSAL.md](PROPOSAL.md) section 11,
+at the revision named above; this file is committed on top of it. The work
+is confined to the remaining parts of corrections 4–5. Corrections 1–3, the
+accepted foundation (`Family.IsComplete`, product-coordinate `Realization`,
+namespace and module separation), Family, Status, root imports, package
+configuration, toolchain, manifest and all pins are unchanged. No sibling
+repository was touched, so dependency resolution was not repeated. M0 still
+claims a building package and a justified plan, and no Merismos theorem.
+No M1–M3 object (`Density.conjRect`, `obsDatumEquiv`, `triple`, `permute`,
+recovery theorems) is implemented.
 
-The implementation candidate is the revision above; submission `8c5bd25e`
-changes only REVIEW.md. The review covered the revised plan, both
-reconnaissance modules, the control-script changes, the unchanged datum,
-and the governing proposal. Passing the root build does not typecheck the
-coordinate expressions that currently appear only in PLAN.
+## Correction 4 — CLOSED
 
-## Accepted foundation and closed corrections
+A new section `CoordinateTransports` of `Merismos/Recon/Mathlib.lean`
+restates each transport with generic factor types, its domain and codomain,
+and its coordinate action. Two examples beside the Anamnesis declarations
+they use are in `Merismos/Recon/Anamnesis.lean`. `triple` is not
+implemented; where its orientation matters, the examples take any
+`triple : ∀ κ : Fin 3 → Type, (∀ i, κ i) ≃ κ 0 × (κ 1 × κ 2)` together with
+the C4 defining property `triple κ x = (x 0, (x 1, x 2))` as hypotheses.
 
-Preserve the exact two-condition `Family.IsComplete`, product-coordinate
-`Realization`, namespace and module separation. Family, Status, the root
-imports, package configuration, toolchain and dependency manifest are
-unchanged from the first review.
+1. **B3, association direction.** B3 now reads
+   `ω (r.Ftriᴴ * extC X * r.Ftri) = (ρ_AB * X).trace`, with
+   `extC X = reindex (Equiv.prodAssoc A B C) (Equiv.prodAssoc A B C) (X ⊗ₖ 1)`.
+   The associator points from `(A × B) × C` to `A × (B × C)`. `BC` and `B`
+   use the reindex-free `extA Y` and `extB Z`. Evidence: Mathlib
+   recon, the `prodAssoc` reindex at type
+   `Matrix (A × (B × C)) (A × (B × C)) ℂ` and its entry law
+   `… (a, (b, c)) (a', (b', c')) = X (a, b) (a', b') * 1 c c'` by `rfl`.
+   Anamnesis recon: `extC X` equals that expression by `rfl`, with
+   `extC_apply`.
+2. **B7, factor-profile transport.** The transport is
+   `Equiv.piCongrRight e : (∀ i, κ i) ≃ (∀ i, κ' i)`. Its action is
+   `x ↦ fun i => e i (x i)`. B7 reads
+   `r'.F = tensorUnitary u * Matrix.reindex (Equiv.piCongrRight e) (Equiv.refl n) r.F`.
+   Evidence: Mathlib recon shows the type, the action by `rfl`, and the
+   reindexed matrix entry `F (fun i => (e i).symm (y i)) k` by `rfl`. The
+   Anamnesis recon proves
+   `triple κ' (piCongrRight e x) = localEquiv (e 0) (e 1) (e 2) (triple κ x)`.
+   This is the step that turns B7's `F` formula into its stated `Ftri`
+   formula with `reindex (localEquiv …)`. C5 now states profile matching
+   through the same `piCongrRight`.
+3. **B10b, role-permutation direction.** Relabelling along `σ : I' ≃ I`
+   realizes `a ∘ σ` on the factors `κ ∘ σ`. It goes through
+   `(Equiv.piCongrLeft κ σ).symm : (∀ i, κ i) ≃ (∀ i', κ (σ i'))`, with
+   action `x ↦ fun i' => x (σ i')`. B10b's matrix is
+   `Matrix.reindex (Equiv.piCongrLeft r.κ σ).symm (Equiv.refl n) r.F`. The
+   definition is
+   `permute σ := (triple κ).symm.trans ((piCongrLeft κ σ).symm.trans (triple (κ ∘ σ)))`,
+   with action `(x 0, (x 1, x 2)) ↦ (x (σ 0), (x (σ 1), x (σ 2)))`.
+   `coords_reindex` follows from
+   `(r.reindex σ).Ftri = reindex (permute σ) (refl) r.Ftri`. Evidence:
+   Mathlib recon shows the type, the action via `piCongrLeft_symm_apply`,
+   the reindexed matrix type, the composite's type, and its action
+   (proved). Planned signatures add `permute`'s body, `permute_apply`,
+   `Realization.reindex` and `Realization.reindex_F`.
 
-The Anamnesis source-publication issue remains closed. Retain the accepted
-implementation pin `cee4f48b03d4c0a568c852da13966178b163b5ff`, its acceptance
-qualifications at `6f3f5e2395e1ae6b95e7033b5d62acf4139b74fe`, and the
-inherited Amalgam/mathlib pins. Fresh source resolution and a fresh root
-build using only pinned dependency caches were independently verified in
-the first review. No sibling publication or changes are needed.
+The same orientation is now used throughout. C8 relabels along
+`σ : I' ≃ I` by `a ↦ a ∘ σ` (previously `σ : I ≃ I'`). N0 relabels with
+`(piCongrLeft κ σ).symm` realizing `a ∘ σ` (previously `piCongrLeft`
+realizing `a ∘ σ.symm`). N7 now uses
+`(piCongrLeft κ σ).symm.trans (piCongrRight e)` with `e i : κ (σ i) ≃ κ i`,
+so it is N0 followed by C5. It sends realizations of `a` to realizations of
+`a ∘ σ` on the same profile. B7 and B10b use C5 and N0. Outside the inventory's
+description of `piCongrLeft` itself, no coordinate formula in PLAN uses
+`piCongrLeft` without `.symm` or `prodAssoc … .symm`. The inventory
+gains rows for `Equiv.prodAssoc`, `Equiv.piCongrRight`,
+`Equiv.piCongrLeft`/`piCongrLeft_symm_apply`, and
+`extC`/`extC_apply`/`extA`/`extB`; `localEquiv` joins the reindex row.
 
-- **1 closed:** S1/S1' distinguish ambient and non-unital spectral
-  projections; S5 proves the support projection before S5' derives
-  centrality and simplicity. The rank-increase argument now supplies the
-  membership and orthogonality it needs, with no circular ideal argument.
-  S6/S7 consume the correct hypotheses, and S8 retains multiplicities.
-- **2 closed:** R8 constructs the intrinsic componentwise tensor star by
-  conjugating basis coefficients, uses the noncommutative product, proves
-  star preservation before using star generation, and ends in an actual
-  `StarAlgEquiv`. The dimension argument uses the tensor-product basis.
-  The source-inspected `noncommProd_mul_distrib` has precisely the
-  cross-commutation condition for distinct slots that the route supplies.
-- **3 closed:** the uniqueness and quotient endpoints require nonempty
-  labels. The empty-label reconstruction base is separate. The planned
-  control-3 endpoint includes the nonzero abstract tensor and its zero
-  multiplication image; control 4 requires pointwise fixation.
-- **4 partially closed:** the local-trace normalization and its controls
-  are correct. The rectangular density equivalence, `triple`, and `Ftri`
-  now give a viable bridge route. Ambient covariance and changes of role
-  are distinguished. The three concrete expressions below remain wrong.
-- **5 partially closed:** the matrix inner-product and tensor-basis APIs
-  are correctly identified; the added Anamnesis transport and fiber
-  examples restate their actual types. The remaining compiled-evidence
-  claims below are unsupported by the submitted modules.
+## Correction 5 — CLOSED
 
-## Remaining correction 4 — Check coordinate expressions at their actual types
+- `PiTensorProduct.liftAlgHom` is restated with its `one` and `mul`
+  hypotheses at type `(⨂[ℂ] i, A i) →ₐ[ℂ] S`, together with the
+  elementary-tensor law `liftAlgHom f one mul (tprod ℂ x) = f x`.
+- `StarAlgEquiv.ofAlgEquiv` is restated with its `map_star` hypothesis,
+  together with `ofAlgEquiv f map_star x = f x` (`rfl`).
+- `AlgEquiv.ofBijective`, which R8g also uses, is restated.
+- `Basis.piTensorProduct_apply` is restated and labelled ✓.
+- The inventory has a row for `AlgEquiv.ofBijective`/`StarAlgEquiv.ofAlgEquiv`.
+- The legend's LOCAL now reads: a planned local proof for which no direct
+  imported discharge was identified. The qualified negative searches are
+  unchanged.
+- The legend now states the label scope: in a table cell a label covers
+  every name back to the previous label; in prose it covers only the name
+  it follows.
 
-A disposable Lean probe through `import Merismos`, using arbitrary finite
-index types, rejected all three expressions as written in PLAN:
+Every ✓ is now traceable to an example that names the declaration outside
+comments. A script audit over PLAN (outside code fences) found no ✓ label
+whose declaration is absent from the recon code. Reconciling labels
+required these changes:
 
-1. **B3, association direction.** `X ⊗ₖ 1_C` has indices `(A × B) × C`.
-   `Matrix.reindex (Equiv.prodAssoc A B C).symm …` reindexes in the opposite
-   direction and cannot produce the required `A × (B × C)` matrix. The
-   associator used for `reindex` must go from the source index to the target
-   index. Keep `Matrix.reindex` distinct from contravariant `submatrix`.
-2. **B7, factor-profile transport.** Given `e : ∀ i, κ i ≃ κ' i`,
-   `Equiv.piCongrLeft e` is not an equivalence between the product profiles.
-   `piCongrLeft` changes the base label type; this transport acts inside
-   each factor. The required domain and codomain are
-   `(∀ i, κ i) ≃ (∀ i, κ' i)`, with action `x ↦ fun i => e i (x i)`.
-3. **B10b, role-permutation direction.** `Equiv.piCongrLeft κ σ` has type
-   `(∀ i, κ (σ i)) ≃ (∀ i, κ i)`. The displayed reindexing of `r.F` needs
-   the reverse direction to realize `a ∘ σ`. State and check the forward
-   action `x ↦ fun i => x (σ i)`, and use that same convention for
-   `r.reindex`, `permute`, and `coords_reindex`.
+- Instance examples that went through `inferInstance` now name the
+  instance: `IsSimpleRing.matrix`, `Algebra.IsCentral.matrix`,
+  `PiTensorProduct.instAlgebra`, `TensorProduct.instInnerProductSpace`,
+  and the new `StarSubalgebra.completeLattice`.
+- `Matrix.kroneckerMap`/`kronecker` and the binary tensor star instances
+  are now §, since they appear only through notation or inference.
 
-These are not additional bridge theorems. They are uses of existing
-coordinate APIs whose directions determine whether the planned formulas
-are meaningful. The rectangular adapter alone does not fix them.
+Line references corrected against the pinned source:
 
-Required end state: correct these expressions and their occurrences in
-PLAN. Add three small compiled reconnaissance examples with the stated
-domains/codomains, using generic factor types; show the corresponding
-coordinate actions as well as the types. This is the missing verification
-boundary: an imported declaration's availability does not check its use
-inside a planned coordinate formula. Do not implement `Density.conjRect`,
-`obsDatumEquiv`, or the later recovery theorems to close this item.
+- `IsAlgClosed.lean` 22, 33
+- `Central/Matrix.lean` 30
+- `Subalgebra/Centralizer.lean` 41, 46, 180
+- `UnitaryStarAlgAut.lean` 34, 74
+- `MatrixAlgebra.lean` 289
+- `InnerProductSpace/TensorProduct.lean` 144
+- `StarSubalgebra.completeLattice` at `Star/Subalgebra.lean:668`
 
-Closure evidence: the corrected PLAN expressions point to those compiled
-examples, and the root build passes. Verify that equivalent profile and
-role transports use the same orientation throughout the plan.
+## Evidence
 
-## Remaining correction 5 — Match evidence labels to actual examples
-
-PLAN marks `PiTensorProduct.liftAlgHom` as compiled in both its inventory
-and R8c, and marks `StarAlgEquiv.ofAlgEquiv` as compiled in R8g. Neither
-name occurs in a proof/example in the submitted reconnaissance. Imports
-alone do not meet the plan's definition of a compiled restatement. The
-reviewer inspected both declarations in the pinned source: they exist with
-the needed signatures, so this is an evidence gap, not an unavailable API.
-
-Required end state: add focused compiled restatements of those two
-interfaces, including the multiplicativity and star-preservation
-hypotheses. Reconcile the ✓/§ labels with the actual examples; in
-particular, give `Basis.piTensorProduct_apply` its own source-inspected
-label unless it is restated. Change the status legend's absolute
-"absent from every dependency" characterization of LOCAL to mean a planned
-local proof for which no direct imported discharge was identified. Keep
-the already qualified negative searches.
-
-Closure evidence: every compiled-evidence claim is traceable to its exact
-example; all other inspected declarations are labelled as source-inspected.
-Update the submission's evidence list accordingly. No broader API census
-or new mathematical implementation is needed.
-
-## Independent verification
-
-- `nix develop -c lake --rehash --wfail build`: success, 3112 jobs,
-  with no warnings. This checks the compiled candidate, not the planned
-  signatures in Markdown.
-- `uv run scripts/controls.py`: 61/61 exact checks passed, including
-  the new local-trace and proper-corner checks. These are matrix identities,
-  not Lean proofs of the planned structure theorems.
-- `nix flake check`: all configured checks passed; Nix reused cached
-  results for this candidate.
-- Project Lean-source scan for `sorry`, `admit`, `axiom`, `native_decide`,
-  `unsafe`, and `implemented_by`: no matches. This remains a textual scan,
-  not a transitive axiom audit. There are no Merismos closing theorems at M0.
-- Comparison with the prior review confirms unchanged pins, manifest,
-  Family, Status and root imports. The prior fresh-resolution evidence and
-  sampled Anamnesis axiom audit remain applicable; neither was repeated.
-- Disposable elaboration probe: the three coordinate expressions above
-  fail with the stated domain/type mismatches. The relevant associator,
-  dependent-function equivalences, tensor lift and star-equivalence
-  constructor were also inspected in the pinned sources.
-
-## Next submission
-
-Work from this REVIEW.md and close only the remaining parts of corrections
-4–5. Preserve the closed corrections and the complete proposal scope.
-Update PLAN and the focused reconnaissance, run the root build, exact
-controls, formatter and flake checks, and scan the submitted Lean sources.
-Repeat dependency-resolution checks only if their source or pins change.
-
-Commit the implementation candidate, then rewrite REVIEW.md as
-`READY FOR REVIEW`, `Turn: reviewer`, with the exact candidate and evidence
-for both remaining corrections. Merely replying in chat is not a
-submission. M1 opens only after M0 is accepted unconditionally.
+- `nix develop -c lake --rehash --wfail build`: success, 3112 jobs, no
+  warnings.
+- `uv run scripts/controls.py`: 61/61 exact checks passed; the script is
+  unchanged.
+- `nix fmt`: no changes. `nix flake check`: all checks passed.
+- Lean-source scan of `Merismos/` and `Merismos.lean` for `sorry`, `admit`,
+  `axiom`, `native_decide`, `unsafe`, `implemented_by`: no matches.
+- Changed files: `PLAN.md`, `README.md` (status paragraph),
+  `Merismos/Recon/Mathlib.lean`, `Merismos/Recon/Anamnesis.lean`.

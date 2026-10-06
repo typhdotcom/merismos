@@ -345,4 +345,37 @@ theorem embedAt_congr {κ' : I → Type} [∀ i, Fintype (κ' i)] [∀ i, Decida
 
 end Transport
 
+section Conj
+
+variable {I I' : Type} [Fintype I] [DecidableEq I] [Fintype I'] [DecidableEq I']
+variable {κ : I → Type} [∀ i, Fintype (κ i)] [∀ i, DecidableEq (κ i)]
+
+/-- Relabelling coordinates carries `LocalAlgebra κ (σ i')` to `LocalAlgebra (κ ∘ σ) i'`. -/
+theorem conjAlg_ofEquiv_relabel (σ : I' ≃ I) (i' : I') :
+    conjAlg (UnitaryMap.ofEquiv (Equiv.piCongrLeft κ σ).symm) (LocalAlgebra κ (σ i')) =
+      LocalAlgebra (fun i' => κ (σ i')) i' := by
+  ext X
+  rw [mem_conjAlg_ofEquiv, mem_localAlgebra, mem_localAlgebra]
+  refine exists_congr fun Y => ?_
+  rw [embedAt_relabel, ← submatrix_equiv_inj (Equiv.piCongrLeft κ σ).symm, submatrix_submatrix]
+  simp
+
+/-- Matching profiles along `e i : κ i ≃ κ' i` carries each local algebra to the matching one. -/
+theorem conjAlg_ofEquiv_congr {κ' : I → Type} [∀ i, Fintype (κ' i)] [∀ i, DecidableEq (κ' i)]
+    (e : ∀ i, κ i ≃ κ' i) (i : I) :
+    conjAlg (UnitaryMap.ofEquiv (Equiv.piCongrRight e)) (LocalAlgebra κ i) = LocalAlgebra κ' i := by
+  ext X
+  rw [mem_conjAlg_ofEquiv, mem_localAlgebra, mem_localAlgebra]
+  constructor
+  · rintro ⟨Y, hY⟩
+    refine ⟨Y.submatrix (e i).symm (e i).symm, ?_⟩
+    rw [embedAt_congr, hY, submatrix_submatrix]
+    simp
+  · rintro ⟨Z, rfl⟩
+    refine ⟨Z.submatrix (e i) (e i), ?_⟩
+    rw [← submatrix_equiv_inj (Equiv.piCongrRight e).symm, ← embedAt_congr, submatrix_submatrix]
+    simp
+
+end Conj
+
 end Merismos

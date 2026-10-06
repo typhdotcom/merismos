@@ -18,6 +18,11 @@ open scoped Kronecker
 variable {l m n : Type} [Fintype l] [Fintype m] [Fintype n] [DecidableEq l] [DecidableEq m]
   [DecidableEq n]
 
+instance Alg.finiteDimensional (D : Alg n) : FiniteDimensional ℂ D :=
+  Module.Finite.of_injective
+    ({ toFun := Subtype.val, map_add' := fun _ _ => rfl, map_smul' := fun _ _ => rfl } :
+      D →ₗ[ℂ] Matrix n n ℂ) Subtype.val_injective
+
 section Commutant
 
 theorem le_commutant_comm {D E : Alg n} : D ≤ commutant E ↔ E ≤ commutant D :=

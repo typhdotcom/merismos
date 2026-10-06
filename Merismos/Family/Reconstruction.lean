@@ -102,6 +102,15 @@ theorem IsComplete.relabel {I' : Type} (h : a.IsComplete) (σ : I' ≃ I) :
     rw [generated, ← h.2, generated]
     exact σ.iSup_comp (g := a)⟩
 
+/-- Completeness is invariant under ambient conjugation. -/
+theorem IsComplete.conj {m : Type} [Fintype m] [DecidableEq m] (h : a.IsComplete)
+    (U : UnitaryMap m n) : Family.IsComplete fun i => conjAlg U (a i) := by
+  refine ⟨fun i j hij X hX Y hY => (conjBy U).symm.injective ?_, ?_⟩
+  · rw [map_mul, map_mul]
+    exact h.1 i j hij _ hX _ hY
+  · change ⨆ i, conjAlg U (a i) = ⊤
+    rw [← conjAlg_iSup, ← generated, h.2, conjAlg_top]
+
 end Family
 
 section Realization

@@ -167,4 +167,371 @@ theorem eq_tensorUnitary_of_conjAlg_eq [Nonempty I] (W : UnitaryMap (∀ i, κ i
 
 end Local
 
+section Induced
+
+/-- The family induced by a coordinate map: `i ↦ F* LocalAlgebra(i) F`. -/
+def induced (F : UnitaryMap (∀ i, κ i) n) : Family I n :=
+  fun i => conjAlg F.symm (LocalAlgebra κ i)
+
+omit [∀ i, Nonempty (κ i)] in
+theorem induced_apply (F : UnitaryMap (∀ i, κ i) n) (i : I) :
+    induced F i = conjAlg F.symm (LocalAlgebra κ i) := rfl
+
+omit [∀ i, Nonempty (κ i)] in
+/-- The induced-algebra computation law: `induced F i = {F* Y F | Y ∈ LocalAlgebra(i)}`. -/
+theorem coe_induced (F : UnitaryMap (∀ i, κ i) n) (i : I) :
+    (induced F i : Set (Matrix n n ℂ)) =
+      (fun Y => F.valᴴ * Y * F.val) '' (LocalAlgebra κ i : Set _) := by
+  rw [induced_apply, coe_conjAlg, UnitaryMap.symm_val, conjTranspose_conjTranspose]
+
+omit [∀ i, Nonempty (κ i)] in
+theorem mem_induced {F : UnitaryMap (∀ i, κ i) n} {i : I} {X : Matrix n n ℂ} :
+    X ∈ induced F i ↔ F.val * X * F.valᴴ ∈ LocalAlgebra κ i := by
+  rw [induced_apply, mem_conjAlg, UnitaryMap.symm_val, conjTranspose_conjTranspose]
+
+omit [∀ i, Nonempty (κ i)] in
+theorem conjAlg_induced (F : UnitaryMap (∀ i, κ i) n) (i : I) :
+    conjAlg F (induced F i) = LocalAlgebra κ i :=
+  conjAlg_conjAlg_symm F
+
+/-- A coordinate map realizes the family it induces. -/
+def Realization.ofUnitaryMap (F : UnitaryMap (∀ i, κ i) n) : Realization (induced F) :=
+  Realization.mk' κ F (conjAlg_induced F)
+
+theorem Realization.ofUnitaryMap_F (F : UnitaryMap (∀ i, κ i) n) :
+    (Realization.ofUnitaryMap F).F = F.val := rfl
+
+theorem isComplete_induced (F : UnitaryMap (∀ i, κ i) n) : (induced F).IsComplete :=
+  (Realization.ofUnitaryMap F).isComplete
+
+theorem finrank_induced (F : UnitaryMap (∀ i, κ i) n) (i : I) :
+    finrank ℂ (induced F i) = Fintype.card (κ i) ^ 2 :=
+  (Realization.ofUnitaryMap F).finrank_member i
+
+/-- A realization's coordinate map induces the realized family. -/
+theorem Realization.induced_eq {a : Family I n} (r : Realization a) :
+    induced r.toUnitaryMap = a :=
+  funext fun i => by rw [induced_apply, ← r.conjAlg_eq i, conjAlg_symm_conjAlg]
+
+omit [∀ i, Nonempty (κ i)] in
+theorem induced_tensorUnitary_comp (u : ∀ i, unitaryGroup (κ i) ℂ) (F : UnitaryMap (∀ i, κ i) n) :
+    induced ((UnitaryMap.ofUnitary (tensorUnitary u)).comp F) = induced F :=
+  funext fun i => by
+    rw [induced_apply, induced_apply, UnitaryMap.symm_comp, conjAlg_comp,
+      ← (conjAlg_eq_iff _).1 (conjAlg_tensorUnitary u i)]
+
+/-- **Uniqueness up to local unitaries.** With nonempty labels, two unitary coordinate maps of the
+same profile induce the same labelled family exactly when they differ by a tensor product of
+local unitaries. -/
+theorem induced_eq_induced_iff [Nonempty I] (F G : UnitaryMap (∀ i, κ i) n) :
+    induced F = induced G ↔ ∃ u : ∀ i, unitaryGroup (κ i) ℂ, G.val = (tensorUnitary u : Matrix (∀ i, κ i) (∀ i, κ i) ℂ) * F.val := by
+  constructor
+  · intro h
+    obtain ⟨u, hu⟩ := eq_tensorUnitary_of_conjAlg_eq (G.comp F.symm) fun i => by
+      rw [conjAlg_comp, ← induced_apply, h, induced_apply, conjAlg_conjAlg_symm]
+    refine ⟨u, ?_⟩
+    rw [← hu, UnitaryMap.comp_val, UnitaryMap.symm_val, Matrix.mul_assoc, F.star_mul_self,
+      Matrix.mul_one]
+  · rintro ⟨u, hu⟩
+    rw [show G = (UnitaryMap.ofUnitary (tensorUnitary u)).comp F from UnitaryMap.ext hu,
+      induced_tensorUnitary_comp]
+
+end Induced
+
+section Gauge
+
+omit [DecidableEq I] [∀ i, Nonempty (κ i)] in
+theorem tensorUnitary_mul_val (u v : ∀ i, unitaryGroup (κ i) ℂ) :
+    [DecidableEq I] → (tensorUnitary u : Matrix (∀ i, κ i) (∀ i, κ i) ℂ) * tensorUnitary v =
+      tensorUnitary (u * v) := by
+  intro
+  rw [map_mul]
+  rfl
+
+/-- **The gauge kernel.** A tuple of local unitaries has trivial tensor product exactly when it is
+a tuple of scalar phases with product one. This includes one-dimensional factors. -/
+theorem tensorUnitary_eq_one_iff (u : ∀ i, unitaryGroup (κ i) ℂ) :
+    tensorUnitary u = 1 ↔
+      ∃ z : I → ℂ, (∀ i, ‖z i‖ = 1 ∧ (u i : Matrix (κ i) (κ i) ℂ) = z i • 1) ∧ ∏ i, z i = 1 := by
+  constructor
+  · intro h
+    have hscalar : ∀ i, ∃ z : ℂ, (u i : Matrix (κ i) (κ i) ℂ) = z • 1 := fun i => by
+      have hc : (u i : Matrix (κ i) (κ i) ℂ) ∈ commutant (⊤ : Alg (κ i)) :=
+        mem_commutant.2 fun Y _ => by
+          have h1 := tensorUnitary_conj_embedAt u i Y
+          rw [h] at h1
+          simp only [OneMemClass.coe_one, Matrix.one_mul, conjTranspose_one, Matrix.mul_one] at h1
+          have h2 := embedAt_injective i h1
+          calc Y * u i = (u i * Y * (u i : Matrix (κ i) (κ i) ℂ)ᴴ) * u i := by rw [← h2]
+            _ = u i * Y := by
+              rw [Matrix.mul_assoc, ← star_eq_conjTranspose, Unitary.star_mul_self_of_mem (u i).2,
+                Matrix.mul_one]
+      rw [commutant_top] at hc
+      obtain ⟨z, hz⟩ := StarSubalgebra.mem_bot.1 hc
+      exact ⟨z, by rw [← hz, Algebra.algebraMap_eq_smul_one]⟩
+    choose z hz using hscalar
+    refine ⟨z, fun i => ⟨?_, hz i⟩, ?_⟩
+    · have h1 : star (u i : Matrix (κ i) (κ i) ℂ) * u i = 1 := Unitary.star_mul_self_of_mem (u i).2
+      rw [hz i, star_smul, star_one, smul_mul_smul_comm, Matrix.one_mul] at h1
+      obtain ⟨x⟩ : Nonempty (κ i) := inferInstance
+      have h2 := congrFun (congrFun h1 x) x
+      simp only [Matrix.smul_apply, one_apply_eq, smul_eq_mul, mul_one] at h2
+      have h3 : Complex.normSq (z i) = 1 := by
+        exact_mod_cast Complex.normSq_eq_conj_mul_self.trans h2
+      rw [Complex.normSq_eq_norm_sq] at h3
+      exact (pow_eq_one_iff_of_nonneg (norm_nonneg _) two_ne_zero).1 h3
+    · have h1 := congrArg Subtype.val h
+      rw [tensorUnitary_apply, show (fun i => (u i : Matrix (κ i) (κ i) ℂ)) =
+        fun i => z i • (1 : Matrix (κ i) (κ i) ℂ) from funext hz, tensorMatrix_scalar] at h1
+      obtain ⟨x⟩ : Nonempty (∀ i, κ i) := inferInstance
+      have h2 := congrFun (congrFun h1 x) x
+      simpa using h2
+  · rintro ⟨z, hz, hprod⟩
+    apply Subtype.ext
+    rw [tensorUnitary_apply, show (fun i => (u i : Matrix (κ i) (κ i) ℂ)) =
+      fun i => z i • (1 : Matrix (κ i) (κ i) ℂ) from funext fun i => (hz i).2,
+      tensorMatrix_scalar, hprod, one_smul]
+    rfl
+
+variable (κ) in
+/-- The gauge group: the image of the tensor-product map from local unitaries. -/
+def localUnitaries : Subgroup (unitaryGroup (∀ i, κ i) ℂ) :=
+  (tensorUnitary (κ := κ)).range
+
+omit [∀ i, Nonempty (κ i)] in
+/-- The gauge group acts freely on coordinate maps by left composition. -/
+theorem localUnitaries_free {g : unitaryGroup (∀ i, κ i) ℂ} (_hg : g ∈ localUnitaries κ)
+    (F : UnitaryMap (∀ i, κ i) n) (h : (g : Matrix (∀ i, κ i) (∀ i, κ i) ℂ) * F.val = F.val) :
+    g = 1 := by
+  apply Subtype.ext
+  calc (g : Matrix (∀ i, κ i) (∀ i, κ i) ℂ)
+        = (g : Matrix (∀ i, κ i) (∀ i, κ i) ℂ) * (F.val * F.valᴴ) := by
+        rw [F.mul_star_self, Matrix.mul_one]
+    _ = 1 := by rw [← Matrix.mul_assoc, h, F.mul_star_self]
+
+end Gauge
+
+section Equivalence
+
+variable (κ n) in
+/-- Coordinate maps related by left composition with local unitaries. -/
+def presentationSetoid : Setoid (UnitaryMap (∀ i, κ i) n) where
+  r F G := ∃ u : ∀ i, unitaryGroup (κ i) ℂ, G.val = (tensorUnitary u : Matrix (∀ i, κ i) (∀ i, κ i) ℂ) * F.val
+  iseqv := {
+    refl := fun F => ⟨1, by rw [map_one]; exact (Matrix.one_mul _).symm⟩
+    symm := fun {F G} ⟨u, h⟩ => ⟨u⁻¹, by
+      rw [h, ← Matrix.mul_assoc, tensorUnitary_mul_val, inv_mul_cancel, map_one]
+      exact (Matrix.one_mul _).symm⟩
+    trans := fun {F G H} ⟨u, h⟩ ⟨v, h'⟩ => ⟨v * u, by
+      rw [h', h, ← Matrix.mul_assoc, tensorUnitary_mul_val]⟩ }
+
+variable (κ n) in
+/-- Tensor presentations: unitary coordinate maps modulo local unitaries. -/
+abbrev Presentations : Type := Quotient (presentationSetoid κ n)
+
+variable (κ n) in
+/-- Complete families whose members have dimensions `dᵢ² = (card κᵢ)²`. -/
+def CompleteFamilies : Type :=
+  {a : Family I n // a.IsComplete ∧ ∀ i, finrank ℂ (a i) = Fintype.card (κ i) ^ 2}
+
+/-- The forward map `[F] ↦ (i ↦ F* LocalAlgebra(i) F)`. -/
+def presentationFamily : Presentations κ n → CompleteFamilies κ n :=
+  Quotient.lift (fun F => ⟨induced F, isComplete_induced F, finrank_induced F⟩)
+    fun F G ⟨u, h⟩ => Subtype.ext <| by
+      change induced F = induced G
+      rw [show G = (UnitaryMap.ofUnitary (tensorUnitary u)).comp F from UnitaryMap.ext h,
+        induced_tensorUnitary_comp]
+
+theorem presentationFamily_mk (F : UnitaryMap (∀ i, κ i) n) :
+    (presentationFamily ⟦F⟧).val = induced F := rfl
+
+/-- A realization transported to the profile `κ` along `card (r.κ i) = card (κ i)`. -/
+noncomputable def Realization.matchProfile {a : Family I n} (r : Realization a)
+    (h : ∀ i, Fintype.card (r.κ i) = Fintype.card (κ i)) : UnitaryMap (∀ i, κ i) n :=
+  (UnitaryMap.ofEquiv (Equiv.piCongrRight fun i => Fintype.equivOfCardEq (h i))).comp
+    r.toUnitaryMap
+
+omit [∀ i, Nonempty (κ i)] in
+theorem Realization.induced_matchProfile {a : Family I n} (r : Realization a)
+    (h : ∀ i, Fintype.card (r.κ i) = Fintype.card (κ i)) : induced (r.matchProfile h) = a :=
+  funext fun i => by
+    rw [induced_apply, Realization.matchProfile, UnitaryMap.symm_comp, conjAlg_comp,
+      ← (conjAlg_eq_iff _).1 (conjAlg_ofEquiv_congr _ i), ← r.conjAlg_eq i, conjAlg_symm_conjAlg]
+
+/-- **Reconstruction.** A coordinate map of profile `κ` inducing a given complete family. -/
+noncomputable def reconstruct [Nonempty n] (a : CompleteFamilies κ n) : UnitaryMap (∀ i, κ i) n :=
+  (Realization.ofComplete a.2.1).matchProfile fun i => by
+    have h := (Realization.ofComplete a.2.1).finrank_member i
+    rw [a.2.2 i] at h
+    exact (Nat.pow_left_injective two_ne_zero h).symm
+
+omit [∀ i, Nonempty (κ i)] in
+theorem induced_reconstruct [Nonempty n] (a : CompleteFamilies κ n) :
+    induced (reconstruct a) = a.val :=
+  Realization.induced_matchProfile _ _
+
+variable (κ n) in
+/-- **The reconstruction equivalence.** At a fixed positive profile, tensor presentations modulo
+local unitaries are equivalent to complete families with `dim a(i) = dᵢ²`. The forward map is
+`[F] ↦ induced F`, the inverse is reconstruction. -/
+noncomputable def reconstructionEquiv [Nonempty I] [Nonempty n] :
+    Presentations κ n ≃ CompleteFamilies κ n where
+  toFun := presentationFamily
+  invFun a := ⟦reconstruct a⟧
+  left_inv := Quotient.ind fun F =>
+    Quotient.sound ((induced_eq_induced_iff (reconstruct _) F).1 (induced_reconstruct _))
+  right_inv a := Subtype.ext (induced_reconstruct a)
+
+theorem reconstructionEquiv_mk [Nonempty I] [Nonempty n] (F : UnitaryMap (∀ i, κ i) n) :
+    (reconstructionEquiv κ n ⟦F⟧).val = induced F := rfl
+
+theorem reconstructionEquiv_symm_apply [Nonempty I] [Nonempty n] (a : CompleteFamilies κ n) :
+    (reconstructionEquiv κ n).symm a = ⟦reconstruct a⟧ := rfl
+
+/-- Round trip from presentations. -/
+theorem reconstructionEquiv_symm_apply_apply [Nonempty I] [Nonempty n] (P : Presentations κ n) :
+    (reconstructionEquiv κ n).symm (reconstructionEquiv κ n P) = P :=
+  (reconstructionEquiv κ n).symm_apply_apply P
+
+/-- Round trip from families. -/
+theorem reconstructionEquiv_apply_symm_apply [Nonempty I] [Nonempty n] (a : CompleteFamilies κ n) :
+    reconstructionEquiv κ n ((reconstructionEquiv κ n).symm a) = a :=
+  (reconstructionEquiv κ n).apply_symm_apply a
+
+/-- **Fibers are orbits.** The coordinate maps inducing `induced F` form one orbit of the gauge
+group, which acts on it freely and transitively. -/
+noncomputable def fiberEquiv [Nonempty I] (F : UnitaryMap (∀ i, κ i) n) :
+    {G : UnitaryMap (∀ i, κ i) n // induced G = induced F} ≃ localUnitaries κ where
+  toFun G := ⟨(G.1.comp F.symm).toUnitary, by
+    obtain ⟨u, hu⟩ := (induced_eq_induced_iff F G.1).1 G.2.symm
+    refine ⟨u, Subtype.ext ?_⟩
+    change (tensorUnitary u : Matrix _ _ ℂ) = G.1.val * F.valᴴ
+    rw [hu, Matrix.mul_assoc, F.mul_star_self, Matrix.mul_one]⟩
+  invFun g := ⟨(UnitaryMap.ofUnitary g).comp F, by
+    obtain ⟨u, hu⟩ := g.2
+    rw [show (g : unitaryGroup (∀ i, κ i) ℂ) = tensorUnitary u from hu.symm]
+    exact induced_tensorUnitary_comp u F⟩
+  left_inv G := Subtype.ext (UnitaryMap.ext (by
+    change G.1.val * F.valᴴ * F.val = G.1.val
+    rw [Matrix.mul_assoc, F.star_mul_self, Matrix.mul_one]))
+  right_inv g := Subtype.ext (Subtype.ext (by
+    change ((g : unitaryGroup (∀ i, κ i) ℂ) : Matrix (∀ i, κ i) (∀ i, κ i) ℂ) * F.val * F.valᴴ =
+      (g : unitaryGroup (∀ i, κ i) ℂ)
+    rw [Matrix.mul_assoc, F.mul_star_self, Matrix.mul_one]))
+
+theorem fiberEquiv_symm_apply [Nonempty I] (F : UnitaryMap (∀ i, κ i) n)
+    (g : localUnitaries κ) :
+    ((fiberEquiv F).symm g).1.val =
+      ((g : unitaryGroup (∀ i, κ i) ℂ) : Matrix (∀ i, κ i) (∀ i, κ i) ℂ) * F.val := rfl
+
+end Equivalence
+
+section Covariance
+
+omit [∀ i, Nonempty (κ i)] in
+/-- **Ambient covariance.** `induced (F U*) = U (induced F) U*`. -/
+theorem induced_comp_symm (F : UnitaryMap (∀ i, κ i) n) (U : UnitaryMap n n) :
+    induced (F.comp U.symm) = fun i => conjAlg U (induced F i) :=
+  funext fun i => by
+    rw [induced_apply, induced_apply, UnitaryMap.symm_comp, conjAlg_comp,
+      show U.symm.symm = U from UnitaryMap.ext (conjTranspose_conjTranspose _)]
+
+/-- Ambient conjugation acts on complete families of profile `κ`. -/
+def CompleteFamilies.conj (U : UnitaryMap n n) (a : CompleteFamilies κ n) : CompleteFamilies κ n :=
+  ⟨fun i => conjAlg U (a.val i), a.2.1.conj U, fun i => by rw [finrank_conjAlg, a.2.2 i]⟩
+
+variable {I' : Type} [Fintype I'] [DecidableEq I']
+
+/-- Relabelling a coordinate map along `σ : I' ≃ I`, through `(Equiv.piCongrLeft κ σ).symm`. -/
+def relabelMap (F : UnitaryMap (∀ i, κ i) n) (σ : I' ≃ I) : UnitaryMap (∀ i', κ (σ i')) n :=
+  (UnitaryMap.ofEquiv (Equiv.piCongrLeft κ σ).symm).comp F
+
+omit [∀ i, Nonempty (κ i)] in
+/-- **Relabelling covariance.** The relabelled map has profile `κ ∘ σ` and induces `a ∘ σ`. -/
+theorem induced_relabelMap (F : UnitaryMap (∀ i, κ i) n) (σ : I' ≃ I) :
+    induced (relabelMap F σ) = induced F ∘ σ :=
+  funext fun i' => by
+    rw [induced_apply, relabelMap, UnitaryMap.symm_comp, conjAlg_comp,
+      ← (conjAlg_eq_iff _).1 (conjAlg_ofEquiv_relabel σ i')]
+    rfl
+
+/-- Relabelling complete families, transporting the profile with the labels. -/
+def CompleteFamilies.relabel (σ : I' ≃ I) (a : CompleteFamilies κ n) :
+    CompleteFamilies (fun i' => κ (σ i')) n :=
+  ⟨a.val ∘ σ, a.2.1.relabel σ, fun i' => a.2.2 (σ i')⟩
+
+theorem reconstructionEquiv_relabelMap [Nonempty I] [Nonempty I'] [Nonempty n]
+    (F : UnitaryMap (∀ i, κ i) n) (σ : I' ≃ I) :
+    reconstructionEquiv (fun i' => κ (σ i')) n ⟦relabelMap F σ⟧ =
+      (reconstructionEquiv κ n ⟦F⟧).relabel σ :=
+  Subtype.ext (induced_relabelMap F σ)
+
+/-- The permutation operator of `σ` with slot identifications `e i : κ (σ i) ≃ κ i`:
+relabelling followed by profile matching, `x ↦ fun i => e i (x (σ i))`. -/
+def permOp (σ : Equiv.Perm I) (e : ∀ i, κ (σ i) ≃ κ i) : UnitaryMap (∀ i, κ i) (∀ i, κ i) :=
+  (UnitaryMap.ofEquiv (Equiv.piCongrRight e)).comp
+    (UnitaryMap.ofEquiv (Equiv.piCongrLeft κ σ).symm)
+
+omit [∀ i, Nonempty (κ i)] in
+theorem conjAlg_permOp (σ : Equiv.Perm I) (e : ∀ i, κ (σ i) ≃ κ i) (i : I) :
+    conjAlg (permOp σ e) (LocalAlgebra κ (σ i)) = LocalAlgebra κ i := by
+  rw [permOp, conjAlg_comp, conjAlg_ofEquiv_relabel, conjAlg_ofEquiv_congr]
+
+omit [∀ i, Nonempty (κ i)] in
+theorem induced_permOp_comp (σ : Equiv.Perm I) (e : ∀ i, κ (σ i) ≃ κ i)
+    (F : UnitaryMap (∀ i, κ i) n) : induced ((permOp σ e).comp F) = induced F ∘ σ :=
+  funext fun i => by
+    rw [induced_apply, UnitaryMap.symm_comp, conjAlg_comp,
+      ← (conjAlg_eq_iff _).1 (conjAlg_permOp σ e i)]
+    rfl
+
+/-- **Forgetting labels at a fixed profile.** Two coordinate maps induce the same family up to a
+permutation of labels exactly when they differ by local unitaries composed with a permutation
+operator of equally dimensioned slots. -/
+theorem exists_perm_iff [Nonempty I] (F G : UnitaryMap (∀ i, κ i) n) :
+    (∃ σ : Equiv.Perm I, induced G = induced F ∘ σ) ↔
+      ∃ (σ : Equiv.Perm I) (e : ∀ i, κ (σ i) ≃ κ i) (u : ∀ i, unitaryGroup (κ i) ℂ),
+        G.val = (tensorUnitary u : Matrix (∀ i, κ i) (∀ i, κ i) ℂ) * (permOp σ e).val * F.val := by
+  constructor
+  · rintro ⟨σ, h⟩
+    have hcard : ∀ i, Fintype.card (κ (σ i)) = Fintype.card (κ i) := fun i => by
+      have h1 := finrank_induced G i
+      rw [h, Function.comp_apply, finrank_induced] at h1
+      exact Nat.pow_left_injective two_ne_zero h1
+    let e := fun i => Fintype.equivOfCardEq (hcard i)
+    obtain ⟨u, hu⟩ :=
+      (induced_eq_induced_iff ((permOp σ e).comp F) G).1 (by rw [induced_permOp_comp, h])
+    exact ⟨σ, e, u, by rw [hu, UnitaryMap.comp_val, Matrix.mul_assoc]⟩
+  · rintro ⟨σ, e, u, h⟩
+    refine ⟨σ, ?_⟩
+    rw [show G = (UnitaryMap.ofUnitary (tensorUnitary u)).comp ((permOp σ e).comp F) from
+      UnitaryMap.ext (by rw [h, Matrix.mul_assoc]; rfl), induced_tensorUnitary_comp,
+      induced_permOp_comp]
+
+/-- **The unlabelled normalizer.** With nonempty labels, the unitaries of the product coordinates
+that permute the local factor algebras are exactly the products of local unitaries with the
+permutation operators of equally dimensioned slots. -/
+theorem permutes_localAlgebra_iff [Nonempty I] (W : UnitaryMap (∀ i, κ i) (∀ i, κ i)) :
+    (∃ σ : Equiv.Perm I, ∀ i, conjAlg W (LocalAlgebra κ (σ i)) = LocalAlgebra κ i) ↔
+      ∃ (σ : Equiv.Perm I) (e : ∀ i, κ (σ i) ≃ κ i) (u : ∀ i, unitaryGroup (κ i) ℂ),
+        W.val = (tensorUnitary u : Matrix (∀ i, κ i) (∀ i, κ i) ℂ) * (permOp σ e).val := by
+  constructor
+  · rintro ⟨σ, h⟩
+    have hcard : ∀ i, Fintype.card (κ (σ i)) = Fintype.card (κ i) := fun i => by
+      have h1 := finrank_conjAlg W (D := LocalAlgebra κ (σ i))
+      rw [h i, finrank_localAlgebra, finrank_localAlgebra] at h1
+      exact (Nat.pow_left_injective two_ne_zero h1).symm
+    let e := fun i => Fintype.equivOfCardEq (hcard i)
+    obtain ⟨u, hu⟩ := eq_tensorUnitary_of_conjAlg_eq (W.comp (permOp σ e).symm) fun i => by
+      rw [conjAlg_comp, ← (conjAlg_eq_iff _).1 (conjAlg_permOp σ e i), h i]
+    refine ⟨σ, e, u, ?_⟩
+    rw [← hu, UnitaryMap.comp_val, UnitaryMap.symm_val, Matrix.mul_assoc,
+      (permOp σ e).star_mul_self, Matrix.mul_one]
+  · rintro ⟨σ, e, u, h⟩
+    refine ⟨σ, fun i => ?_⟩
+    rw [show W = (UnitaryMap.ofUnitary (tensorUnitary u)).comp (permOp σ e) from
+      UnitaryMap.ext h, conjAlg_comp, conjAlg_permOp, conjAlg_tensorUnitary]
+
+end Covariance
+
 end Merismos

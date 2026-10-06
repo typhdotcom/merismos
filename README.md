@@ -16,10 +16,10 @@ with its actual marginal comparison and recovery theory.
 
 ## Built status
 
-M0 is awaiting review: the package builds on the accepted Anamnesis
-baseline and the algebra datum is defined. [PLAN.md](PLAN.md) records the
-proof route; `REVIEW.md` carries the review state. No Merismos theorem is
-proved.
+M0 is accepted: the package builds on the accepted Anamnesis baseline,
+the algebra datum is defined, and [PLAN.md](PLAN.md) records the reviewed
+proof route. M1's spatial normal form is the next milestone; `REVIEW.md`
+carries its obligations. No Merismos structural theorem is proved yet.
 
 `Merismos/Family.lean` defines the datum in finite matrix coordinates: an
 observable algebra is a `StarSubalgebra ℂ (Matrix n n ℂ)`, `commutant` and

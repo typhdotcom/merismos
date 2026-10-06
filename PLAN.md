@@ -7,7 +7,7 @@ form, reconstruction and the normalizer theorem, the planned signatures, and
 the exact control calculations. PROPOSAL.md owns the contract, README.md
 describes the built results, and `REVIEW.md` carries the coordination state.
 
-Built status at this revision: M0. The compiled content is the algebra datum,
+Built status at this revision: M0 accepted. The compiled content is the algebra datum,
 the completeness predicate, the realization structure
 (`Merismos/Family.lean`), two reconnaissance modules, and the Status manifest.
 No Merismos theorem is proved. Every lemma named under [Proof route](#proof-route)

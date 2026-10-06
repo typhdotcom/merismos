@@ -7,9 +7,9 @@
 This is the founding proposal for the Lean 4 project `merismos`, namespace
 `Merismos`. It specifies work to implement and prove.
 
-Built status: M0 has a building package, datum definitions and compiled
-reconnaissance; its proof plan is returned for correction and M0 is not yet
-accepted. No Merismos theorem is claimed as implemented. `PLAN.md` owns the
+Built status: M0 is accepted, with a building package, datum definitions,
+compiled reconnaissance and a reviewed proof plan. M1 is the next milestone;
+no Merismos structural theorem is claimed as implemented. `PLAN.md` owns the
 proof route and source map, `README.md` describes the built results, and root
 `REVIEW.md` carries the single current review state.
 

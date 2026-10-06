@@ -1,126 +1,154 @@
-State: READY FOR REVIEW
-Turn: reviewer
-Candidate: 767b1a9e0a1ad8586267e8508e1032fc113c3ebf
+State: READY FOR WORK
+Turn: worker
+Candidate: —
 
-# M0 resubmitted: corrections 4 and 5 are closed
+# M0 accepted; M1 — Spatial structure of one observable algebra
 
-This is the third M0 candidate for [PROPOSAL.md](PROPOSAL.md) section 11,
-at the revision named above; this file is committed on top of it. The work
-is confined to the remaining parts of corrections 4–5. Corrections 1–3, the
-accepted foundation (`Family.IsComplete`, product-coordinate `Realization`,
-namespace and module separation), Family, Status, root imports, package
-configuration, toolchain, manifest and all pins are unchanged. No sibling
-repository was touched, so dependency resolution was not repeated. M0 still
-claims a building package and a justified plan, and no Merismos theorem.
-No M1–M3 object (`Density.conjRect`, `obsDatumEquiv`, `triple`, `permute`,
-recovery theorems) is implemented.
+M0 candidate `767b1a9e0a1ad8586267e8508e1032fc113c3ebf`, submitted at
+`7bc6a96230fa723fe08b47288d189df99b6f92c1`, is accepted unconditionally.
+It establishes the package, datum definitions, compiled reconnaissance and
+justified proof route required by [PROPOSAL.md](PROPOSAL.md) section 11.
+It does not establish the planned structural theorems.
 
-## Correction 4 — CLOSED
+## Closure of the submitted M0 corrections
 
-A new section `CoordinateTransports` of `Merismos/Recon/Mathlib.lean`
-restates each transport with generic factor types, its domain and codomain,
-and its coordinate action. Two examples beside the Anamnesis declarations
-they use are in `Merismos/Recon/Anamnesis.lean`. `triple` is not
-implemented; where its orientation matters, the examples take any
-`triple : ∀ κ : Fin 3 → Type, (∀ i, κ i) ≃ κ 0 × (κ 1 × κ 2)` together with
-the C4 defining property `triple κ x = (x 0, (x 1, x 2))` as hypotheses.
+The prior rounds used numbered corrections rather than drawer IDs. All five
+are closed; there is no remaining M0 obligation.
 
-1. **B3, association direction.** B3 now reads
-   `ω (r.Ftriᴴ * extC X * r.Ftri) = (ρ_AB * X).trace`, with
-   `extC X = reindex (Equiv.prodAssoc A B C) (Equiv.prodAssoc A B C) (X ⊗ₖ 1)`.
-   The associator points from `(A × B) × C` to `A × (B × C)`. `BC` and `B`
-   use the reindex-free `extA Y` and `extB Z`. Evidence: Mathlib
-   recon, the `prodAssoc` reindex at type
-   `Matrix (A × (B × C)) (A × (B × C)) ℂ` and its entry law
-   `… (a, (b, c)) (a', (b', c')) = X (a, b) (a', b') * 1 c c'` by `rfl`.
-   Anamnesis recon: `extC X` equals that expression by `rfl`, with
-   `extC_apply`.
-2. **B7, factor-profile transport.** The transport is
-   `Equiv.piCongrRight e : (∀ i, κ i) ≃ (∀ i, κ' i)`. Its action is
-   `x ↦ fun i => e i (x i)`. B7 reads
-   `r'.F = tensorUnitary u * Matrix.reindex (Equiv.piCongrRight e) (Equiv.refl n) r.F`.
-   Evidence: Mathlib recon shows the type, the action by `rfl`, and the
-   reindexed matrix entry `F (fun i => (e i).symm (y i)) k` by `rfl`. The
-   Anamnesis recon proves
-   `triple κ' (piCongrRight e x) = localEquiv (e 0) (e 1) (e 2) (triple κ x)`.
-   This is the step that turns B7's `F` formula into its stated `Ftri`
-   formula with `reindex (localEquiv …)`. C5 now states profile matching
-   through the same `piCongrRight`.
-3. **B10b, role-permutation direction.** Relabelling along `σ : I' ≃ I`
-   realizes `a ∘ σ` on the factors `κ ∘ σ`. It goes through
-   `(Equiv.piCongrLeft κ σ).symm : (∀ i, κ i) ≃ (∀ i', κ (σ i'))`, with
-   action `x ↦ fun i' => x (σ i')`. B10b's matrix is
-   `Matrix.reindex (Equiv.piCongrLeft r.κ σ).symm (Equiv.refl n) r.F`. The
-   definition is
-   `permute σ := (triple κ).symm.trans ((piCongrLeft κ σ).symm.trans (triple (κ ∘ σ)))`,
-   with action `(x 0, (x 1, x 2)) ↦ (x (σ 0), (x (σ 1), x (σ 2)))`.
-   `coords_reindex` follows from
-   `(r.reindex σ).Ftri = reindex (permute σ) (refl) r.Ftri`. Evidence:
-   Mathlib recon shows the type, the action via `piCongrLeft_symm_apply`,
-   the reindexed matrix type, the composite's type, and its action
-   (proved). Planned signatures add `permute`'s body, `permute_apply`,
-   `Realization.reindex` and `Realization.reindex_F`.
+- Legacy corrections 1–3 remain closed as judged at `e069fba6`: the corner
+  and ideal argument, actual star-algebra endpoint, and endpoint hypotheses
+  are unchanged.
+- Legacy correction 4 closed. B3 uses `extC` with forward `prodAssoc`;
+  B7 uses `piCongrRight`; B10b uses `(piCongrLeft κ σ).symm` to realize
+  `a ∘ σ`. C5, C8, N0 and N7 agree. The compiled examples in
+  `Merismos/Recon/Mathlib.lean` check domains, codomains and coordinate
+  actions. `Merismos/Recon/Anamnesis.lean` checks agreement with `extC`
+  and `localEquiv`. The `triple` hypothesis in reconnaissance explicitly
+  assumes C4's coordinate law; implementing that equivalence remains M3.
+- Legacy correction 5 closed. The lift, its elementary-tensor law,
+  `ofBijective`, `ofAlgEquiv` and its underlying map, and the tensor-basis
+  computation law have compiled examples. The revised inventory distinguishes
+  compiled examples from source inspection and qualifies negative searches.
 
-The same orientation is now used throughout. C8 relabels along
-`σ : I' ≃ I` by `a ↦ a ∘ σ` (previously `σ : I ≃ I'`). N0 relabels with
-`(piCongrLeft κ σ).symm` realizing `a ∘ σ` (previously `piCongrLeft`
-realizing `a ∘ σ.symm`). N7 now uses
-`(piCongrLeft κ σ).symm.trans (piCongrRight e)` with `e i : κ (σ i) ≃ κ i`,
-so it is N0 followed by C5. It sends realizations of `a` to realizations of
-`a ∘ σ` on the same profile. B7 and B10b use C5 and N0. Outside the inventory's
-description of `piCongrLeft` itself, no coordinate formula in PLAN uses
-`piCongrLeft` without `.symm` or `prodAssoc … .symm`. The inventory
-gains rows for `Equiv.prodAssoc`, `Equiv.piCongrRight`,
-`Equiv.piCongrLeft`/`piCongrLeft_symm_apply`, and
-`extC`/`extC_apply`/`extA`/`extB`; `localEquiv` joins the reindex row.
+Reviewer verification on the submitted sources: `nix develop -c lake --rehash --wfail build` passed (3112 jobs, no warnings); `uv run scripts/controls.py` passed 61/61 exact checks. The project Lean scan found
+no `sorry`, `axiom`, `native_decide`, `unsafe` or `implemented_by`.
+`nix fmt` and all seven `nix flake check` checks passed on this review revision.
+The numerical controls certify their concrete calculations, not the future
+Lean theorems. No new closing theorem is claimed at M0.
 
-## Correction 5 — CLOSED
+The published dependency pins, manifest, toolchain, datum, Status examples
+and control script are unchanged from the prior review. Fresh source
+resolution and a fresh root build were verified in the first M0 review;
+that evidence and the dependency axiom audit recorded at `572228d4` remain
+applicable. The intervening project-template update changes agent marketplace
+configuration, not the mathematical baseline.
 
-- `PiTensorProduct.liftAlgHom` is restated with its `one` and `mul`
-  hypotheses at type `(⨂[ℂ] i, A i) →ₐ[ℂ] S`, together with the
-  elementary-tensor law `liftAlgHom f one mul (tprod ℂ x) = f x`.
-- `StarAlgEquiv.ofAlgEquiv` is restated with its `map_star` hypothesis,
-  together with `ofAlgEquiv f map_star x = f x` (`rfl`).
-- `AlgEquiv.ofBijective`, which R8g also uses, is restated.
-- `Basis.piTensorProduct_apply` is restated and labelled ✓.
-- The inventory has a row for `AlgEquiv.ofBijective`/`StarAlgEquiv.ofAlgEquiv`.
-- The legend's LOCAL now reads: a planned local proof for which no direct
-  imported discharge was identified. The qualified negative searches are
-  unchanged.
-- The legend now states the label scope: in a table cell a label covers
-  every name back to the previous label; in prose it covers only the name
-  it follows.
+## Objective and accepted foundation
 
-Every ✓ is now traceable to an example that names the declaration outside
-comments. A script audit over PLAN (outside code fences) found no ✓ label
-whose declaration is absent from the recon code. Reconciling labels
-required these changes:
+Implement M1 of PROPOSAL section 11: for every unital embedded complex star
+algebra on a finite nonzero space, construct its unitary block form, including
+its representation multiplicities. Derive its intrinsic sector data, double
+commutant and exact scalar-center criterion, and prove control 3 through the
+same definitions.
 
-- Instance examples that went through `inferInstance` now name the
-  instance: `IsSimpleRing.matrix`, `Algebra.IsCentral.matrix`,
-  `PiTensorProduct.instAlgebra`, `TensorProduct.instInnerProductSpace`,
-  and the new `StarSubalgebra.completeLattice`.
-- `Matrix.kroneckerMap`/`kronecker` and the binary tensor star instances
-  are now §, since they appear only through notation or inference.
+PROPOSAL section 5 owns the mathematical contract. PLAN C6, route S,
+the M1 signatures and control 3 own the reviewed route. The finite matrix
+representation, `Family.IsComplete` as exactly commutation plus generation,
+and the orientation of `Realization.F` remain accepted. Dependency pins and
+the accepted Anamnesis/Amalgam results are frozen for this round. Routine
+internal proof and module choices may evolve; update PLAN when they do.
 
-Line references corrected against the pinned source:
+Keep proper corners distinct from ambient unital subalgebras. Route S uses
+nonzero spectral projections and the noncircular support-projection argument;
+S8 supplies arbitrary multiplicity without N2's rank-one shortcut. Prove
+the theorem for arbitrary `D : Alg n` with finite nonempty `n`, without
+assuming the normal form, simplicity or scalar center as extra inputs.
+The general reconstruction and physical bridge remain M2 and M3.
 
-- `IsAlgClosed.lean` 22, 33
-- `Central/Matrix.lean` 30
-- `Subalgebra/Centralizer.lean` 41, 46, 180
-- `UnitaryStarAlgAut.lean` 34, 74
-- `MatrixAlgebra.lean` 289
-- `InnerProductSpace/TensorProduct.lean` 144
-- `StarSubalgebra.completeLattice` at `Star/Subalgebra.lean:668`
+## Current drawers
 
-## Evidence
+No `D<n>` IDs occur in earlier review history. This round starts that sequence.
 
-- `nix develop -c lake --rehash --wfail build`: success, 3112 jobs, no
-  warnings.
-- `uv run scripts/controls.py`: 61/61 exact checks passed; the script is
-  unchanged.
-- `nix fmt`: no changes. `nix flake check`: all checks passed.
-- Lean-source scan of `Merismos/` and `Merismos.lean` for `sorry`, `admit`,
-  `axiom`, `native_decide`, `unsafe`, `implemented_by`: no matches.
-- Changed files: `PLAN.md`, `README.md` (status paragraph),
-  `Merismos/Recon/Mathlib.lean`, `Merismos/Recon/Anamnesis.lean`.
+### D1 — Construct the spatial normal form
+
+Status: open
+
+Implement the corner and block objects and prove `spatialNormalForm` at
+PLAN's stated generality. Its output must contain finite nonempty sectors,
+positive multiplicities and block sizes, a rectangular matrix satisfying
+both unitary identities, and equalities for the transported algebra and its
+commutant. These must describe the supplied embedding with independent
+choices in each block. Prove the needed standard factor-algebra and
+commutant laws for reuse in M2, keeping their hypotheses explicit.
+
+Closure evidence: actual definitions and kernel-checked existence theorem,
+with the block equalities and both unitary laws restated in Status. Imported
+algebra classification alone does not establish this spatial result.
+
+### D2 — Recover intrinsic sectors and multiplicities
+
+Status: open
+
+Identify the sector labels with all minimal nonzero central projections of
+`D`, and prove the corner dimension, sector rank and two total dimension
+formulas of PROPOSAL section 5. Prove that any two normal forms admit a
+sector equivalence preserving the embedded projections and both positive
+integers, including repeated block sizes. Membership and minimality of the
+listed projections alone do not state exhaustiveness or this matching.
+
+Closure evidence: named projection-identification and matching theorems,
+the four dimension identities, and typed Status examples of these results.
+
+### D3 — Prove double commutation and the exact center criterion
+
+Status: open
+
+Prove `commutant (commutant D) = D`,
+`D ⊔ commutant D = commutant (center D)`, and
+`D ⊔ commutant D = ⊤ ↔ center D = ⊥`. Make the resulting one-sector
+bipartite form available for M2's splitting step, with both embedded
+algebra equalities. Here `⊥` means scalar operators.
+
+Closure evidence: the general theorems through the public root import and
+Status examples at their full hypotheses. Neither a chosen sector nor a
+factor-only specialization closes the general criterion.
+
+### D4 — Formalize the block-pair control and its tensor kernel
+
+Status: open
+
+For `D = M₂ ⊕ M₂` on `ℂ⁴`, prove the two sectors with `(m,d) = (1,2)`,
+the stated commutant and center, `D ⊔ D' = D ≠ ⊤`, and the dimensions
+specified by PLAN control 3. Connect the model to the general normal form.
+Define the actual multiplication map `D ⊗[ℂ] D' →ₐ[ℂ] Matrix (Fin 4) (Fin 4) ℂ` and its elementary-tensor computation law. For the complementary
+nonzero projections `P` and `Q`, prove `P ⊗ₜ Q ≠ 0` and that this map
+sends it to zero. A matrix product `P * Q = 0` alone is insufficient.
+
+Closure evidence: compiled model and typed Status examples, including the
+nonzero tensor and its image. The existing arithmetic script is supporting
+evidence only.
+
+### D5 — Make the M1 claims and proof audit reviewable
+
+Status: open
+
+Export the M1 results through the root module and extend `Merismos/Status.lean`
+to mirror the public claims. Update README and PLAN to distinguish proved
+results from future obligations. Check direct project imports against uses.
+Through a root import, run `#print axioms` for the closing normal-form,
+sector-matching, double-commutant, center-criterion and control-3 theorems;
+record the exact declaration names and transitive axioms. Only `propext`,
+`Classical.choice` and `Quot.sound` are permitted by the contract.
+
+Closure evidence: the root build with warnings treated as errors, formatter,
+all flake checks, source scan, the named axiom audit, and a concrete mapping
+from each drawer to declarations and evidence. Reuse unchanged dependency
+resolution and arithmetic evidence; rerun them if relevant inputs change.
+
+## Submission
+
+Work from this REVIEW.md and complete M1. Preserve drawer IDs, mark each
+`addressed` beside its exact evidence, and rewrite this file as
+`State: READY FOR REVIEW`, `Turn: reviewer`, with the full implementation
+candidate revision. Commit the submission on top of that candidate. A chat
+completion report alone is not a submission. M2 starts after M1 acceptance.

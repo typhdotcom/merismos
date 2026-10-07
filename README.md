@@ -16,7 +16,7 @@ actual marginal comparison and recovery theory.
 
 ## Built status
 
-M0–M2 are accepted; M3 is implemented and under review. The spatial
+M0–M3 are accepted; M4 is the final closure audit. The spatial
 structure of one observable algebra, the reconstruction of labelled tensor
 factors, and the bridge to Anamnesis are proved.
 
@@ -122,16 +122,18 @@ matching `compareObs` with `compare` after `ρ ↦ F_tri ρ F_tri*`
 realization, and agree with every realization, because two realizations
 differ by a profile matching and local unitaries. Anamnesis's closing
 results transport: recovery reproduces `d_BC`, reproduces `d_AB` exactly
-when `Θ` is normal, Markov states correspond to normal data, the entropy gap
-is the conditional mutual information, and recovery is the Petz channel on
-the observed `AB` density. Ambient conjugation and role permutation are
-separate transport laws. The Bell datum is a lawful observation of the
-standard three-qubit family with no completion.
+when `Θ` is normal, and Markov states correspond to normal data. On every
+ordinary completion of a normal datum, the entropy gap is the conditional
+mutual information. In coordinates, recovery is the ampliation of the Petz
+channel applied to the observed `AB` density. Ambient conjugation and role
+permutation are separate transport laws. The Bell datum is a lawful
+observation datum for the standard three-qubit family with no completion.
 
 Control 5 (`Merismos/Models/Ghz.lean`) fixes `|000⟩` and two complete
 three-qubit families. In standard coordinates it is Markov with zero
-conditional mutual information and recovered exactly. In the family
-transported by `G = CNOT_AC CNOT_AB (H ⊗ 1)`, its coordinates are GHZ, the
+conditional mutual information and recovered exactly. For the embedded
+family `G* LocalAlgebra(i) G`, where `G = CNOT_AC CNOT_AB (H ⊗ 1)`, its
+coordinates are GHZ, the
 conditional mutual information is `log 2`, it is not Markov, and recovery
 returns `(|000⟩⟨000| + |100⟩⟨100|)/2 ≠ |000⟩⟨000|`.
 

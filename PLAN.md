@@ -7,8 +7,8 @@ form, reconstruction and the normalizer theorem, the planned signatures, and
 the exact control calculations. PROPOSAL.md owns the contract, README.md
 describes the built results, and `REVIEW.md` carries the coordination state.
 
-Built status at this revision: M0–M2 accepted, M3 implemented and under
-review. The compiled content is the algebra datum, the completeness predicate,
+Built status at this revision: M0–M3 accepted. M4 is the final closure audit.
+The compiled content is the algebra datum, the completeness predicate,
 the realization structure (`Merismos/Family.lean`), the spatial structure of
 one algebra (`Merismos/Algebra/`), reconstruction, the multiplication
 isomorphism, uniqueness and the reconstruction equivalence
@@ -779,12 +779,11 @@ make `c ⊤` fixed modulo label exchange by every `U`, contradicting
 
 Compiled (`Merismos/Bridge/`, `Models/ThreeQubit.lean`, `Models/Ghz.lean`).
 Input: `a : Family (Fin 3) n` with ordered roles `A, B, C`; the closing results
-take `h : a.IsComplete` and `[Nonempty n]`. The M0 plan's route is kept,
-with one change: representatives go through a star-algebra equivalence of
-each role algebra with a full matrix algebra (`roleEquiv`) and a single trace
-duality on full matrix algebras, instead of three separate nondegeneracy
-arguments; and independence of the realization is one change-of-coordinates
-lemma (`localEquiv` after `localUnitary`) instead of two passes.
+take `h : a.IsComplete` and `[Nonempty n]`. The accepted route changes are:
+representatives use `roleEquiv` and one full-matrix trace duality;
+independence uses one change-of-coordinates lemma (`localEquiv` after
+`localUnitary`); ambient datum covariance uses `conjAlgEquiv`. These preserve
+the M0 endpoints and hypotheses.
 
 **B1 — States and restriction** (`Bridge/State.lean`, `Bridge/Observation.lean`).
 `State A` for a complex star algebra `A` is a linear functional with

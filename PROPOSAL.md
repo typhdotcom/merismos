@@ -7,14 +7,12 @@
 This is the founding proposal for the Lean 4 project `merismos`, namespace
 `Merismos`. It specifies work to implement and prove.
 
-Built status: M0–M3 are accepted. Spatial structure, labelled reconstruction,
-uniqueness, the forgetting obstruction, the observation and recovery bridge,
-all five controls and the boundary cases are proved. M4, the closure and
-interpretation audit, is submitted for closure; no contract obligation is
-open. `PLAN.md` owns the proof route and the source map from every endpoint
-to its declarations, `README.md` describes the built results and answers
-the questions of section 13, and root `REVIEW.md` carries the single current
-review state.
+Built status: M0–M4 are accepted; the declared finite exact contract is
+complete. Spatial structure, labelled reconstruction, uniqueness, the
+forgetting obstruction, the observation and recovery bridge, all five
+controls and the boundary cases are proved. `PLAN.md` owns the proof route
+and the audited source map, `README.md` describes the built results and
+answers the questions of section 13, and root `REVIEW.md` records closure.
 
 The central question is:
 

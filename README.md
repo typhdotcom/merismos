@@ -16,7 +16,7 @@ actual marginal comparison and recovery theory.
 
 ## Built status
 
-M0–M3 are accepted; M4, the closure audit, is submitted for closure. The
+M0–M4 are accepted; the declared finite exact contract is complete. The
 spatial structure of one observable algebra, the reconstruction of labelled
 tensor factors, and the bridge to Anamnesis are proved. PLAN.md's
 source-to-obligation map lists the declarations for every endpoint of the
@@ -151,7 +151,8 @@ not theorems.
 ## What the access datum determines
 
 **The datum.** The input is a labelled family of embedded observable
-algebras. Which observables are grouped into which member, and the labels,
+algebras on a nonempty finite-dimensional space. Which observables are
+grouped into which member, and the labels,
 are supplied; nothing here derives them. A complete family (pairwise
 commuting, jointly generating) determines its parts: each member is a
 factor `M_{dᵢ}` embedded as `F* (1 ⊗ … ⊗ M_{dᵢ} ⊗ … ⊗ 1) F`, with
@@ -160,18 +161,19 @@ members, and `⨂ᵢ a(i) ≅ End(H)` by multiplication. It does not determine t
 coordinate map `F`. With at least one label, two realizations of the same
 family differ exactly by local unitaries `⨂ᵢ uᵢ`, after identifying each
 factor's index set; these change coordinates and leave the embedded family
-unchanged. Phase tuples
-with product one act trivially, so the gauge group is the image of
+unchanged. Phase tuples with product one act trivially, so the gauge group is the image of
 `u ↦ ⨂ᵢ uᵢ`, which acts freely.
 
 **Labels, scalar slots, ambient unitaries.** Labels are part of the datum.
 Forgetting them while keeping the factor slots adds exactly the
 permutations of equally dimensioned slots. A scalar slot `ℂ1` is a
-one-dimensional factor with only scalar observables, so the algebras alone
-determine neither the number of such slots nor the label set behind a
-grouped join. An ambient unitary that is not a product of local unitaries
-in the family's own coordinates sends it to a different embedded family. Fixing the embedded family
-therefore does not quotient out arbitrary ambient unitaries; they act
+one-dimensional factor with only scalar observables. Its label and the
+number of supplied slots remain part of the family; deleting repeated
+scalar slots loses further data. The scalar algebra by itself cannot recover
+that count, and a grouped join cannot recover its label set. For a complete
+family with at least one label, an ambient unitary outside the local-unitary
+image changes the labelled embedded family. If labels are forgotten,
+permutation operators are also allowed. Arbitrary ambient unitaries act
 covariantly on families, realizations and the reconstruction equivalence.
 
 **One algebra.** A single algebra `D` determines its sectors, the minimal
@@ -189,8 +191,8 @@ and CNOT pairs differ even after exchanging labels. Every complete `(2, 2)`
 family is moved by some ambient unitary, modulo label exchange, while
 `End(H)` is fixed by all of them. So no assignment of two-qubit families to
 algebras can be equivariant, modulo label exchange, and give `End(H)` a
-complete `(2, 2)` family. This is about what the datum determines. A factorization
-can always be chosen noncomputably; it cannot be chosen equivariantly from
+complete `(2, 2)` family. A factorization of compatible dimensions can be
+chosen noncomputably; the obstruction is to an equivariant choice from
 `End(H)` alone.
 
 **Coordinates versus parts.** Moving family, datum and state together by an
@@ -229,9 +231,11 @@ In the terms of PROPOSAL.md section 13:
 - *What choices only change their coordinates?* Local unitaries and index
   identifications within factors. With labels forgotten, also permutations
   of equally dimensioned slots.
-- *What changes the parts themselves?* Any other ambient unitary, such as
-  CNOT in control 2 or `G` in control 5. For a fixed state it can change
-  Markovness and recovery.
+- *What changes the parts themselves?* For a complete family with nonempty
+  labels, ambient unitaries outside the local-unitary image change the
+  labelled family. If labels are forgotten, exclude the permitted
+  permutation operators too. CNOT in control 2 and `G` in control 5 change
+  the parts; for a fixed state this can change Markovness and recovery.
 - *What is lost when the access structure is forgotten?* Everything except
   `End(H)`. Different families forget to the same algebra, and no
   equivariant choice recovers one.

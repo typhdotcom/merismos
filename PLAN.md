@@ -7,8 +7,7 @@ form, reconstruction and the normalizer theorem, the planned signatures, and
 the exact control calculations. PROPOSAL.md owns the contract, README.md
 describes the built results, and `REVIEW.md` carries the coordination state.
 
-Built status at this revision: M0–M3 accepted; M4, the closure audit, is
-submitted for closure.
+Built status at this revision: M0–M4 accepted; the declared contract is complete.
 The compiled content is the algebra datum, the completeness predicate,
 the realization structure (`Merismos/Family.lean`), the spatial structure of
 one algebra (`Merismos/Algebra/`), reconstruction, the multiplication
@@ -389,7 +388,15 @@ declarations that discharge it, their hypotheses, and the evidence. Section
 numbers refer to PROPOSAL.md; route labels refer to
 [Proof route](#proof-route). Names are in namespace `Merismos` (models in
 `Merismos.Models`). Ambient instances `[Fintype _] [DecidableEq _]` are
-omitted; every other hypothesis is listed. No contract row is open.
+omitted. The tables abbreviate common contexts: `h : a.IsComplete`,
+`r : Realization a`, `nf : SpatialNormalForm D`,
+`hd : IsStarNormal (thetaFor h d)`, and `hρ : MarkovFor h ρ`.
+Fixed profiles have finite nonempty factor types `κ i`; the generic tensor
+star uses complex algebras with `StarRing` and `StarModule ℂ` instances.
+Family-level bridge results take `[Nonempty n]` and `h`; realization-level
+results take `r`. Additional nonemptiness and substantive restrictions are
+shown in the rows. Full elaborated signatures and instance assumptions are
+in the declarations and typed Status examples. No contract row is open.
 
 Evidence kinds are kept apart:
 
@@ -1546,7 +1553,7 @@ Preamble for matrix modules: `open Matrix` and
 `open scoped Kronecker ComplexOrder`, with `MatrixOrder` and
 `Matrix.Norms.L2Operator` only where the CFC or positivity API needs them.
 
-## Risks and open questions
+## Resolved risks and boundary conventions
 
 - **Dependent index types in the recursion (resolved at M2).** The recursion
   peels `none` from `Option α` with factors `optionFactors d r.κ`, which

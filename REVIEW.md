@@ -1,185 +1,288 @@
-State: READY FOR WORK
-Turn: worker
-Candidate: —
+State: READY FOR REVIEW
+Turn: reviewer
+Candidate: 05e6887924385b2e6a2e310c0bf12d8e986a1167
 
-# M3 accepted; M4 — Closure and interpretation
+# M4 submitted for closure
 
-M3 is accepted unconditionally at
-`c3c99700bd261d98163f8327a799b1e700285bc2`. Submission `87606e6a`
-changes only REVIEW. The observation and recovery bridge and fixed-state
-control 5 satisfy D13–D20. M0–M2 remain accepted.
+This is the closure candidate for [PROPOSAL.md](PROPOSAL.md) sections 4–9
+and 12–13, at the revision named above. This file is committed on top of it
+and changes nothing else. M0–M3 stay accepted, with M3 at `c3c99700`. The
+following are unchanged:
 
-The next objective is the final M4 audit in
-[PROPOSAL.md](PROPOSAL.md#11-milestones): account for the entire declared
-contract against compiled results, align its public interpretation with
-those results, and submit the project for closure. No new subsystem-selection
-principles or additional milestones are required. REVIEW remains the single
-coordination artifact; PLAN owns the durable proof and source record.
+- `Family.IsComplete` (exactly commutation plus generation), `Realization`,
+  the orientation `F a(i) F* = LocalAlgebra`, ordinary trace, scalar slots and
+  the `Nonempty I` boundary of uniqueness;
+- the dependency pins, manifest, toolchain and `scripts/controls.py`;
+- every accepted statement and proof. The audit only adds declarations and
+  Status examples and corrects documentation.
 
-## Closed in this review
+No sibling repository was touched. No hypothesis was added to an existing
+statement, and no contract conclusion is assumed anywhere.
 
-- D13 closed — states are lawful linear functionals with the intended
-  complex positivity; restriction is precomposition; observation is the
-  pullback and completion its actual fiber. Role images, rectangular
-  density transport, both inverse laws and entropy invariance have the
-  required coordinate directions.
-- D14 closed — trace duality gives every local functional its unique local
-  density. `obsDatumEquiv` covers the entire datum types, including overlap
-  equivalence and both inverse laws. The ordinary-trace normalization is
-  checked on arbitrary observables and on the identity.
-- D15 closed — `obsDatumEquiv_compareObs` is the actual comparison square;
-  `completionEquiv` has conjugation as its underlying map in each direction.
-  The intrinsic Bell datum is lawful and its ordinary fiber is empty by the
-  accepted Anamnesis result.
-- D16 closed — realization independence covers different factor index
-  types and arbitrary data without normality. `MarkovFor` uses the imported
-  channel-existence predicate, and the family-level definitions agree with
-  every realization.
-- D17 closed — recovery restrictions, normality, unconditional Markov-fiber
-  subsingleton, both round trips, the actual Markov equivalence, the entropy
-  gap and unique maximum have the required hypotheses. Channel action uses
-  production `petzChannel`; the supported-input theorem preserves the
-  singular-state convention without assuming faithfulness.
-- D18 closed — ambient covariance moves family, datum and state together.
-  Relabelling has the checked coordinate action and transports the ordered
-  roles without asserting arbitrary-role Markov invariance.
-- D19 closed — the ambient state is fixed in both families. Spectral entropy
-  and the operational bridge prove the two Markov verdicts and CMI values.
-  Production recovery is identified through the Markov completion and has
-  the required coordinate and ambient mixture formulas.
-- D20 closed — root imports, typed Status examples, the extended axiom audit
-  and PLAN's compiled route cover the delivered bridge and control.
+**No contract obligation remains open.** The audit found four endpoints that
+the accepted results implied but did not state as declarations. Each is now
+proved, as listed under D21. None needed a new route or a weaker contract.
 
-The three route changes are accepted: one full-matrix trace duality through
-`roleEquiv`, one combined change-of-coordinates argument, and datum covariance
-through `conjAlgEquiv`. The four M2 constructors becoming `abbrev` alter
-reducibility without changing their values or statements; `comp_assoc` is
-ordinary matrix associativity. The accepted M2 results still compile and
-remain in the axiom audit.
-
-Reviewer verification: inspected all eight new modules, the M2 changes,
-Status examples, the audit manifest and the consumed operational/support
-definitions in pinned Anamnesis. Independently ran the warning-failing root
-build (3146 jobs, no warnings), the root-import axiom audit (all 173 named
-declarations use exactly `propext`, `Classical.choice`, `Quot.sound`), and
-the case-sensitive source scan (no unfinished proofs or prohibited
-mechanisms). Six disposable compiled probes additionally checked the exact
-GHZ-family orientation, Bell recovery's missing AB restriction, distinct
-ordinary completions of the GHZ datum, absence of states on empty matrices,
-and a rank-deficient intrinsic datum whose full channel differs from the
-unsupplemented Petz expression off the support. These exercised the public
-bridge API, with the singular datum transported from Anamnesis's existing
-fair-bit control. No probe changes the product or adds an obligation.
-Formatting and all seven flake checks pass on this review
-revision. The numerical script and dependency pins are unchanged; the
-accepted 61/61 supporting calculations and fresh-resolution evidence are
-reused. The worker's per-module `#min_imports` report is supporting evidence,
-not a claim that every transitive import was independently audited.
-
-## Accepted foundation and scope
-
-Preserve the accepted mathematical capabilities and pins. Completeness is
-exactly pairwise commutation plus generation; the tensor presentation and
-multiplication equivalences are derived. Embedded algebras, scalar slots,
-nonempty-label hypotheses, ordinary trace and the direction
-`F a(i) F* = LocalAlgebra` retain their accepted meaning.
-
-The bridge concerns three supplied ordered roles of a complete family.
-The datum includes arbitrary compatible local states, not an assumed
-completion. Normality characterizes recovery as a completion and existence
-of a Markov completion; it does not characterize existence of an arbitrary
-ordinary completion. Preserve the distinction between a fixed-datum linear
-CPTP channel and recovery as a rule on varying data.
-
-M4 is the closure of [PROPOSAL.md](PROPOSAL.md) sections 4–9 and 12–13.
-It is not a request to replace accepted proofs or repeat unchanged expensive
-checks. If the final audit discovers an actual missing contractual result,
-identify it explicitly and supply its proof in this round; do not weaken the
-contract or treat a documentation label as proof.
-
-## Current drawers
+## Drawers
 
 ### D21 — Finish the contract-to-proof and evidence audit
 
-Status: open
+Status: addressed
 
-Audit every required endpoint of PROPOSAL sections 4–9 and the completion
-conditions in section 13 against exact declarations, their hypotheses and
-typed Status examples. Keep this durable mapping in PLAN's existing
-source-to-obligation map; do not create another coordination file or duplicate
-proof inventory. Cover all five controls, boundary cases, maps in both
-directions, coordinate actions, support conventions and the relevant axiom
-audit entries. Distinguish an `Equiv`'s proved inverse laws from any additional
-underlying-value law required by the contract.
+**The map.** PLAN's
+[source-to-obligation map](PLAN.md#source-to-obligation-map) is rewritten in
+place as the audit. It has one table for each of PROPOSAL sections 4, 5, 6,
+7, 8 and 9 and one for sections 12–13.
 
-Check names and evidence labels against the final source. Remove obsolete
-planned names or identify their compiled replacements. For example, the
-Independence module introduction still mentions `obsDatumEquiv_localUnitary`
-and `obsDatumEquiv_relabel`, while the implementation uses
-`change_obsDatumEquiv` and `change_coords`. This is a documentation cleanup,
-not an outstanding M3 theorem. Separate source-inspected, directly compiled,
-and reused evidence accurately; do not claim an identifier scan audits all
-inferred or transitive dependencies.
+- Each row names a contract endpoint, the declarations that discharge it
+  with their non-instance hypotheses, and the evidence: **S** (a Status
+  example), **D** (the example is `rfl`/`Iff.rfl`, so the definition has the
+  stated form) and **A** (named in the audit list).
 
-Closure: a complete, navigable PLAN map with no unresolved contract row,
-Status coverage at the actual generality, and an explicit account of any
-changes made during this audit. Preserve existing evidence where applicable.
+- The section 13 completion conditions 1–5 map to these row groups.
+
+- Its coverage includes:
+
+  - all five controls;
+  - the boundary cases, including both independence failures of the raw
+    hypotheses;
+  - maps in both directions and coordinate actions (`triple`, `piCongrLeft`,
+    `piCongrRight`, `prodAssoc`, `permute`);
+  - the support convention (`petzChannel_for_eq_candidate_of_support`, with
+    no faithfulness assumed);
+  - the explicit non-claims: channel equality on other inputs, linearity of
+    `d ↦ recoverFor h d`, and Markov invariance under role permutation.
+
+- A separate table, *Equivalences: inverse laws and value laws*, covers
+  every `Equiv` the contract uses. It keeps each equivalence's round trips
+  (its own inverse laws) apart from the value laws that fix its underlying
+  maps:
+
+  - `sectorEquiv`, `reconstructionEquiv`, `fiberEquiv`, `mulEquiv`;
+  - `densityEquiv`, `conjRect`/`coords`, `repAB`/`repBC`/`repB`;
+  - `obsDatumEquiv`, `completionEquiv`, `markovCompletionEquiv`,
+    `markovEquivFor`;
+  - `State.congr`, `roleEquiv`, `conjAlgEquiv`.
+
+- The map separates its evidence kinds:
+
+  - compiled (the root build and the library-wide axiom sweep);
+  - typed Status examples, which check types only;
+  - source-inspected (§ inventory rows and the Anamnesis definitions
+    consumed);
+  - reused (the 61 exact checks and fresh resolution).
+
+  It also states the limits of the identifier scan.
+
+**Endpoints stated as declarations during this audit**, each marked **M4**
+in the map and in PLAN's signature blocks:
+
+| Contract text | Was | Now |
+| --- | --- | --- |
+| §5 "Their center consists of the independent scalar operators on the sectors" | only `finrank_center` and the internal `map_center` | `SpatialNormalForm.mem_center_iff : X ∈ center D ↔ ∃ c, blockScalar c = V X V*` |
+| §8 `Tr(ρ · F* (X_AB ⊗ 1_C) F) = Tr(ρ_AB · X_AB)` "and similarly on BC and B" | derivable from `repAB_trace` and `repAB_compareObs`; nothing for `B` | `Realization.trace_mul_roleAB`, `trace_mul_roleBC`, `trace_mul_roleB`, and `Realization.repB_compareObs : r.repB (restrictTo (a 1) (ofDensity ρ)) = marginalB (r.coords ρ)` |
+| §6 grouped laws "do not make `S ↦ a(S)` injective when scalar slots are present" | prose only | `Models.scalarSlots_join_not_injective` |
+| §9 "Control 3 gives the converse failure" of the raw hypotheses | `blockPair_sup_commutant`, `blockPair_ne_top` about `D ⊔ D'` | `Models.blockPair_pair_commuting_not_generated`: the family `![D, D']` commutes and does not generate |
+
+**Status coverage.** `Merismos/Status.lean` now also restates the
+following, at the generality of the contract:
+
+- §5:
+  - the center as block scalars, with `blockScalar_eq_diagonal`;
+  - the value law `sectorEquiv_apply`.
+- §6:
+  - both value laws of `fiberEquiv` (forward `G ↦ G F*`, by `rfl`);
+  - covariance of the reconstruction equivalence itself:
+    `reconstructionEquiv_comp_symm` with `CompleteFamilies.conj`, and
+    `reconstructionEquiv_relabelMap` with the profile `κ ∘ σ`;
+  - the definition of `relabelMap`.
+- Control 2:
+  - `bᵢ = conjAlg cnot (stdPair i)` by `rfl`;
+  - both realizations;
+  - `forget = ⊤` for both pairs.
+- Control 4: the refinements are `(D, 1 ⊗ b₀, 1 ⊗ b₁)` for the two pairs
+  of control 2 (`refinement`, `kronRightHom`, all `rfl`).
+- Control 5, by `rfl`:
+  - `stdCoords3`, `stdTriple = induced stdCoords3` and
+    `ghzFamily = induced (stdCoords3.comp ghzG)`;
+  - `ghzG = CNOT_AC ∘ CNOT_AB ∘ (H ⊗ 1)` with `cnotAB`, `cnotAC` and the
+    Hadamard entries;
+  - `rStd.Ftri = 1`, `rGhz.Ftri = ghzG`;
+  - the three states as explicit diagonal distributions.
+- Boundaries: `singleLabel_commutant` and the two new results above.
+- §8:
+  - the three trace formulas, in the form `ρ F_tri* (extC X) F_tri` with
+    `extC X = X ⊗ 1` through `Equiv.prodAssoc`;
+  - `repB_compareObs`;
+  - `recoverFor_val_eq : (recoverFor h d).val = F_tri* recover(d_F) F_tri`;
+  - the round trips of `obsDatumEquiv` and `markovEquivFor`, stated as
+    their `Equiv` laws.
+
+**Names checked against the source.**
+
+- An identifier scan resolved, by name suffix against the root-import
+  environment:
+  - every backticked identifier in PLAN, README, PROPOSAL and every module
+    docstring;
+  - every declaration name in PLAN's signature blocks (177 names, all
+    resolved).
+- Two stale names were found and corrected:
+  - the Independence module docstring named `obsDatumEquiv_localUnitary` and
+    `obsDatumEquiv_relabel`; it now names `change_obsDatumEquiv` and
+    `change_coords`;
+  - the Uniqueness module docstring named `normalizes_unlabelled_iff`; it
+    now names `permutes_localAlgebra_iff`.
+- PLAN's inventory row for the matrix CFC instance now gives its actual
+  name, `Matrix.IsHermitian.instContinuousFunctionalCalculus`.
+- The names that remain unresolved are:
+  - the M0 planned names, each listed with its compiled replacement under
+    PLAN's signature blocks;
+  - negative-search patterns;
+  - file, module and scoped-namespace names, and mathematical notation;
+  - one § inventory row outside the import closure,
+    `Module.End.iSup_iInf_maxGenEigenspace_eq_top_of_forall_mapsTo`, present
+    at `LinearAlgebra/Eigenspace/Pi.lean:148`.
+- The scan checks that each name exists. It does not check that the prose
+  describes it correctly, and it does not cover inferred instances,
+  transitive dependencies or names inside multi-token code spans.
+
+**PLAN changes elsewhere:**
+
+- the header status and a pointer to the map;
+- S8 now names `mem_center_iff`;
+- B4 now names `repB_compareObs` and the trace formulas;
+- B5 now names the full value-law names;
+- the signature blocks include the M4 declarations.
 
 ### D22 — Explain exactly what the supplied access datum determines
 
-Status: open
+Status: addressed
 
-Align README, PLAN and the proposal's built status with the accepted results
-and the final closure submission. Give a concise reader-facing account of:
+README has a new section, *What the access datum determines*. Each
+paragraph is backed by the map rows named here:
 
-- the supplied complete labelled access grouping, the factors and dimensions
-  it determines, and local unitaries as coordinate freedom for that same
-  embedded family;
-- label permutations and scalar slots, and why arbitrary ambient unitaries
-  are not quotiented out when fixing the embedded family;
-- what the single-algebra sector and multiplicity theorem determines, and
-  why it does not choose further parts inside a multiplicity space;
-- the loss incurred by forgetting the family, including the universal
-  equivariant-choice obstruction rather than a claim against arbitrary
-  noncomputable choice;
-- simultaneous transport of family and state versus changing the embedded
-  family with the state fixed, using control 5 and its `G* LocalAlgebra G`
-  orientation;
-- arbitrary ordinary completion, normality, the unique Markov completion,
-  and the entropy maximum under the normality hypothesis.
+- **The datum.** Grouping and labels are supplied. A complete family
+  determines:
 
-Keep the philosophical boundary explicit: the finite exact theorem does not
-derive the access family from experience, identify a subsystem with a
-subject, or select physically preferred parts without the supplied
-operational information. Approximate, infinite-dimensional, dynamical and
-experimental selection questions remain outside this contract. Do not add
-new milestones for them or imply computational efficiency for noncomputable
-existence proofs.
+  - its factors, with `dᵢ² = dim a(i)` and `dim H = ∏ dᵢ`;
+  - the commutant of every grouping;
+  - the multiplication isomorphism.
 
-Closure: public prose and theorem claims agree, and the questions at the end
-of PROPOSAL section 13 have clear answers backed by the existing results.
-Describe M4 as submitted for closure until the reviewer accepts it.
+  With at least one label, local unitaries are exactly the coordinate
+  freedom for the same embedded family. The gauge group is the image of
+  the tensor map, it acts freely, and its kernel is the phase tuples with
+  product one (§6 rows).
+
+- **Labels, scalar slots, ambient unitaries.**
+
+  - Forgetting labels adds exactly the permutations of equal slots.
+  - Scalar slots carry only scalars, so neither their number nor the label
+    set behind a grouped join is determined
+    (`scalarSlots_join_not_injective`).
+  - An ambient unitary that is not local in the family's own coordinates
+    changes the embedded family. It is therefore covariant, not quotiented
+    out (`conjAlg_localAlgebra_iff`, `induced_comp_symm`,
+    `induced_eq_induced_iff`).
+
+- **One algebra.**
+
+  - Sectors and `(m, d)` are invariants of the embedding.
+  - A multiplicity space is not split further: `leftQubit_fixed_pointwise`
+    and the two refinements of control 4.
+  - With a non-scalar center no sector is selected, and the commutant is
+    not granted access.
+
+- **Forgetting the family.** `forget = End(H)` and non-injectivity at
+  `(2, 2)`. The obstruction is stated as a fact about equivariant choice,
+  explicitly not about noncomputable choice.
+
+- **Coordinates versus parts.** Joint transport changes no verdict.
+  Control 5 keeps `ρ` fixed and changes the family to `G* LocalAlgebra G`,
+  which changes `cmi` from `0` to `log 2` and recovery to
+  `(|000⟩⟨000| + |100⟩⟨100|)/2 ≠ ρ`.
+
+- **Completions and recovery.**
+
+  - Data need not be completable (Bell).
+  - Normality decides whether recovery reproduces the datum and whether a
+    Markov completion exists, which is then unique. It does not decide
+    whether arbitrary ordinary completions exist.
+  - Under normality, recovery is the unique entropy maximum.
+  - The per-datum channel is linear CPTP; the rule `d ↦ recover_a(d)` is
+    not claimed to be linear.
+
+- **Scope.** The section gives the philosophical boundary in the
+  proposal's terms and names the questions that are out of scope. It
+  states that existence proofs are noncomputable and say nothing about
+  efficiency.
+
+- It ends with answers to the four questions at the end of PROPOSAL
+  section 13.
+
+Built status is aligned in three places: README ("M4, the closure audit, is
+submitted for closure"), PLAN's header, and PROPOSAL's *Status and purpose*
+paragraph (its only change). README's axioms line now describes the
+library-wide check. The trailing sentence about the supplied grouping moved
+into the Scope paragraph.
 
 ### D23 — Submit the exact final candidate for closure
 
-Status: open
+Status: addressed
 
-Verify the final source using the root warning-failing Lean build, the
-root-import axiom audit, a case-sensitive scan, formatter and all flake
-checks. If M4 changes only prose, the M3 build and 173-declaration audit may
-be reused with the unchanged source and pins established; run formatting and
-flake checks on the actual final revision. Any changed Lean or audit source
-requires the relevant build and audit to be rerun. Check direct imports for
-changed modules; do not add unused dependencies. Supporting numerical checks
-and fresh-resolution evidence may likewise be reused when unchanged.
+Lean and the audit script changed, so all checks were rerun on the candidate
+source:
 
-Record the precise scope of every check and the exact audited declarations
-through the durable audit script. Only `propext`, `Classical.choice` and
-`Quot.sound` are permitted standard axioms. The scan is supporting evidence;
-the axiom dependencies of the closing results are the proof-trust evidence.
+- **Build.** Clean warning-failing root build: removed `.lake/build` and ran
+  `nix develop -c lake --wfail build`. Result: 3146 jobs and no Lean
+  warnings; the only warning is nix's dirty-tree notice before the commit.
 
-Closure: commit the final implementation/documentation candidate, then rewrite
-REVIEW as `READY FOR REVIEW`, `Turn: reviewer`, with that exact candidate,
-evidence for D21–D23, and a statement of whether any contract obligation
-remains. Commit the submission separately with only REVIEW changed. The
-reviewer owns the final `COMPLETE` verdict. A chat report is not a submission.
+- **Axiom audit.** `nix develop -c lake env lean scripts/Axioms.lean`
+  through `import Merismos`, in two parts:
+
+  - **Named list:** 331 `#print axioms` lines, each reporting exactly
+    `[propext, Classical.choice, Quot.sound]`. It is the 173 accepted at M3,
+    plus:
+    - the seven new declarations (`mem_center_iff`, `repB_compareObs`,
+      the three `trace_mul_role*`, `scalarSlots_join_not_injective`,
+      `blockPair_pair_commuting_not_generated`) and `recoverFor_val_eq`,
+      which was compiled at M3;
+    - every other `Merismos` declaration named in PLAN's map. These are
+      resolved mechanically from the map's code spans and listed under their
+      own heading in the script.
+  - **Library sweep:** `#audit_library` walks every constant from every
+    `Merismos` module, auxiliary ones included, and fails on any axiom
+    outside the three. It reports
+    `1421 declarations in Merismos modules use only [propext, Classical.choice, Quot.sound]`.
+    The axiom dependencies of the closing results are the proof-trust
+    evidence.
+
+- **Scan.** A case-sensitive whole-word scan of `Merismos/`, `Merismos.lean`,
+  `scripts/` and `lakefile.toml` found no `sorry`, `admit`, `axiom`,
+  `native_decide`, `implemented_by`, `extern`, `unsafe`, `opaque`,
+  `ofReduceBool`, `skipKernelTC` or `sorryAx`. There is no `set_option`
+  anywhere. This is supporting evidence only.
+
+- **Imports.** No import changed. `#min_imports`, appended to copies of the
+  changed modules, reproduces each module's direct imports exactly:
+
+  - `Algebra/NormalForm`, `Bridge/Observation`, `Bridge/Independence`,
+    `Family/Uniqueness`, `Models/Boundary`;
+  - `Models/BlockPair` keeps its single import, `Algebra/Criterion`.
+
+  `Status.lean` contains only examples, so `#min_imports` reports nothing
+  for it. Its import list is unchanged, and every new example uses modules
+  it already imported.
+
+- **Formatting and flake checks.** `nix fmt -- --fail-on-change` (0
+  changed) and `nix flake check` both pass on the committed candidate. All
+  seven checks pass: `actionlint`, `deadnix`, `formatting`, `gitleaks`,
+  `markers`, `shellcheck`, `statix`.
+
+- **Reused.** `scripts/controls.py`, the pins, the manifest and the toolchain
+  are byte-identical to M3 (empty diff from `87606e6a`), so fresh-resolution
+  evidence is reused. The script was also rerun: `61/61 exact checks passed`.
+
+**Remaining obligations: none.** Every endpoint of PROPOSAL sections 4–9
+and every completion condition of section 13 has a row in PLAN's map with
+compiled declarations, Status coverage and audited axioms. The reviewer owns
+the `COMPLETE` verdict.

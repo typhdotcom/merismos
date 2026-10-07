@@ -14,8 +14,8 @@ Typed examples mirroring the load-bearing claims of `README.md`: the algebra dat
 completeness predicate and the realization structure (M0), the spatial structure of one
 observable algebra with control 3 (M1), the reconstruction of labelled subsystem structure
 with controls 1, 2, 4, the boundary cases and the forgetting obstruction (M2), and the
-observation and recovery bridge to Anamnesis with control 5 (M3). Every milestone extends this manifest so that
-renaming, weakening or deleting a result breaks the build.
+observation and recovery bridge to Anamnesis with control 5 (M3), and the M4 closure audit's
+additions. Renaming, weakening or deleting a result breaks the build.
 
 No library module imports this file; only the root `Merismos` aggregator does.
 -/
@@ -136,6 +136,10 @@ noncomputable example (D : Alg n) (nf : SpatialNormalForm D) :
     nf.J ≃ {p : Matrix n n ℂ // IsMinimalCentralProjection D p} :=
   nf.sectorEquiv
 
+example (D : Alg n) (nf : SpatialNormalForm D) (j : nf.J) :
+    (nf.sectorEquiv j : Matrix n n ℂ) = nf.sector j :=
+  nf.sectorEquiv_apply j
+
 /-- The corner `p D p`. -/
 example (D : Alg n) (p X : Matrix n n ℂ) : X ∈ corner D p ↔ ∃ Y ∈ D, p * Y * p = X := mem_corner
 
@@ -151,6 +155,16 @@ example (D : Alg n) (nf : SpatialNormalForm D) (j : nf.J) :
 example (D : Alg n) (nf : SpatialNormalForm D) :
     finrank ℂ (commutant D) = ∑ j, nf.m j ^ 2 ∧ finrank ℂ (center D) = Fintype.card nf.J :=
   ⟨nf.finrank_commutant_eq_sum, nf.finrank_center⟩
+
+/-- The center consists of the independent scalars on the sectors. -/
+example (D : Alg n) (nf : SpatialNormalForm D) (X : Matrix n n ℂ) :
+    X ∈ center D ↔ ∃ c : nf.J → ℂ, blockScalar c = nf.V * X * nf.Vᴴ :=
+  nf.mem_center_iff
+
+example {J : Type} [DecidableEq J] {ι : J → Type} [∀ j, Fintype (ι j)] [∀ j, DecidableEq (ι j)]
+    [Fintype J] (c : J → ℂ) :
+    (blockScalar c : Matrix (Σ j, ι j) (Σ j, ι j) ℂ) = diagonal fun k => c k.1 :=
+  blockScalar_eq_diagonal c
 
 /-- Any two normal forms are matched by a sector equivalence that preserves the embedded sector
 projections and both positive integers. -/
@@ -211,6 +225,11 @@ example (c : Fin 2 → ℂ) : pairScalars c = diagonal fun i => c (blk i) := rfl
 /-- `D ⊔ D' = D ≠ M₄`, and the center is not scalar. -/
 example : blockPair ⊔ commutant blockPair = blockPair ∧ blockPair ≠ ⊤ ∧ center blockPair ≠ ⊥ :=
   ⟨blockPair_sup_commutant, blockPair_ne_top, blockPair_center_ne_bot⟩
+
+/-- As a two-label family, `(D, D')` commutes but does not generate: the converse boundary. -/
+example : Family.Commuting ![blockPair, commutant blockPair] ∧
+    Family.generated ![blockPair, commutant blockPair] ≠ ⊤ :=
+  blockPair_pair_commuting_not_generated
 
 /-- Two sectors with `(m, d) = (1, 2)`, for the exhibited and for every normal form. -/
 example : ∃ nf : SpatialNormalForm blockPair, Nonempty (nf.J ≃ Fin 2) ∧
@@ -395,6 +414,14 @@ noncomputable example [Nonempty I] (F : UnitaryMap (∀ i, κ i) n) :
     {G : UnitaryMap (∀ i, κ i) n // induced G = induced F} ≃ localUnitaries κ :=
   fiberEquiv F
 
+example [Nonempty I] (F : UnitaryMap (∀ i, κ i) n)
+    (G : {G : UnitaryMap (∀ i, κ i) n // induced G = induced F}) (g : localUnitaries κ) :
+    (((fiberEquiv F G : unitaryGroup (∀ i, κ i) ℂ)) : Matrix (∀ i, κ i) (∀ i, κ i) ℂ) =
+        G.1.val * F.valᴴ ∧
+      ((fiberEquiv F).symm g).1.val =
+        ((g : unitaryGroup (∀ i, κ i) ℂ) : Matrix (∀ i, κ i) (∀ i, κ i) ℂ) * F.val :=
+  ⟨rfl, fiberEquiv_symm_apply F g⟩
+
 /-- Ambient covariance. -/
 example (F : UnitaryMap (∀ i, κ i) n) (U : UnitaryMap n n) :
     induced (F.comp U.symm) = fun i => conjAlg U (induced F i) :=
@@ -415,6 +442,22 @@ example {I' : Type} [Fintype I'] [DecidableEq I'] (a : Family I n) (r : Realizat
 example {I' : Type} [Fintype I'] [DecidableEq I'] (F : UnitaryMap (∀ i, κ i) n) (σ : I' ≃ I) :
     induced (relabelMap F σ) = induced F ∘ σ :=
   induced_relabelMap F σ
+
+/-- The reconstruction equivalence is covariant: ambient conjugation acts on both sides, and
+relabelling carries the profile with the labels. -/
+example [Nonempty I] [Nonempty n] (F : UnitaryMap (∀ i, κ i) n) (U : UnitaryMap n n) :
+    reconstructionEquiv κ n ⟦F.comp U.symm⟧ = (reconstructionEquiv κ n ⟦F⟧).conj U ∧
+      ((reconstructionEquiv κ n ⟦F⟧).conj U).val =
+        fun i => conjAlg U ((reconstructionEquiv κ n ⟦F⟧).val i) :=
+  ⟨reconstructionEquiv_comp_symm F U, rfl⟩
+
+example {I' : Type} [Fintype I'] [DecidableEq I'] [Nonempty I] [Nonempty I'] [Nonempty n]
+    (F : UnitaryMap (∀ i, κ i) n) (σ : I' ≃ I) :
+    relabelMap F σ = (UnitaryMap.ofEquiv (Equiv.piCongrLeft κ σ).symm).comp F ∧
+      reconstructionEquiv (fun i' => κ (σ i')) n ⟦relabelMap F σ⟧ =
+        (reconstructionEquiv κ n ⟦F⟧).relabel σ ∧
+      ((reconstructionEquiv κ n ⟦F⟧).relabel σ).val = (reconstructionEquiv κ n ⟦F⟧).val ∘ σ :=
+  ⟨rfl, reconstructionEquiv_relabelMap F σ, rfl⟩
 
 /-- Profile matching uses `Equiv.piCongrRight`. -/
 example (a : Family I n) (r : Realization a)
@@ -475,6 +518,16 @@ example : pauliX ⊗ₖ pauliX ∈ cnotPair 0 ∧ pauliZ ⊗ₖ pauliZ ∈ cnotP
 
 example (σ : Equiv.Perm (Fin 2)) : cnotPair ≠ stdPair ∘ σ := cnotPair_ne_stdPair σ
 
+/-- `bᵢ = C aᵢ C*`; both pairs are realized and generate `M₄`. -/
+example (i : Fin 2) : cnotPair i = conjAlg cnot (stdPair i) := rfl
+
+example : induced (pairCoords qubits) = stdPair ∧
+    induced ((pairCoords qubits).comp cnot.symm) = cnotPair :=
+  ⟨stdPair_realization, cnotPair_realization⟩
+
+example : stdPair.forget = ⊤ ∧ cnotPair.forget = ⊤ :=
+  ⟨stdPair_isComplete.forget_eq_top, cnotPair_isComplete.forget_eq_top⟩
+
 /-- Control 4: `D = M₂ ⊗ 1₄` has one sector with `(m, d) = (4, 2)` in every normal form. -/
 example (nf : SpatialNormalForm leftQubit) :
     Nonempty (nf.J ≃ Unit) ∧ ∀ j, nf.m j = 4 ∧ nf.d j = 2 :=
@@ -493,10 +546,25 @@ example : stdRefinement.IsComplete ∧ cnotRefinement.IsComplete ∧
     stdRefinement 0 = leftQubit ∧ cnotRefinement 0 = leftQubit ∧ stdRefinement ≠ cnotRefinement :=
   ⟨refinements_isComplete.1, refinements_isComplete.2, refinements_supplied_ne⟩
 
+/-- The refinements are `(D, 1 ⊗ b₀, 1 ⊗ b₁)` for the two pairs of control 2. -/
+example : leftQubit = kroneckerLeft (Fin 2) (Fin 2 × Fin 2) ∧
+    stdRefinement = refinement stdPair ∧ cnotRefinement = refinement cnotPair :=
+  ⟨rfl, rfl, rfl⟩
+
+example (b : Family (Fin 2) (Fin 2 × Fin 2)) (j : Fin 2) (Z : Matrix (Fin 2 × Fin 2) _ ℂ) :
+    refinement b 0 = leftQubit ∧
+      refinement b j.succ = (b j).map (kronRightHom (Fin 2) (Fin 2 × Fin 2)) ∧
+      kronRightHom (Fin 2) (Fin 2 × Fin 2) Z = (1 : Matrix (Fin 2) (Fin 2) ℂ) ⊗ₖ Z :=
+  ⟨rfl, rfl, rfl⟩
+
 /-- Boundary cases. -/
 example {n : Type} [Fintype n] [DecidableEq n] (D : Alg n) :
     Family.IsComplete (fun _ : Unit => D) ↔ D = ⊤ :=
   singleLabel_isComplete_iff D
+
+example {n : Type} [Fintype n] [DecidableEq n] {D : Alg n}
+    (h : Family.IsComplete (fun _ : Unit => D)) : commutant D = ⊥ :=
+  singleLabel_commutant h
 
 example : Family.generated (fun _ : Fin 2 => (⊤ : Alg (Fin 2))) = ⊤ ∧
     ¬ Family.Commuting (fun _ : Fin 2 => (⊤ : Alg (Fin 2))) :=
@@ -510,6 +578,8 @@ example : ∃ r : Realization scalarSlots, ∀ i, Fintype.card (r.κ i) = ![2, 1
 
 example : ¬ Function.Injective (tensorUnitary (κ := scalarFactors)) :=
   tensorUnitary_scalarSlots_not_injective
+
+example : ¬ Function.Injective scalarSlots.join := scalarSlots_join_not_injective
 
 example : Family.IsComplete (fun _ : Unit => (⊤ : Alg (Fin 1))) ∧ (⊤ : Alg (Fin 1)) = ⊥ := dimOne
 
@@ -661,6 +731,31 @@ example (r : Realization a) (ρ : Density n) :
       r.repBC (compareObs a ρ).snd = marginalBC (r.coords ρ) :=
   ⟨r.repAB_compareObs ρ, r.repBC_compareObs ρ⟩
 
+example (r : Realization a) (ρ : Density n) :
+    r.repB (State.restrictTo (a 1) (State.ofDensity ρ)) = marginalB (r.coords ρ) :=
+  r.repB_compareObs ρ
+
+/-- The local trace formulas `Tr (ρ F* (X ⊗ 1_C) F) = Tr (ρ_AB X)`, and on `BC` and `B`. -/
+example (r : Realization a) (ρ : Density n) (X : Matrix (r.κ 0 × r.κ 1) (r.κ 0 × r.κ 1) ℂ)
+    (Y : Matrix (r.κ 1 × r.κ 2) (r.κ 1 × r.κ 2) ℂ) (Z : Matrix (r.κ 1) (r.κ 1) ℂ) :
+    (ρ.val * (r.Ftriᴴ * extC X * r.Ftri)).trace = ((marginalAB (r.coords ρ)).val * X).trace ∧
+      (ρ.val * (r.Ftriᴴ * extA Y * r.Ftri)).trace = ((marginalBC (r.coords ρ)).val * Y).trace ∧
+      (ρ.val * (r.Ftriᴴ * extB Z * r.Ftri)).trace = ((marginalB (r.coords ρ)).val * Z).trace := by
+  rw [← r.roleAB_apply, ← r.roleBC_apply, ← r.roleB_apply]
+  exact ⟨r.trace_mul_roleAB ρ X, r.trace_mul_roleBC ρ Y, r.trace_mul_roleB ρ Z⟩
+
+/-- `extC X` is `X ⊗ 1_C` in right-associated coordinates. -/
+example {ιA ιB ιC : Type} [Fintype ιA] [DecidableEq ιA] [Fintype ιB] [DecidableEq ιB]
+    [Fintype ιC] [DecidableEq ιC] (X : Matrix (ιA × ιB) (ιA × ιB) ℂ) :
+    extC (ιC := ιC) X = Matrix.reindex (Equiv.prodAssoc ιA ιB ιC) (Equiv.prodAssoc ιA ιB ιC)
+      (X ⊗ₖ (1 : Matrix ιC ιC ℂ)) :=
+  rfl
+
+/-- Both round trips of the datum equivalence (its `Equiv` inverse laws). -/
+example (r : Realization a) (d : ObsDatum a) (e : Datum (r.κ 0) (r.κ 1) (r.κ 2)) :
+    r.obsDatumEquiv.symm (r.obsDatumEquiv d) = d ∧ r.obsDatumEquiv (r.obsDatumEquiv.symm e) = e :=
+  ⟨r.obsDatumEquiv.symm_apply_apply d, r.obsDatumEquiv.apply_symm_apply e⟩
+
 /-- Normalization: `(1_m / m) ⊗ σ` represents `σ` under `X ↦ 1 ⊗ X`; `1_m ⊗ σ` gives `m` on
 the identity. -/
 example {k : Type} [Fintype k] [DecidableEq k] (m : Type) [Fintype m] [DecidableEq m]
@@ -702,6 +797,11 @@ example (h : a.IsComplete) (r : Realization a) (d : ObsDatum a) (ρ : Density n)
       (MarkovFor h ρ ↔ Anamnesis.Markov (r.coords ρ)) ∧
       cmiFor h ρ = Anamnesis.cmi (r.coords ρ) :=
   ⟨thetaFor_eq h r d, recoverFor_eq h r d, markovFor_iff h r ρ, cmiFor_eq h r ρ⟩
+
+/-- `recover_a(d) = F_tri* recover(d_F) F_tri` on underlying matrices. -/
+example (h : a.IsComplete) (r : Realization a) (d : ObsDatum a) :
+    (recoverFor h d).val = r.Ftriᴴ * (Anamnesis.recover (r.obsDatumEquiv d)).val * r.Ftri :=
+  recoverFor_val_eq h r d
 
 example (h : a.IsComplete) (ρ : Density n) :
     MarkovFor h ρ ↔ ∃ r : Realization a, Anamnesis.Markov (r.coords ρ) :=
@@ -747,6 +847,12 @@ example (ρ : {ρ : Density n // MarkovFor h ρ})
     (markovEquivFor h ρ).val = compareObs a ρ.val ∧
       ((markovEquivFor h).symm d).val = recoverFor h d.val :=
   ⟨rfl, rfl⟩
+
+example (ρ : {ρ : Density n // MarkovFor h ρ})
+    (d : {d : ObsDatum a // IsStarNormal (thetaFor h d)}) :
+    (markovEquivFor h).symm (markovEquivFor h ρ) = ρ ∧
+      markovEquivFor h ((markovEquivFor h).symm d) = d :=
+  ⟨(markovEquivFor h).symm_apply_apply ρ, (markovEquivFor h).apply_symm_apply d⟩
 
 example (d : ObsDatum a) (hd : IsStarNormal (thetaFor h d)) (ρ : ObsCompletion a d) :
     vonNeumannEntropy (recoverFor h d) - vonNeumannEntropy ρ.val = cmiFor h ρ.val ∧
@@ -807,6 +913,32 @@ open Anamnesis Models
 
 example : stdTriple.IsComplete ∧ ghzFamily.IsComplete :=
   ⟨stdTriple_isComplete, ghzFamily_isComplete⟩
+
+/-- `a = F* LocalAlgebra F` with `F = 1` and `b = G* LocalAlgebra G`, in right-associated
+coordinates; `G = CNOT_AC CNOT_AB (H ⊗ 1)`. -/
+example : stdCoords3 = UnitaryMap.ofEquiv (triple qubit3).symm ∧ stdTriple = induced stdCoords3 ∧
+    ghzFamily = induced (stdCoords3.comp ghzG) ∧ rStd.Ftri = 1 ∧ rGhz.Ftri = ghzG.val :=
+  ⟨rfl, rfl, rfl, rStd_Ftri, rGhz_Ftri⟩
+
+example : ghzG = (UnitaryMap.ofEquiv cnotAC).comp
+    ((UnitaryMap.ofEquiv cnotAB).comp (hadamardU.kronecker (UnitaryMap.id (Fin 2 × Fin 2)))) ∧
+    hadamardU.val = !![amp, amp; amp, -amp] ∧ amp = ((Real.sqrt 2)⁻¹ : ℝ) :=
+  ⟨rfl, rfl, rfl⟩
+
+example (x : Q3) :
+    cnotAB x = (x.1, (x.2.1 + x.1, x.2.2)) ∧ cnotAC x = (x.1, (x.2.1, x.2.2 + x.1)) :=
+  ⟨rfl, rfl⟩
+
+/-- `ρ = |000⟩⟨000|`, the GHZ mixture, and the pulled-back recovery as diagonal states. -/
+example : zeroState = diagonalEmbed pZero ∧ ghzMix = diagonalEmbed pGhz ∧
+    halfMix000_100 = diagonalEmbed pMix000_100 :=
+  ⟨zeroState_eq, rfl, rfl⟩
+
+example (x : Q3) :
+    pZero.val x = (if x = (0, (0, 0)) then 1 else 0) ∧
+      pGhz.val x = (if x = (0, (0, 0)) ∨ x = (1, (1, 1)) then 1 / 2 else 0) ∧
+      pMix000_100.val x = (if x.2 = (0, 0) then 1 / 2 else 0) :=
+  ⟨rfl, rfl, rfl⟩
 
 example : ghzG.val *ᵥ ket000 = ghzVector ∧ rGhz.coords zeroState = ghzState ∧
     rStd.coords zeroState = zeroState :=

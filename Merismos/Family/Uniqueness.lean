@@ -18,7 +18,7 @@ Fix a positive profile `κ`. A unitary coordinate map `F : H → ⨂ᵢ Kᵢ` in
   families with `dim a(i) = dᵢ²`; the forward map is `induced`, the inverse is reconstruction.
   `fiberEquiv` identifies each fiber with one free and transitive local-unitary orbit.
 * Covariance: ambient conjugation (`induced_comp_symm`), relabelling (`induced_relabelMap`), and
-  permutations of equally dimensioned slots (`exists_perm_iff`, `normalizes_unlabelled_iff`).
+  permutations of equally dimensioned slots (`exists_perm_iff`, `permutes_localAlgebra_iff`).
 -/
 
 namespace Merismos

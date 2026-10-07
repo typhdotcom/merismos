@@ -7,7 +7,8 @@ form, reconstruction and the normalizer theorem, the planned signatures, and
 the exact control calculations. PROPOSAL.md owns the contract, README.md
 describes the built results, and `REVIEW.md` carries the coordination state.
 
-Built status at this revision: M0–M3 accepted. M4 is the final closure audit.
+Built status at this revision: M0–M3 accepted; M4, the closure audit, is
+submitted for closure.
 The compiled content is the algebra datum, the completeness predicate,
 the realization structure (`Merismos/Family.lean`), the spatial structure of
 one algebra (`Merismos/Algebra/`), reconstruction, the multiplication
@@ -16,7 +17,8 @@ isomorphism, uniqueness and the reconstruction equivalence
 the observation and recovery bridge to Anamnesis (`Merismos/Bridge/`),
 controls 1–5 and the boundary cases (`Merismos/Models/`), two reconnaissance
 modules, and the Status manifest. Routes S, R, N, F and B below describe the
-compiled proofs.
+compiled proofs, and the [source-to-obligation map](#source-to-obligation-map)
+accounts for every contract endpoint.
 
 ## Pinned revisions
 
@@ -271,7 +273,7 @@ PROPOSAL section 10 names them and because the
 | `Matrix.kronecker_mem_unitary` ✓ | same, line 91 | Kronecker products of unitaries are unitary |
 | `Matrix.IsHermitian.spectral_theorem` ✓ | `Analysis/Matrix/Spectrum.lean:141` | `A = conjStarAlgAut 𝕜 _ hA.eigenvectorUnitary (diagonal (ofReal ∘ hA.eigenvalues))` |
 | `Matrix.IsHermitian.eigenvectorUnitary`, `eigenvalues` § | same, lines 87, 65 | the unitary and the real eigenvalue function |
-| `Matrix.instContinuousFunctionalCalculus` §, `cfc_polynomial` ✓ | `Analysis/Matrix/HermitianFunctionalCalculus.lean:97`, `Analysis/CStarAlgebra/ContinuousFunctionalCalculus/Unital.lean:592` | the Hermitian CFC on matrices; `cfc (fun x => q.eval x) a = aeval a q` for `q : ℝ[X]`; the spectral mechanism of the M0 plan; not used by the compiled route S |
+| `Matrix.IsHermitian.instContinuousFunctionalCalculus` §, `cfc_polynomial` ✓ | `Analysis/Matrix/HermitianFunctionalCalculus.lean:97`, `Analysis/CStarAlgebra/ContinuousFunctionalCalculus/Unital.lean:592` | the Hermitian CFC on matrices; `cfc (fun x => q.eval x) a = aeval a q` for `q : ℝ[X]`; the spectral mechanism of the M0 plan; not used by the compiled route S |
 | `IsStarProjection` § | `Algebra/Star/StarProjection.lean` | self-adjoint idempotents, the projection notion used throughout route S |
 | `Module.finrank_matrix` ✓ | `LinearAlgebra/Dimension/Constructions.lean:263` | `finrank R (Matrix m n M) = card m * card n * finrank R M` |
 | `Submodule.finrank_add_finrank_orthogonal` ✓ | `Analysis/InnerProductSpace/Projection/FiniteDimensional.lean:112` | dimension count for orthogonal complements |
@@ -381,42 +383,179 @@ does not depend on the absence.
 
 ## Source-to-obligation map
 
-Section numbers refer to PROPOSAL.md. The fourth column names the lemma group
-under [Proof route](#proof-route); the last gives the API status and owning
-milestone.
+This is the M4 contract audit: every required endpoint of PROPOSAL sections
+4–9 and every completion condition of section 13, with the compiled
+declarations that discharge it, their hypotheses, and the evidence. Section
+numbers refer to PROPOSAL.md; route labels refer to
+[Proof route](#proof-route). Names are in namespace `Merismos` (models in
+`Merismos.Models`). Ambient instances `[Fintype _] [DecidableEq _]` are
+omitted; every other hypothesis is listed. No contract row is open.
 
-| § | Obligation | Planned declaration(s) | Route | Status, owner |
-| --- | --- | --- | --- | --- |
-| 4 | datum, commutant, center, completeness, realization | `Alg`, `commutant`, `center`, `Family.IsComplete`, `Realization` | — | implemented, M0 |
-| 4 | reindexing and unitary laws of product coordinates | `UnitaryMap`, `conjAlg`, `tensorMatrix`, `embedAtHom`, `tensorUnitary`, `optionSplit`, `embedAt_relabel`, `embedAt_congr`; `triple` | R0; B0 | PROVED, M2 (B0 at M3) |
-| 5 | spatial normal form with sectors and unitary `V` | `spatialNormalForm` | S1–S7 | PROVED, M1 |
-| 5 | `D'' = D` | `commutant_commutant` | S4 | PROVED, M1 |
-| 5 | the sectors are exactly the minimal central projections | `SpatialNormalForm.exists_sector_eq`, `sectorEquiv` | S8 | PROVED, M1 |
-| 5 | intrinsic `(mⱼ, dⱼ)` through corner dimension and rank, and their matching | `finrank_corner`, `rank_sector`, `finrank_eq_sum`, `card_eq_sum`, `exists_matching`, `pairs_eq` | S9 | PROVED, M1 |
-| 5 | `D ∨ D' = Z(D)'` and `D ∨ D' = ⊤ ↔ Z(D) = ⊥`, one-sector bipartite form | `sup_commutant_eq_centralizer_center`, `sup_commutant_eq_top_iff`, `exists_bipartite` | S10 | PROVED, M1 |
-| 5, 6 | bipartite factor and commutant laws on `L × K` | `commutant_kroneckerLeft`, `commutant_kroneckerRight`, `center_kroneckerLeft` | S11 | PROVED, M1 |
-| 9 | control 3 | `Models.blockPair_normalForm`, `blockPair_tensor_kernel` and the dimension laws | S12 | PROVED, M1 |
-| 6 | completeness ⇒ realization, including the empty-label base case | `nonempty_realization`, `isComplete_iff_nonempty_realization`, `realization_of_isEmpty`, `Realization.ofComplete` | R1–R5 | PROVED, M2 |
-| 6 | realization ⇒ completeness | `Realization.isComplete` | R0, R6 | PROVED, M2 |
-| 6 | factors, mutual commutants, dimension laws | `IsComplete.center_eq_bot`, `IsComplete.commutant_eq`, `Realization.finrank_member`, `Realization.card_eq_prod` | R2, R6 | PROVED, M2 |
-| 6 | componentwise tensor star on `⨂ᵢ a(i)` | `StarRing`, `StarModule` instances, `star_tprod`, `eq_star_of_tprod` | R7 | PROVED, M2 |
-| 6 | multiplication star-isomorphism with elementary-tensor law | `mulEquiv`, `mulEquiv_tprod`, `mulEquiv_star` | R8 | PROVED, M2 |
-| 6 | grouped-factor laws | `IsComplete.commutant_join`, `IsComplete.join_inf_join`, `join_sup_join` | R1, R2 | PROVED, M2 |
-| 6 | local-unitary uniqueness both directions and the normalizer, `Nonempty I` | `induced_eq_induced_iff`, `conjAlg_localAlgebra_iff`, `emptyLabels_nonunique` | N1–N3 | PROVED, M2 |
-| 6 | gauge kernel and free action | `tensorUnitary_eq_one_iff`, `localUnitaries_free` | N4 | PROVED, M2 |
-| 6 | reconstruction equivalence, both round trips, fibers, `Nonempty I` | `reconstructionEquiv`, `induced_reconstruct`, `fiberEquiv`, `coe_induced` | N5 | PROVED, M2 |
-| 6 | ambient and label covariance, permutation freedom | `induced_comp_symm`, `Realization.conj`, `Realization.relabel`, `induced_relabelMap`, `exists_perm_iff`, `permutes_localAlgebra_iff` | N6, N7 | PROVED, M2 |
-| 7 | `forget` returns `⊤`; not injective at profile `(2,2)` | `IsComplete.forget_eq_top`, `forget_not_injective` | F1 | PROVED, M2 |
-| 7 | equivariant-choice obstruction | `exists_unitary_moves`, `no_equivariant_choice` | F2 | PROVED, M2 |
-| 8 | states, restriction, observation datum, comparison, overlap law | `State`, `State.restrict`, `ObsDatum`, `compareObs`, `IsComplete.roleAB_inf_roleBC` | B1–B2 | PROVED, M3 |
-| 8 | rectangular density transport and its agreements | `Density.conjRect`, `conjRect_ofUnitary`, `conjRect_ofEquiv`, `vonNeumannEntropy_conjRect` | B0, B3' | PROVED, M3 |
-| 8 | unique density representatives, marginal identification, normalization | `State.densityEquiv`, `Realization.repAB_eq_iff` (and `BC`, `B`), `repAB_compareObs`, `trace_uniformExtension_mul` | B3–B4 | PROVED, M3 |
-| 8 | datum equivalence, overlap equation, fiber equivalence, Bell calibration | `obsDatumEquiv`, `restrict_eq_iff_overlap`, `completionEquiv`, `Models.bellObs_completion_isEmpty` | B5, B9 | PROVED, M3 |
-| 8 | `Theta_a`, `recover_a`, `MarkovFor`, `cmiFor` and their independence | `thetaFor`, `recoverFor`, `MarkovFor`, `cmiFor`, `thetaFor_eq`, `recoverFor_eq`, `markovFor_iff`, `cmiFor_eq` | B6–B7 | PROVED, M3 |
-| 8 | transported closing results, channel content | `recoverFor_val`, `compareObs_recoverFor_fst_iff`, `markovEquivFor`, `entropy_gap_for`, `recoverFor_eq_channel` | B8 | PROVED, M3 |
-| 8 | ambient covariance and ordered-role transport as distinct laws | `thetaFor_conj`, `recoverFor_conj`, `markovFor_conj`, `cmiFor_conj`, `permute_apply`, `relabel_coords` | B10 | PROVED, M3 |
-| 9 | controls 1–5 and the boundary instances | `Models/*` | see [Exact control calculations](#exact-control-calculations) | PROVED: M1 (control 3), M2 (1, 2, 4, boundary), M3 (5) |
-| 12 | Status manifest, axiom audit | `Merismos/Status.lean`, `REVIEW.md` | — | M0 started, every milestone |
+Evidence kinds are kept apart:
+
+- **compiled** — every named declaration is compiled by the warning-failing
+  root build. `#audit_library` in `scripts/Axioms.lean` checks that every
+  declaration of every `Merismos` module, auxiliary ones included, depends
+  only on `propext`, `Classical.choice` and `Quot.sound`.
+- **S** — restated by a typed `example` in `Merismos/Status.lean` at the
+  stated generality; **D** — that example is `rfl` or `Iff.rfl`, so the
+  definition itself has the stated form. Compilation checks the types;
+  correspondence with the prose is a matter for review.
+- **A** — additionally named in the `#print axioms` list of
+  `scripts/Axioms.lean`, which prints its axioms individually.
+- **source-inspected** — the [API inventory](#api-inventory) rows marked §
+  and the consumed Anamnesis definitions (`petzChannel`, `supportProj`,
+  `Markov`) were read at the pinned revisions; they are not compiled
+  restatements.
+- **reused** — `scripts/controls.py` (61/61 exact checks) and fresh
+  resolution of the manifest from published sources, verified at earlier
+  reviews; script and pins are unchanged.
+
+An identifier scan resolved every backticked identifier in this file,
+README.md and the module docstrings, and every declaration name in the
+signature blocks below, against the root-import environment by name
+suffix. It checks existence only; it does not check that the prose
+describes the declaration correctly, and it does not see inferred
+instances, mathlib-transitive dependencies or names inside multi-token code
+spans. The remaining unresolved names are the M0 planned names listed with
+their compiled replacements under [Planned signatures](#planned-signatures),
+negative-search patterns, file and module names, mathematical notation, and
+declarations of mathlib modules outside the import closure (§ rows).
+
+Declarations added during the M4 audit are marked **M4**; the rest were
+accepted at M1–M3.
+
+### Section 4 — objects and hypotheses
+
+| Endpoint | Declarations and hypotheses | Ev. |
+| --- | --- | --- |
+| embedded algebras, commutant, center, `C1` | `Alg n := StarSubalgebra ℂ (Matrix n n ℂ)`; `commutant D` (star centralizer of the set); `center D = D ⊓ commutant D`; `⊥` is the scalars (`StarSubalgebra.mem_bot`) | S D |
+| completeness is exactly commutation and generation | `Family.IsComplete a ↔ (∀ i j, i ≠ j → ∀ X ∈ a i, ∀ Y ∈ a j, X * Y = Y * X) ∧ ⨆ i, a i = ⊤`; a `Prop` with no further field; `I` needs no instance | S D |
+| realization with `F a(i) F* = LocalAlgebra` as equality | `Realization a`: factors `κ`, `F : Matrix (Π i, κ i) n ℂ`, `Fᴴ F = 1`, `F Fᴴ = 1`, `local_eq` as equality of embedded sets | S |
+| positive dimension, nonempty labels | `[Nonempty n]` on the endpoints that need positive dimension: the normal form, existence of realizations (R5), `mulEquiv` and the family-level bridge; `[Nonempty I]` only on the uniqueness endpoints, where `emptyLabels_nonunique` shows it is necessary | S A |
+| association, ordering and reindexing laws | product coordinates `Π i, κ i` need no convention (C4); bridge coordinates `triple` (B0) with `triple κ x = (x 0, (x 1, x 2))`; relabelling through `(Equiv.piCongrLeft κ σ).symm` and profile matching through `Equiv.piCongrRight` (`embedAt_relabel`, `embedAt_congr`, `conjAlg_ofEquiv_relabel`, `conjAlg_ofEquiv_congr`, `tensorMatrix_triple`) | S D, compiled |
+
+### Section 5 — one algebra (route S, M1)
+
+| Endpoint | Declarations and hypotheses | Ev. |
+| --- | --- | --- |
+| spatial normal form, `J` finite nonempty, `m, d > 0`, unitary `V`, both block equalities | `spatialNormalForm [Nonempty n] (D)`; fields `m_pos`, `d_pos`, `star_mul_self`, `mul_star_self`, `algebra_eq`, `commutant_eq` | S A |
+| blocks are independent | `blockDiagonal S` membership is a choice `M j ∈ S j` per block; `oneKronecker`, `kroneckerOne` as ranges | S D |
+| the center is the independent scalars on sectors | `SpatialNormalForm.mem_center_iff` **M4**: `X ∈ center D ↔ ∃ c, blockScalar c = V X V*`; `blockScalar_eq_diagonal`; `finrank_center` | S A |
+| `D'' = D` | `commutant_commutant (D)` on any `n` | S A |
+| sectors are the minimal central projections | `sector_minimal`, `sector_eq`, `exists_sector_eq`, `sectorEquiv` with value law `sectorEquiv_apply` | S A |
+| intrinsic `(mⱼ, dⱼ)` | `finrank_corner` (`corner` a `Submodule`, `mem_corner`), `rank_sector`, `finrank_eq_sum`, `card_eq_sum`, also `finrank_commutant_eq_sum` | S A |
+| any two normal forms match | `exists_matching` (sectors and both integers), `pairs_eq` (multisets) | S A |
+| `D ∨ D' = Z(D)'`, `D ∨ D' = ⊤ ↔ Z(D) = ⊥` | `sup_commutant_eq_centralizer_center`, `sup_commutant_eq_top_iff` | S A |
+| one sector and a bipartite form under scalar center | `exists_bipartite [Nonempty n] (h : center D = ⊥)` | S A |
+| failing criterion keeps every sector | `spatialNormalForm` has no criterion hypothesis and selects no sector; control 3 | S A |
+| bipartite factor laws consumed by R | `commutant_kroneckerLeft`, `commutant_kroneckerRight`, `kroneckerLeft_inf_kroneckerRight`, `center_kroneckerLeft` (`[Nonempty L] [Nonempty K]` for the last two) | S A |
+
+### Section 6 — reconstruction and ambiguity (routes R, N, M2)
+
+| Endpoint | Declarations and hypotheses | Ev. |
+| --- | --- | --- |
+| completeness iff a realization exists | `isComplete_iff_nonempty_realization [Nonempty n]`; `Realization.isComplete` on any `n`; `nonempty_realization`, `Realization.ofComplete`; empty labels `realization_of_isEmpty [IsEmpty I] [Nonempty n]` | S A |
+| each member is a factor | `IsComplete.center_eq_bot (h) (i)` | S A |
+| `a(i)'` is the join of the others, `C1` for one label | `IsComplete.commutant_eq`; `Models.singleLabel_commutant` | S A |
+| componentwise tensor star | `StarRing`, `StarModule ℂ` on `⨂[ℂ] i, A i`; `star_tprod`; uniqueness `eq_star_of_tprod` | S A |
+| multiplication star-isomorphism, elementary-tensor law, bijectivity | `mulEquiv [Nonempty n] (h)`, `mulEquiv_tprod` (unordered `Finset.univ.noncommProd`), `mulEquiv_star`, `mulHom_injective`, `mulHom_surjective` | S A |
+| dimensions label by label | `Realization.finrank_member`, `card_eq_prod`, `card_eq_profile` | S A |
+| grouped-factor laws | `IsComplete.commutant_join`, `IsComplete.join_inf_join`, `Family.join_sup_join` over `Set I` | S A |
+| `S ↦ a(S)` not injective with scalar slots | `Models.scalarSlots_join_not_injective` **M4** | S A |
+| uniqueness in both directions, normalizer | `induced_eq_induced_iff [Nonempty I]`; `conjAlg_localAlgebra_iff [Nonempty I]`; profile matching `Realization.matchProfile`, `induced_matchProfile` | S A |
+| gauge group, kernel, free action | `localUnitaries κ = tensorUnitary.range`; `tensorUnitary_eq_one_iff` (any labels, scalar slots included); `localUnitaries_free`; the unquotiented product is not free: `Models.tensorUnitary_scalarSlots_not_injective` | S D A |
+| reconstruction equivalence, actual maps, both round trips | `reconstructionEquiv [Nonempty I] [Nonempty n] : Presentations κ n ≃ CompleteFamilies κ n` at a fixed profile; value laws `reconstructionEquiv_mk` (`= induced F`) and `reconstructionEquiv_symm_apply` (`= ⟦reconstruct a⟧`) with `induced_reconstruct`; round trips are the `Equiv` inverse laws `reconstructionEquiv_symm_apply_apply`, `reconstructionEquiv_apply_symm_apply` | S A |
+| induced-algebra computation law | `coe_induced : induced F i = {F* Y F | Y ∈ LocalAlgebra κ i}` | S A |
+| fibers are single orbits | `fiberEquiv [Nonempty I] F`; value laws: forward `G ↦ G F*` (`rfl`), inverse `fiberEquiv_symm_apply` | S A |
+| ambient covariance | `induced_comp_symm`; `reconstructionEquiv_comp_symm` with `CompleteFamilies.conj`; `Realization.conj_F`; `IsComplete.conj` | S A |
+| relabelling transports the profile | `induced_relabelMap`; `reconstructionEquiv_relabelMap [Nonempty I] [Nonempty I'] [Nonempty n]` with `CompleteFamilies.relabel` (profile `κ ∘ σ`); `Realization.relabel_F`, `relabel_κ` | S D A |
+| permutations of equal-dimension slots | `exists_perm_iff [Nonempty I]`, `permutes_localAlgebra_iff [Nonempty I]`, `permOp σ e`; images of `(σ, e, u)`, no faithfulness | S A |
+| ambient unitaries are not in the relation | `presentationSetoid`: `G ~ F ↔ ∃ u, G = (⨂ u) F`; control 2 changes the family by an ambient unitary | S D |
+
+### Section 7 — forgetting (route F, M2)
+
+| Endpoint | Declarations and hypotheses | Ev. |
+| --- | --- | --- |
+| `forget(a) = End(H)` | `Family.forget a = ⨆ i, a i`; `IsComplete.forget_eq_top (h)` | S D A |
+| not injective at profile `(2, 2)` | `forget_not_injective` on `TwoQubitFamilies (Fin 2 × Fin 2)` | S A |
+| every complete `(2, 2)` family is moved, modulo label exchange | `exists_unitary_moves (h) (hp : a.profile = ![2, 2])`, through `exists_stdPair_coords` (reconstruction conjugates control 2's witness) | S A |
+| no equivariant choice from the full algebra | `no_equivariant_choice` | S A |
+
+### Section 8 — the bridge (route B, M3)
+
+| Endpoint | Declarations and hypotheses | Ev. |
+| --- | --- | --- |
+| `a_AB ∩ a_BC = a_B`, before coordinates | `IsComplete.roleAB_inf_roleBC (h)` | S A |
+| states and restriction | `State A`: linear, `ω 1 = 1`, `ω (X* X)` real and nonnegative; `State.restrict` is precomposition with `inclusion`; `restrict_restrict` | S D A |
+| ordinary-trace global state, observation datum, comparison, fiber | `State.ofDensity ρ X = Tr (ρ X)`; `ObsDatum a` the pullback of the two restrictions on arbitrary states; `compareObs` by `Function.Pullback.lift`; `ObsCompletion a d` its fiber | S D A |
+| unique local representatives of arbitrary states | `Realization.repAB_eq_iff`, `repBC_eq_iff`, `repB_eq_iff`; `State.densityEquiv` with `apply_eq_trace_density`, `density_eq_of_trace` | S A |
+| `Tr (ρ F* (X_AB ⊗ 1_C) F) = Tr (ρ_AB X_AB)`, and on `BC`, `B` | `Realization.trace_mul_roleAB`, `trace_mul_roleBC`, `trace_mul_roleB` **M4**, with `roleAB_apply` (`F_tri* extC X F_tri`) and `extC X = X ⊗ 1` through `Equiv.prodAssoc` | S D A |
+| representatives are the Anamnesis marginals | `repAB_compareObs`, `repBC_compareObs`, `repB_compareObs` **M4** | S A |
+| datum equivalence: forward representatives, inverse trace functionals, round trips | `Realization.obsDatumEquiv`; value laws `obsDatumEquiv_sigma`, `obsDatumEquiv_tau` (`rfl`), `obsDatumEquiv_symm_apply`; round trips are its `Equiv` inverse laws | S A |
+| agreement on `a_B` is the overlap equation | `restrict_eq_iff_overlap` | S A |
+| comparison square, completion fibers with value laws both ways | `obsDatumEquiv_compareObs`; `completionEquiv`, `completionEquiv_apply_coe` (`ρ ↦ F_tri ρ F_tri*`), `completionEquiv_symm_apply_coe` | S A |
+| Bell calibration | `Models.bellObs = rStd.obsDatumEquiv.symm bellDatum`; `bellObs_completion_isEmpty` from `bell_completion_isEmpty` | S D A |
+| trace normalization | `trace_uniformExtension_mul` (`(1/m) 1 ⊗ σ`), `trace_one_kronecker_density` (`1 ⊗ σ` gives `m`) | S A |
+| `Θ_a`, `recover_a` independent of the realization, every datum, no normality | `thetaFor_eq`, `recoverFor_eq`, `recoverFor_val_eq` (`= F_tri* recover(d_F) F_tri`) for `[Nonempty n] (h) (r)`; `Realization.exists_change`, `change_obsDatumEquiv`, `change_coords`, `Realization.theta_eq`, `recover_eq` | S A |
+| `MarkovFor`, `cmiFor` independent; existential form | `markovFor_iff`, `cmiFor_eq`, `markovFor_iff_exists`; `MarkovFor` is Anamnesis's channel-existence `Markov` in coordinates | S A |
+| `recover_a(d).val = Θ Θ*`; `BC` restriction; `AB` iff normal | `recoverFor_val`, `compareObs_recoverFor_snd`, `compareObs_recoverFor_fst_iff` | S A |
+| `cmiFor ≥ 0`, zero iff `MarkovFor` | `cmiFor_nonneg`, `markovFor_iff_cmiFor_eq_zero` | S A |
+| Markov completions exist iff normal; subsingleton | `markovCompletionFor_nonempty_iff`, `markovCompletionFor_subsingleton` (unconditional) | S A |
+| round trips under the criterion | `compareObs_recoverFor (hd)`, `recoverFor_compareObs (hρ)` | S A |
+| entropy gap, unique maximum | `entropy_gap_for (hd) (ρ : ObsCompletion a d)`, `entropy_le_recoverFor`, `entropy_eq_recoverFor_iff` | S A |
+| `{ρ // MarkovFor} ≃ {d // IsStarNormal Θ}` | `markovEquivFor (h)`; value laws `markovEquivFor_apply_coe` (comparison), `markovEquivFor_symm_apply_coe` (`recoverFor`); round trips are its `Equiv` inverse laws | S A |
+| entropy is coordinate independent | `vonNeumannEntropy_conjRect`, `Realization.vonNeumannEntropy_coords` | S A |
+| rectangular density transport | `Density.conjRect` with value laws both ways, `conjRect_ofUnitary`, `conjRect_ofEquiv` | S A |
+| CPTP content, singular convention | `recoverFor_eq_channel` (ampliated `petzChannel d_F` on the supplied `AB` density), `isChannel_petzChannel_for`, `petzChannel_for_gamma`, `petzChannel_for_eq_candidate_of_support` (no faithfulness); no channel equality on other inputs and no linearity of `d ↦ recoverFor h d` is stated | S A |
+| ambient covariance of family, datum and state together | `compareObs_conj`, `thetaFor_conj`, `recoverFor_conj`, `markovFor_conj`, `cmiFor_conj`; `Realization.conj_Ftri`, `conj_coords`, `conj_obsDatumEquiv` | S A |
+| ordered roles move with relabelling | `permute_apply`, `Realization.relabel_Ftri`, `relabel_coords`, `Family.roles_comp`; no Markov invariance under role permutation | S D A |
+
+### Section 9 — controls and boundaries
+
+| Endpoint | Declarations and hypotheses | Ev. |
+| --- | --- | --- |
+| control 1 | `qubitQutrit = ![M₂ ⊗ 1, 1 ⊗ M₃]`, `qubitQutrit_isComplete`, `qubitQutrit_profile = ![2, 3]`, `qubitQutrit_realization`, `qubitQutrit_roundTrip` | S D A |
+| control 2 | `cnotEquiv`, `cnotPair i = conjAlg cnot (stdPair i)`; `cnot_conj_X`, `cnot_conj_Z`; both complete with profile `(2, 2)`, both realized, `forget = ⊤` for both; `xx_mem_cnotPair`, `zz_mem_cnotPair`, `xx_notMem_stdPair`, `zz_notMem_stdPair`; `cnotPair_ne_stdPair σ` for every `σ` | S D A |
+| control 3 | `mem_blockPair`, `mem_commutant_blockPair`, `mem_center_blockPair`, `blockPair_sup_commutant`, `blockPair_ne_top`, `blockPair_center_ne_bot`, `blockPair_normalForm`, `blockPair_normalForm_unique`, `isMinimalCentralProjection_blockPair_iff`, `finrank_blockPair`, `finrank_commutant_blockPair`, `finrank_center_blockPair`, `finrank_corner_P`, `finrank_corner_Q`, `rank_P`, `rank_Q`, `mulMap_tmul`, `blockPair_tensor_kernel` | S A |
+| control 4 | `leftQubit = kroneckerLeft`, `leftQubit_center`, `leftQubit_commutant`, `leftQubit_normalForm_unique` (`(4, 2)` for every normal form), `leftQubit_fixed_pointwise`; `refinement b = (D, 1 ⊗ b₀, 1 ⊗ b₁)` with `stdRefinement`, `cnotRefinement` from control 2; `refinements_isComplete`, `refinements_supplied_ne` | S D A |
+| control 5 | `stdTriple = induced stdCoords3`, `ghzFamily = induced (stdCoords3.comp ghzG)`, `ghzG` with `cnotAB`, `cnotAC`, `hadamardU`; `rStd_Ftri`, `rGhz_Ftri`, `ghzG_mulVec`, `rGhz_coords_zeroState`; `markovFor_std`, `cmiFor_std`, `recoverFor_std`; `not_markovFor_ghz`, `cmiFor_ghz`, `log_two_pos`; `entropy_ghzState`, `ghz_marginal_entropies`; `std_markovCompletion`, `ghz_markovCompletion`; `recoverFor_ghz_coords` (`ghzMix`), `recoverFor_ghz_ambient` (`halfMix000_100`), `recoverFor_ghz_ne`; `zeroState_eq` and the three distributions | S D A |
+| `dim H = 1`, single label, scalar slots | `dimOne`; `singleLabel_isComplete_iff`, `singleLabel_commutant`; `scalarSlots = ![⊤, ⊥, ⊥]` (a repeated scalar member), `scalarSlots_isComplete`, `scalarSlots_profile`, `scalarSlots_realization` | S D A |
+| independence of the two raw hypotheses | `doubleFull_generated_not_commuting`; converse `blockPair_pair_commuting_not_generated` **M4** | S A |
+| exact arithmetic of the control matrices | `scripts/controls.py`, 61/61 | reused |
+
+### Sections 12 and 13 — gates and completion
+
+| Condition | Discharge | Ev. |
+| --- | --- | --- |
+| §12 root build, Status through the root only | `lake --wfail build` of `Merismos`; `Merismos.lean` is the only importer of `Merismos/Status.lean` | compiled |
+| §12 axiom audit | `scripts/Axioms.lean`: the named list, and `#audit_library` over every `Merismos` declaration | compiled |
+| §12 scan, imports | case-sensitive scan for `sorry`, `admit`, `axiom`, `native_decide`, `implemented_by`, `extern`, `unsafe`, `opaque`; `#min_imports` for changed modules | supporting |
+| §13.1 single algebra | section 5 rows | S A |
+| §13.2 families and realizations modulo local unitaries | section 6 rows | S A |
+| §13.3 coarsening ambiguity and obstruction, no granted access or silent sector | section 7 rows; section 5 failure row; control 4 | S A |
+| §13.4 bridge independent of realization | section 8 rows | S A |
+| §13.5 controls and audits | section 9 rows; this section | S A, reused |
+
+### Equivalences: inverse laws and value laws
+
+An `Equiv`'s round trips are its own inverse laws. Where the contract also
+fixes the underlying maps, those are separate value laws.
+
+| Equivalence | Round trips | Value laws |
+| --- | --- | --- |
+| `SpatialNormalForm.sectorEquiv` | `Equiv` | `sectorEquiv_apply` (`j ↦ sector j`) |
+| `reconstructionEquiv` | `reconstructionEquiv_symm_apply_apply`, `reconstructionEquiv_apply_symm_apply` | `reconstructionEquiv_mk`, `reconstructionEquiv_symm_apply`, `induced_reconstruct` |
+| `fiberEquiv F` | `Equiv` | forward `G F*` (`rfl`), `fiberEquiv_symm_apply` |
+| `mulEquiv h` | `StarAlgEquiv` | `mulEquiv_tprod`, `mulEquiv_star` |
+| `State.densityEquiv` | `Equiv` | `apply_eq_trace_density`, `densityEquiv_apply`, `densityEquiv_symm_apply` |
+| `Density.conjRect F`, `Realization.coords` | `Equiv` | `conjRect_val`, `conjRect_symm_val`, `coords_val`, `coords_symm_val` |
+| `Realization.repAB`, `repBC`, `repB` | `Equiv` | `repAB_trace`, `repBC_trace`, `repB_trace`, `repAB_symm_apply`, `repBC_symm_apply` |
+| `Realization.obsDatumEquiv` | `Equiv` (stated in Status) | `obsDatumEquiv_sigma`, `obsDatumEquiv_tau`, `obsDatumEquiv_symm_apply`, `obsDatumEquiv_compareObs` |
+| `Realization.completionEquiv d` | `Equiv` | `completionEquiv_apply_coe`, `completionEquiv_symm_apply_coe` |
+| `markovCompletionEquiv` | `Equiv` | through `completionEquiv` |
+| `markovEquivFor h` | `Equiv` (stated in Status) | `markovEquivFor_apply_coe`, `markovEquivFor_symm_apply_coe` |
+| `State.congr`, `roleEquiv`, `conjAlgEquiv` | `Equiv`, `StarAlgEquiv` | `congr_apply`, `roleEquiv_apply`, `conjAlgEquiv_apply` |
 
 ## The algebraic-versus-unitary gap
 
@@ -528,7 +667,8 @@ indicator it is `0` or the indicator, so each sector is minimal
 (`isMinimalCentralProjection_sector`). Conversely a minimal one has some
 `cⱼ = 1`, the `j`-th sector lies below it, and minimality forces equality
 (`exists_sector_eq`). Sectors are injective, so `sectorEquiv` identifies `J`
-with the minimal nonzero central projections.
+with the minimal nonzero central projections, and `mem_center_iff` states the
+center as the block scalars `V* (⨁ⱼ cⱼ 1) V`.
 
 **S9 — Intrinsic invariants.** `card n = Σ mⱼ dⱼ` (rank of the two unitary
 laws); `rank p_j = mⱼ dⱼ` (rank is conjugation invariant, and the indicator
@@ -833,13 +973,16 @@ completion. Restriction to `a_B` is the partial trace
 so `restrict_eq_iff_overlap` is exactly Anamnesis's overlap equation.
 
 **B4 — Marginal identification.** `repAB_compareObs : r.repAB (compareObs a ρ).fst = marginalAB (r.coords ρ)` and `repBC_compareObs`, by `trace_extC_mul`,
-`trace_extA_mul` and cyclicity.
+`trace_extA_mul` and cyclicity; `repB_compareObs` follows through
+`repB_restrict_AB`. Together with the trace laws of B3 they give the local
+trace formulas `trace_mul_roleAB : Tr (ρ F_tri* (extC X) F_tri) = Tr (marginalAB (F_tri ρ F_tri*) X)`,
+`trace_mul_roleBC` and `trace_mul_roleB`.
 
 **B5 — Datum and fiber equivalences.** `r.obsDatumEquiv := Function.Pullback.congr r.repAB r.repBC r.repB _ _`, with `obsDatumEquiv_sigma/tau` (forward
 components are representatives) and `obsDatumEquiv_symm_apply` (inverse
 components are trace functionals). `obsDatumEquiv_compareObs` is the
 comparison square and `r.completionEquiv d := fiberLiftCongr … r.coords …`
-with `completionEquiv_apply_coe` and `_symm_apply_coe`.
+with `completionEquiv_apply_coe` and `completionEquiv_symm_apply_coe`.
 
 **B6 — Operations in a realization** (`Bridge/Independence.lean`).
 `r.theta d = F_tri* Θ(d_r) F_tri`, `r.recover d = r.coords.symm (recover d_r)`,
@@ -913,7 +1056,7 @@ variable {I : Type} [Fintype I] [DecidableEq I]
 variable {κ : I → Type} [∀ i, Fintype (κ i)] [∀ i, DecidableEq (κ i)] [∀ i, Nonempty (κ i)]
 ```
 
-### Spatial normal form (M1, compiled)
+### Spatial normal form (M1, compiled; M4 addition marked)
 
 ```lean
 structure IsMinimalCentralProjection (D : Alg n) (p : Matrix n n ℂ) : Prop where
@@ -954,6 +1097,8 @@ theorem SpatialNormalForm.finrank_eq_sum (nf) : finrank ℂ D = ∑ j, nf.d j ^ 
 theorem SpatialNormalForm.card_eq_sum (nf) : Fintype.card n = ∑ j, nf.m j * nf.d j
 theorem SpatialNormalForm.finrank_commutant_eq_sum (nf) : finrank ℂ (commutant D) = ∑ j, nf.m j ^ 2
 theorem SpatialNormalForm.finrank_center (nf) : finrank ℂ (center D) = Fintype.card nf.J
+theorem SpatialNormalForm.mem_center_iff (nf) :
+    X ∈ center D ↔ ∃ c : nf.J → ℂ, blockScalar c = nf.V * X * nf.Vᴴ       -- M4
 theorem SpatialNormalForm.exists_matching (nf nf' : SpatialNormalForm D) :
     ∃ e : nf.J ≃ nf'.J, ∀ j, nf'.sector (e j) = nf.sector j ∧ nf'.m (e j) = nf.m j ∧
       nf'.d (e j) = nf.d j
@@ -1099,7 +1244,7 @@ are compiled as `Realization.relabel`, `induced_eq_induced_iff`,
 `Family.IsComplete.commutant_join`; grouped laws are over `Set I` and derived from
 completeness rather than from a chosen realization.
 
-### The bridge (M3, compiled)
+### The bridge (M3, compiled; M4 additions marked)
 
 ```lean
 structure State (A : Type*) [Ring A] [StarRing A] [Algebra ℂ A] where
@@ -1127,6 +1272,10 @@ def Realization.coords (r) : Density n ≃ Density (r.κ 0 × (r.κ 1 × r.κ 2)
 
 noncomputable def Realization.repAB (r) : State a.roleAB ≃ Density (r.κ 0 × r.κ 1)
 theorem Realization.repAB_eq_iff (r) (ω) (σ) : r.repAB ω = σ ↔ ∀ X, ω (r.roleAB X) = (σ.val * X).trace
+theorem Realization.repB_compareObs (r) (ρ) :                                  -- M4
+    r.repB (State.restrictTo (a 1) (State.ofDensity ρ)) = marginalB (r.coords ρ)
+theorem Realization.trace_mul_roleAB (r) (ρ) (X) :                             -- M4, also BC, B
+    (ρ.val * (r.roleAB X : Matrix n n ℂ)).trace = ((marginalAB (r.coords ρ)).val * X).trace
 theorem Realization.restrict_eq_iff_overlap (r) (ω : State a.roleAB) (ω' : State a.roleBC) :
     State.restrict a.roleB_le_roleAB ω = State.restrict a.roleB_le_roleBC ω' ↔ traceLeftDensity (r.repAB ω) = traceRightDensity (r.repBC ω')
 noncomputable def Realization.obsDatumEquiv (r) : ObsDatum a ≃ Datum (r.κ 0) (r.κ 1) (r.κ 2)
@@ -1140,6 +1289,8 @@ def MarkovFor (h : a.IsComplete) (ρ : Density n) : Prop
 noncomputable def cmiFor (h : a.IsComplete) (ρ : Density n) : ℝ
 theorem thetaFor_eq (h) (r) (d) : thetaFor h d = r.Ftriᴴ * Theta (r.obsDatumEquiv d) * r.Ftri
 theorem recoverFor_eq (h) (r) (d) : r.coords (recoverFor h d) = Anamnesis.recover (r.obsDatumEquiv d)
+theorem recoverFor_val_eq (h) (r) (d) :
+    (recoverFor h d).val = r.Ftriᴴ * (Anamnesis.recover (r.obsDatumEquiv d)).val * r.Ftri
 theorem markovFor_iff (h) (r) (ρ) : MarkovFor h ρ ↔ Anamnesis.Markov (r.coords ρ)
 theorem cmiFor_eq (h) (r) (ρ) : cmiFor h ρ = Anamnesis.cmi (r.coords ρ)
 
@@ -1174,7 +1325,7 @@ are compiled as `Models.bellObs_completion_isEmpty`, `Realization.relabel_coords
 and `Realization.repAB_compareObs`; the coordinate maps take a
 `UnitaryMap` rather than a matrix with two proofs.
 
-### Controls (M1–M3)
+### Controls (M1–M4)
 
 ```lean
 -- control 3 (M1, compiled); `P = diag(1,1,0,0)`, `Q = diag(0,0,1,1)`
@@ -1182,6 +1333,9 @@ theorem Models.mem_commutant_blockPair : X ∈ commutant blockPair ↔ ∃ c, pa
 theorem Models.mem_center_blockPair : X ∈ center blockPair ↔ ∃ c, pairScalars c = X
 theorem Models.blockPair_sup_commutant : blockPair ⊔ commutant blockPair = blockPair
 theorem Models.blockPair_ne_top : blockPair ≠ ⊤
+theorem Models.blockPair_pair_commuting_not_generated :                         -- M4
+    Family.Commuting ![blockPair, commutant blockPair] ∧
+      Family.generated ![blockPair, commutant blockPair] ≠ ⊤
 theorem Models.blockPair_center_ne_bot : center blockPair ≠ ⊥
 theorem Models.blockPair_normalForm :
     ∃ nf : SpatialNormalForm blockPair, Nonempty (nf.J ≃ Fin 2) ∧ ∀ j, nf.m j = 1 ∧ nf.d j = 2
@@ -1233,7 +1387,7 @@ theorem Models.ghz_markovCompletion :
 theorem Models.recoverFor_ghz_coords : rGhz.coords (recoverFor ghzFamily_isComplete (compareObs ghzFamily zeroState)) = ghzMix
 theorem Models.recoverFor_ghz_ambient : recoverFor ghzFamily_isComplete (compareObs ghzFamily zeroState) = halfMix000_100
 theorem Models.recoverFor_ghz_ne : recoverFor ghzFamily_isComplete (compareObs ghzFamily zeroState) ≠ zeroState
--- boundary (M2, compiled)
+-- boundary (M2, compiled; M4 addition marked)
 theorem Models.singleLabel_isComplete_iff (D : Alg n) : Family.IsComplete (fun _ : Unit => D) ↔ D = ⊤
 theorem Models.singleLabel_commutant (h : Family.IsComplete (fun _ : Unit => D)) : commutant D = ⊥
 theorem Models.doubleFull_generated_not_commuting :
@@ -1243,6 +1397,7 @@ theorem Models.scalarSlots_realization :     -- scalarSlots = ![⊤, ⊥, ⊥] o
     ∃ r : Realization scalarSlots, ∀ i, Fintype.card (r.κ i) = ![2, 1, 1] i
 theorem Models.tensorUnitary_scalarSlots_not_injective :
     ¬ Function.Injective (tensorUnitary (κ := scalarFactors))
+theorem Models.scalarSlots_join_not_injective : ¬ Function.Injective scalarSlots.join  -- M4
 theorem Models.dimOne : Family.IsComplete (fun _ : Unit => (⊤ : Alg (Fin 1))) ∧ (⊤ : Alg (Fin 1)) = ⊥
 theorem Models.emptyLabels_nonunique :
     induced (emptyCoords 1 _) = induced (emptyCoords (-1) _) ∧

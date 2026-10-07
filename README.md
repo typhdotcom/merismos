@@ -16,9 +16,11 @@ actual marginal comparison and recovery theory.
 
 ## Built status
 
-M0–M3 are accepted; M4 is the final closure audit. The spatial
-structure of one observable algebra, the reconstruction of labelled tensor
-factors, and the bridge to Anamnesis are proved.
+M0–M3 are accepted; M4, the closure audit, is submitted for closure. The
+spatial structure of one observable algebra, the reconstruction of labelled
+tensor factors, and the bridge to Anamnesis are proved. PLAN.md's
+source-to-obligation map lists the declarations for every endpoint of the
+contract.
 
 `Merismos/Family.lean` defines the datum in finite matrix coordinates: an
 observable algebra is a `StarSubalgebra ℂ (Matrix n n ℂ)`, `commutant` and
@@ -138,12 +140,101 @@ conditional mutual information is `log 2`, it is not Markov, and recovery
 returns `(|000⟩⟨000| + |100⟩⟨100|)/2 ≠ |000⟩⟨000|`.
 
 `Merismos/Status.lean` restates these results at their full hypotheses.
-`nu tasks.nu axioms` prints the axioms of the closing theorems: `propext`,
-`Classical.choice` and `Quot.sound` only.
+`nu tasks.nu axioms` prints the axioms of the closing theorems and checks
+that every declaration of every Merismos module uses only `propext`,
+`Classical.choice` and `Quot.sound`.
 
 `scripts/controls.py` checks every control matrix of PROPOSAL section 9 in
 exact arithmetic (61 checks). These are identities about specific matrices,
 not theorems.
+
+## What the access datum determines
+
+**The datum.** The input is a labelled family of embedded observable
+algebras. Which observables are grouped into which member, and the labels,
+are supplied; nothing here derives them. A complete family (pairwise
+commuting, jointly generating) determines its parts: each member is a
+factor `M_{dᵢ}` embedded as `F* (1 ⊗ … ⊗ M_{dᵢ} ⊗ … ⊗ 1) F`, with
+`dᵢ² = dim a(i)`, `dim H = ∏ dᵢ`, the commutant of every grouping of
+members, and `⨂ᵢ a(i) ≅ End(H)` by multiplication. It does not determine the
+coordinate map `F`. With at least one label, two realizations of the same
+family differ exactly by local unitaries `⨂ᵢ uᵢ`, after identifying each
+factor's index set; these change coordinates and leave the embedded family
+unchanged. Phase tuples
+with product one act trivially, so the gauge group is the image of
+`u ↦ ⨂ᵢ uᵢ`, which acts freely.
+
+**Labels, scalar slots, ambient unitaries.** Labels are part of the datum.
+Forgetting them while keeping the factor slots adds exactly the
+permutations of equally dimensioned slots. A scalar slot `ℂ1` is a
+one-dimensional factor with only scalar observables, so the algebras alone
+determine neither the number of such slots nor the label set behind a
+grouped join. An ambient unitary that is not a product of local unitaries
+in the family's own coordinates sends it to a different embedded family. Fixing the embedded family
+therefore does not quotient out arbitrary ambient unitaries; they act
+covariantly on families, realizations and the reconstruction equivalence.
+
+**One algebra.** A single algebra `D` determines its sectors, the minimal
+central projections, and in each sector the pair `(m, d)`: `D` acts as
+`1_m ⊗ M_d` and its commutant as `M_m ⊗ 1`. These numbers are invariants of
+the embedding, multiplicities included. They do not split a multiplicity
+space further. Every unitary on it fixes `D` pointwise, and control 4 has two
+different complete refinements of the same `D`. When the center is not
+scalar the sector decomposition is the result; no sector is chosen, and the
+commutant is a defined algebra, not granted access.
+
+**Forgetting the family.** Every complete family generates `End(H)`, so
+forgetting the family keeps nothing else. At profile `(2, 2)` the standard
+and CNOT pairs differ even after exchanging labels. Every complete `(2, 2)`
+family is moved by some ambient unitary, modulo label exchange, while
+`End(H)` is fixed by all of them. So no assignment of two-qubit families to
+algebras can be equivariant, modulo label exchange, and give `End(H)` a
+complete `(2, 2)` family. This is about what the datum determines. A factorization
+can always be chosen noncomputably; it cannot be chosen equivariantly from
+`End(H)` alone.
+
+**Coordinates versus parts.** Moving family, datum and state together by an
+ambient unitary changes no verdict: recovery, `Θ`, Markovness and
+conditional mutual information are covariant. Keeping the state fixed and
+changing the family can change them. In control 5 the ambient state
+`ρ = |000⟩⟨000|` is fixed. The first family is `F* LocalAlgebra F` with
+`F = 1`; the second is `G* LocalAlgebra G` with
+`G = CNOT_AC CNOT_AB (H ⊗ 1)`, in which `ρ` has GHZ coordinates. For the
+first, `ρ` is Markov with conditional mutual information `0`. For the second
+it is `log 2`, and recovery returns `(|000⟩⟨000| + |100⟩⟨100|)/2 ≠ ρ`.
+
+**Completions and recovery.** An observation datum is any compatible pair of
+states on `a_AB` and `a_BC`; the Bell datum has no ordinary completion.
+Normality of `Θ_a(d)` decides whether recovery reproduces the datum and
+whether a Markov completion exists, which is then unique. It does not decide
+whether some other ordinary completion exists. Under normality, every
+ordinary completion `ρ` satisfies
+`S(recover_a(d)) − S(ρ) = cmi(ρ) ≥ 0`, so recovery is the unique entropy
+maximum in the fiber. For a fixed datum, recovery applies a linear CPTP Petz
+channel; the rule `d ↦ recover_a(d)` is not claimed to be linear.
+
+**Scope.** The theorems are finite and exact, and they take the access family
+as given. They do not derive it from experience, identify a subsystem with a
+subject, or select physically preferred parts without the operational
+information that distinguishes them. Approximate or noisy access, infinite
+dimensions, dynamical or experimental selection, control costs and the
+classification of all partial refinements are outside this contract. The
+existence proofs are noncomputable and say nothing about efficiency.
+
+In the terms of PROPOSAL.md section 13:
+
+- *What parts does this access structure determine?* For a complete
+  family, the labelled factors, their dimensions and the commutant of every
+  grouping. For a single algebra, its sectors and their `(m, d)`.
+- *What choices only change their coordinates?* Local unitaries and index
+  identifications within factors. With labels forgotten, also permutations
+  of equally dimensioned slots.
+- *What changes the parts themselves?* Any other ambient unitary, such as
+  CNOT in control 2 or `G` in control 5. For a fixed state it can change
+  Markovness and recovery.
+- *What is lost when the access structure is forgotten?* Everything except
+  `End(H)`. Different families forget to the same algebra, and no
+  equivariant choice recovers one.
 
 ## Dependencies
 
@@ -163,6 +254,3 @@ nu tasks.nu axioms     # #print axioms for the closing theorems
 nu tasks.nu check      # nix flake check
 nu tasks.nu fmt        # nix fmt
 ```
-
-The supplied grouping of accessible observables remains an explicit
-assumption of the program.

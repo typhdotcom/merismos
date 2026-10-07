@@ -119,6 +119,23 @@ theorem blockPair_ne_top : blockPair ≠ ⊤ := by
   have := this 0 2 (by decide)
   simp at this
 
+/-- The pair `(D, D')` commutes but does not generate `M₄`: commutation does not imply
+generation. -/
+theorem blockPair_pair_commuting_not_generated :
+    Family.Commuting ![blockPair, commutant blockPair] ∧
+      Family.generated ![blockPair, commutant blockPair] ≠ ⊤ := by
+  refine ⟨fun i j hij X hX Y hY => ?_, fun h => blockPair_ne_top (eq_top_iff.2 ?_)⟩
+  · fin_cases i <;> fin_cases j
+    · exact absurd rfl hij
+    · exact mem_commutant.1 hY X hX
+    · exact (mem_commutant.1 hX Y hY).symm
+    · exact absurd rfl hij
+  · rw [← h, Family.generated]
+    refine iSup_le fun i => ?_
+    fin_cases i
+    · exact le_rfl
+    · exact commutant_blockPair_le
+
 /-- Hence the center is not the scalars, as the general criterion requires. -/
 theorem blockPair_center_ne_bot : center blockPair ≠ ⊥ := fun h =>
   blockPair_ne_top (blockPair_sup_commutant ▸ (sup_commutant_eq_top_iff _).2 h)

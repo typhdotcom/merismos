@@ -13,6 +13,7 @@ import Merismos
 #print axioms Merismos.SpatialNormalForm.card_eq_sum
 #print axioms Merismos.SpatialNormalForm.finrank_commutant_eq_sum
 #print axioms Merismos.SpatialNormalForm.finrank_center
+#print axioms Merismos.SpatialNormalForm.mem_center_iff
 #print axioms Merismos.commutant_commutant
 #print axioms Merismos.sup_commutant_eq_centralizer_center
 #print axioms Merismos.sup_commutant_eq_top_iff
@@ -25,6 +26,7 @@ import Merismos
 #print axioms Merismos.Models.blockPair_sup_commutant
 #print axioms Merismos.Models.blockPair_ne_top
 #print axioms Merismos.Models.blockPair_center_ne_bot
+#print axioms Merismos.Models.blockPair_pair_commuting_not_generated
 #print axioms Merismos.Models.blockPair_normalForm
 #print axioms Merismos.Models.blockPair_normalForm_unique
 #print axioms Merismos.Models.isMinimalCentralProjection_blockPair_iff
@@ -90,6 +92,7 @@ import Merismos
 #print axioms Merismos.Models.doubleFull_generated_not_commuting
 #print axioms Merismos.Models.scalarSlots_realization
 #print axioms Merismos.Models.tensorUnitary_scalarSlots_not_injective
+#print axioms Merismos.Models.scalarSlots_join_not_injective
 #print axioms Merismos.Models.dimOne
 #print axioms Merismos.Models.emptyLabels_nonunique
 #print axioms Merismos.Family.IsComplete.forget_eq_top
@@ -120,6 +123,10 @@ import Merismos
 #print axioms Merismos.Realization.obsDatumEquiv
 #print axioms Merismos.Realization.obsDatumEquiv_symm_apply
 #print axioms Merismos.Realization.obsDatumEquiv_compareObs
+#print axioms Merismos.Realization.repB_compareObs
+#print axioms Merismos.Realization.trace_mul_roleAB
+#print axioms Merismos.Realization.trace_mul_roleBC
+#print axioms Merismos.Realization.trace_mul_roleB
 #print axioms Merismos.Realization.completionEquiv
 #print axioms Merismos.Realization.exists_change
 #print axioms Merismos.change_obsDatumEquiv
@@ -130,6 +137,7 @@ import Merismos
 #print axioms Merismos.Realization.cmi_eq
 #print axioms Merismos.thetaFor_eq
 #print axioms Merismos.recoverFor_eq
+#print axioms Merismos.recoverFor_val_eq
 #print axioms Merismos.markovFor_iff
 #print axioms Merismos.markovFor_iff_exists
 #print axioms Merismos.cmiFor_eq
@@ -175,3 +183,178 @@ import Merismos
 #print axioms Merismos.Models.recoverFor_ghz_coords
 #print axioms Merismos.Models.recoverFor_ghz_ambient
 #print axioms Merismos.Models.recoverFor_ghz_ne
+
+/-! Every further `Merismos` declaration named in PLAN's contract map. -/
+
+#print axioms Merismos.Alg
+#print axioms Merismos.blockDiagonal
+#print axioms Merismos.blockScalar
+#print axioms Merismos.blockScalar_eq_diagonal
+#print axioms Merismos.center
+#print axioms Merismos.center_kroneckerLeft
+#print axioms Merismos.cmiFor
+#print axioms Merismos.commutant
+#print axioms Merismos.CompleteFamilies
+#print axioms Merismos.CompleteFamilies.conj
+#print axioms Merismos.CompleteFamilies.relabel
+#print axioms Merismos.conjAlg
+#print axioms Merismos.conjAlgEquiv
+#print axioms Merismos.conjAlgEquiv_apply
+#print axioms Merismos.conjAlg_ofEquiv_congr
+#print axioms Merismos.conjAlg_ofEquiv_relabel
+#print axioms Merismos.corner
+#print axioms Merismos.Density.conjRect_symm_val
+#print axioms Merismos.Density.conjRect_val
+#print axioms Merismos.embedAt_congr
+#print axioms Merismos.embedAt_relabel
+#print axioms Merismos.exists_sector_eq
+#print axioms Merismos.exists_stdPair_coords
+#print axioms Merismos.Family
+#print axioms Merismos.Family.forget
+#print axioms Merismos.Family.IsComplete
+#print axioms Merismos.Family.IsComplete.conj
+#print axioms Merismos.Family.join_sup_join
+#print axioms Merismos.Family.roles_comp
+#print axioms Merismos.fiberEquiv_symm_apply
+#print axioms Merismos.induced
+#print axioms Merismos.kroneckerLeft
+#print axioms Merismos.kroneckerOne
+#print axioms Merismos.LocalAlgebra
+#print axioms Merismos.localUnitaries
+#print axioms Merismos.markovCompletionEquiv
+#print axioms Merismos.markovEquivFor_apply_coe
+#print axioms Merismos.markovEquivFor_symm_apply_coe
+#print axioms Merismos.MarkovFor
+#print axioms Merismos.mem_corner
+#print axioms Merismos.Models.bellObs
+#print axioms Merismos.Models.cnot
+#print axioms Merismos.Models.cnotAB
+#print axioms Merismos.Models.cnotAC
+#print axioms Merismos.Models.cnotEquiv
+#print axioms Merismos.Models.cnotPair
+#print axioms Merismos.Models.cnotRefinement
+#print axioms Merismos.Models.ghzFamily
+#print axioms Merismos.Models.ghzG
+#print axioms Merismos.Models.ghzMix
+#print axioms Merismos.Models.hadamardU
+#print axioms Merismos.Models.halfMix000_100
+#print axioms Merismos.Models.leftQubit
+#print axioms Merismos.Models.leftQubit_center
+#print axioms Merismos.Models.leftQubit_commutant
+#print axioms Merismos.Models.log_two_pos
+#print axioms Merismos.Models.mem_blockPair
+#print axioms Merismos.Models.qubitQutrit
+#print axioms Merismos.Models.qubitQutrit_isComplete
+#print axioms Merismos.Models.qubitQutrit_realization
+#print axioms Merismos.Models.refinement
+#print axioms Merismos.Models.rGhz_Ftri
+#print axioms Merismos.Models.rStd_Ftri
+#print axioms Merismos.Models.scalarSlots
+#print axioms Merismos.Models.scalarSlots_isComplete
+#print axioms Merismos.Models.scalarSlots_profile
+#print axioms Merismos.Models.stdCoords3
+#print axioms Merismos.Models.stdPair
+#print axioms Merismos.Models.stdRefinement
+#print axioms Merismos.Models.stdTriple
+#print axioms Merismos.Models.xx_mem_cnotPair
+#print axioms Merismos.Models.zeroState_eq
+#print axioms Merismos.Models.zz_mem_cnotPair
+#print axioms Merismos.ObsCompletion
+#print axioms Merismos.ObsDatum
+#print axioms Merismos.oneKronecker
+#print axioms Merismos.permOp
+#print axioms Merismos.Presentations
+#print axioms Merismos.presentationSetoid
+#print axioms Merismos.Realization
+#print axioms Merismos.Realization.card_eq_profile
+#print axioms Merismos.Realization.completionEquiv_apply_coe
+#print axioms Merismos.Realization.completionEquiv_symm_apply_coe
+#print axioms Merismos.Realization.conj_F
+#print axioms Merismos.Realization.conj_obsDatumEquiv
+#print axioms Merismos.Realization.coords
+#print axioms Merismos.Realization.coords_symm_val
+#print axioms Merismos.Realization.coords_val
+#print axioms Merismos.Realization.F
+#print axioms Merismos.Realization.induced_matchProfile
+#print axioms Merismos.Realization.local_eq
+#print axioms Merismos.Realization.Markov
+#print axioms Merismos.Realization.matchProfile
+#print axioms Merismos.Realization.mul_star_self
+#print axioms Merismos.Realization.obsDatumEquiv_sigma
+#print axioms Merismos.Realization.obsDatumEquiv_tau
+#print axioms Merismos.Realization.ofComplete
+#print axioms Merismos.Realization.recover
+#print axioms Merismos.Realization.relabel_κ
+#print axioms Merismos.Realization.repAB
+#print axioms Merismos.Realization.repAB_compareObs
+#print axioms Merismos.Realization.repAB_symm_apply
+#print axioms Merismos.Realization.repAB_trace
+#print axioms Merismos.Realization.repB
+#print axioms Merismos.Realization.repBC
+#print axioms Merismos.Realization.repBC_compareObs
+#print axioms Merismos.Realization.repBC_symm_apply
+#print axioms Merismos.Realization.repBC_trace
+#print axioms Merismos.Realization.repB_trace
+#print axioms Merismos.Realization.star_mul_self
+#print axioms Merismos.Realization.vonNeumannEntropy_coords
+#print axioms Merismos.reconstruct
+#print axioms Merismos.reconstructionEquiv_mk
+#print axioms Merismos.reconstructionEquiv_symm_apply
+#print axioms Merismos.recoverFor
+#print axioms Merismos.roleEquiv
+#print axioms Merismos.roleEquiv_apply
+#print axioms Merismos.SpatialNormalForm
+#print axioms Merismos.SpatialNormalForm.algebra_eq
+#print axioms Merismos.SpatialNormalForm.commutant_eq
+#print axioms Merismos.SpatialNormalForm.d
+#print axioms Merismos.SpatialNormalForm.d_pos
+#print axioms Merismos.SpatialNormalForm.J
+#print axioms Merismos.SpatialNormalForm.m
+#print axioms Merismos.SpatialNormalForm.m_pos
+#print axioms Merismos.SpatialNormalForm.mul_star_self
+#print axioms Merismos.SpatialNormalForm.sector
+#print axioms Merismos.SpatialNormalForm.sector_eq
+#print axioms Merismos.SpatialNormalForm.sectorEquiv_apply
+#print axioms Merismos.SpatialNormalForm.sector_minimal
+#print axioms Merismos.SpatialNormalForm.star_mul_self
+#print axioms Merismos.SpatialNormalForm.V
+#print axioms Merismos.State
+#print axioms Merismos.State.apply_eq_trace_density
+#print axioms Merismos.State.congr
+#print axioms Merismos.State.congr_apply
+#print axioms Merismos.State.densityEquiv_apply
+#print axioms Merismos.State.densityEquiv_symm_apply
+#print axioms Merismos.State.ofDensity
+#print axioms Merismos.State.restrict
+#print axioms Merismos.tensorMatrix_triple
+#print axioms Merismos.triple
+#print axioms Merismos.TwoQubitFamilies
+#print axioms Merismos.UnitaryMap
+#print axioms Merismos.UnitaryMap.mul_star_self
+#print axioms Merismos.UnitaryMap.star_mul_self
+#print axioms Merismos.UnitaryMap.symm
+#print axioms Merismos.UnitaryMap.val
+#print axioms Merismos.Models.finrank_corner_Q
+#print axioms Merismos.Models.rank_Q
+
+/-! Every declaration of every `Merismos` module, including auxiliary ones, depends only on the
+three standard axioms. -/
+
+open Lean Elab Command in
+elab "#audit_library" : command => do
+  let env ← getEnv
+  let allowed := [``propext, ``Classical.choice, ``Quot.sound]
+  let mut count : Nat := 0
+  let mut bad : Array (Name × Name) := #[]
+  for (c, _) in env.constants.toList do
+    let some idx := env.getModuleIdxFor? c | continue
+    unless (`Merismos).isPrefixOf env.header.moduleNames[idx.toNat]! do continue
+    count := count + 1
+    for ax in ← collectAxioms c do
+      unless allowed.contains ax do bad := bad.push (c, ax)
+  if bad.isEmpty then
+    logInfo m!"{count} declarations in Merismos modules use only {allowed}"
+  else
+    throwError m!"nonstandard axioms: {bad}"
+
+#audit_library

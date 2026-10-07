@@ -8,7 +8,8 @@ import Merismos.Models.Cnot
 * Two copies of the full algebra generate it but do not commute: generation does not imply
   commutation (control 3 is the converse failure).
 * Repeated scalar slots `(M₂, ℂ1, ℂ1)` are complete with profile `(2, 1, 1)`; the tensor map on
-  local unitaries is then not injective, so the gauge group is the image, not the product.
+  local unitaries is then not injective, so the gauge group is the image, not the product, and
+  the grouped joins `S ↦ a(S)` do not determine `S`.
 * On a one-dimensional space the full algebra is the scalars.
 * With no labels, `F = 1` and `G = -1` on `ℂ¹` induce the same empty family, but no tensor product
   of local unitaries relates them: uniqueness needs nonempty labels.
@@ -71,6 +72,13 @@ theorem scalarSlots_profile : scalarSlots.profile = ![2, 1, 1] := by
   · change Nat.sqrt (finrank ℂ (⊥ : Alg (Fin 2))) = 1
     rw [Alg.finrank_bot]
     rfl
+
+/-- Grouped joins do not determine their label sets when scalar slots are present. -/
+theorem scalarSlots_join_not_injective : ¬ Function.Injective scalarSlots.join := fun h => by
+  have : scalarSlots.join {1} = scalarSlots.join {2} := by
+    simp only [Family.join, Set.mem_singleton_iff, iSup_iSup_eq_left]
+    rfl
+  exact absurd (Set.singleton_eq_singleton_iff.1 (h this)) (by decide)
 
 /-- The repeated scalar slots have a realization with factor dimensions `(2, 1, 1)`. -/
 theorem scalarSlots_realization :

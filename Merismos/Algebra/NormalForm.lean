@@ -442,6 +442,13 @@ theorem finrank_commutant_eq_sum : finrank ℂ (commutant D) = ∑ j, nf.m j ^ 2
     finrank_pi_matrix] at h
   exact h.symm
 
+/-- The center consists of the independent scalars on the sectors. -/
+theorem mem_center_iff {X : Matrix n n ℂ} :
+    X ∈ center D ↔ ∃ c : nf.J → ℂ, blockScalar c = nf.V * X * nf.Vᴴ := by
+  refine ⟨conj_center nf.m_pos nf.algebra_eq nf.commutant_eq, fun ⟨c, hc⟩ => ?_⟩
+  have := conj_symm_blockScalar_mem_center nf.star_mul_self nf.algebra_eq nf.commutant_eq c
+  rwa [hc, conj_symm_conj nf.star_mul_self] at this
+
 theorem map_center :
     (Subalgebra.toSubmodule (center D).toSubalgebra).map
         (conjLinearEquiv nf.star_mul_self nf.mul_star_self : Matrix n n ℂ →ₗ[ℂ] _) =

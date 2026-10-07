@@ -224,6 +224,28 @@ theorem Realization.obsDatumEquiv_compareObs (ρ : Density n) :
     r.obsDatumEquiv (compareObs a ρ) = Anamnesis.compare (r.coords ρ) :=
   Function.Pullback.ext (r.repAB_compareObs ρ) (r.repBC_compareObs ρ)
 
+/-- The overlap representative of a restricted global state is the actual `B` marginal. -/
+theorem Realization.repB_compareObs (ρ : Density n) :
+    r.repB (State.restrictTo (a 1) (State.ofDensity ρ)) = marginalB (r.coords ρ) := by
+  rw [← State.restrict_restrictTo a.roleB_le_roleAB, r.repB_restrict_AB]
+  exact congrArg traceLeftDensity (r.repAB_compareObs ρ)
+
+/-- The local trace formula for a global state: `Tr (ρ F* (X ⊗ 1_C) F) = Tr (ρ_AB X)`. -/
+theorem Realization.trace_mul_roleAB (ρ : Density n) (X : Matrix (r.κ 0 × r.κ 1) _ ℂ) :
+    (ρ.val * (r.roleAB X : Matrix n n ℂ)).trace = ((marginalAB (r.coords ρ)).val * X).trace := by
+  rw [← r.repAB_compareObs]
+  exact r.repAB_trace (compareObs a ρ).fst X
+
+theorem Realization.trace_mul_roleBC (ρ : Density n) (Y : Matrix (r.κ 1 × r.κ 2) _ ℂ) :
+    (ρ.val * (r.roleBC Y : Matrix n n ℂ)).trace = ((marginalBC (r.coords ρ)).val * Y).trace := by
+  rw [← r.repBC_compareObs]
+  exact r.repBC_trace (compareObs a ρ).snd Y
+
+theorem Realization.trace_mul_roleB (ρ : Density n) (Z : Matrix (r.κ 1) (r.κ 1) ℂ) :
+    (ρ.val * (r.roleB Z : Matrix n n ℂ)).trace = ((marginalB (r.coords ρ)).val * Z).trace := by
+  rw [← r.repB_compareObs]
+  exact r.repB_trace (State.restrictTo (a 1) (State.ofDensity ρ)) Z
+
 /-- **The completion fibers correspond**, with `ρ ↦ F_tri ρ F_tri*` and its inverse on
 underlying states. -/
 noncomputable def Realization.completionEquiv (d : ObsDatum a) :

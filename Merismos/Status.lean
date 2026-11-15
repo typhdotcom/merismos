@@ -7,6 +7,7 @@ import Merismos.Models.BlockPair
 import Merismos.Models.Boundary
 import Merismos.Models.Multiplicity
 import Merismos.Models.QubitQutrit
+import Merismos.Selection.Hamiltonian
 
 /-!
 # Status manifest
@@ -672,6 +673,52 @@ example {n : Type} [Fintype n] [DecidableEq n] :
   no_equivariant_choice
 
 end Controls
+
+section Selection
+
+/-! ### No covariant choice of parts from one Hamiltonian -/
+
+variable {n I : Type} [Fintype n] [DecidableEq n] [Fintype I] [DecidableEq I]
+
+/-- No local unitary is the identity plus a nonzero rank-one matrix, given two distinct labels
+whose factors have at least two coordinates. -/
+example {κ : I → Type} [∀ i, Fintype (κ i)] [∀ i, DecidableEq (κ i)] {i₀ i₁ : I}
+    (hi : i₀ ≠ i₁) [Nontrivial (κ i₀)] [Nontrivial (κ i₁)] (u : ∀ i, unitaryGroup (κ i) ℂ)
+    {w v : (∀ i, κ i) → ℂ} (hw : w ≠ 0) (hv : v ≠ 0) :
+    (tensorUnitary u : Matrix (∀ i, κ i) (∀ i, κ i) ℂ) ≠ 1 + vecMulVec w v :=
+  tensorUnitary_ne_one_add_vecMulVec hi u hw hv
+
+/-- For every Hermitian `H` and every complete family with two distinct labels of dimension at
+least two, some unitary commuting with `H` moves the family, even modulo relabelling. -/
+example {a : Family I n} (ha : a.IsComplete) {i₀ i₁ : I} (hi : i₀ ≠ i₁)
+    (h₀ : 2 ≤ a.profile i₀) (h₁ : 2 ≤ a.profile i₁) {H : Matrix n n ℂ} (hH : H.IsHermitian) :
+    ∃ U : UnitaryMap n n, U.val * H = H * U.val ∧
+      ∀ σ : Equiv.Perm I, (fun i => conjAlg U (a i)) ≠ a ∘ σ :=
+  exists_commute_moves ha hi h₀ h₁ hH
+
+/-- The same at a fixed profile, for the family induced by any coordinate map. -/
+example {κ : I → Type} [∀ i, Fintype (κ i)] [∀ i, DecidableEq (κ i)] [∀ i, Nonempty (κ i)]
+    {i₀ i₁ : I} (hi : i₀ ≠ i₁) [Nontrivial (κ i₀)] [Nontrivial (κ i₁)]
+    (F : UnitaryMap (∀ i, κ i) n) {H : Matrix n n ℂ} (hH : H.IsHermitian) :
+    ∃ U : UnitaryMap n n, U.val * H = H * U.val ∧
+      ∀ σ : Equiv.Perm I, (fun i => conjAlg U (induced F i)) ≠ induced F ∘ σ :=
+  exists_commute_moves_induced hi F hH
+
+/-- No rule reading labelled families off matrices is covariant, even modulo relabelling, at a
+Hermitian `H` where its value is complete with two labels of dimension at least two. -/
+example {rule : Matrix n n ℂ → Family I n} {H : Matrix n n ℂ} (hH : H.IsHermitian)
+    (ha : (rule H).IsComplete) {i₀ i₁ : I} (hi : i₀ ≠ i₁) (h₀ : 2 ≤ (rule H).profile i₀)
+    (h₁ : 2 ≤ (rule H).profile i₁) :
+    ¬ ∀ U : UnitaryMap n n, ∃ σ : Equiv.Perm I,
+      rule (U.val * H * U.valᴴ) = (fun i => conjAlg U (rule H i)) ∘ σ :=
+  not_covariant hH ha hi h₀ h₁
+
+/-- Sharpness: with every member but one scalar, every unitary fixes the family. -/
+example {a : Family I n} (ha : a.IsComplete) {i₀ : I} (hbot : ∀ i, i ≠ i₀ → a i = ⊥)
+    (U : UnitaryMap n n) : (fun i => conjAlg U (a i)) = a :=
+  conjAlg_eq_of_eq_bot ha hbot U
+
+end Selection
 
 section Bridge
 

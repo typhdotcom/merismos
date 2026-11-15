@@ -124,6 +124,21 @@ dimension one, and the empty-label counterexample to uniqueness.
 even modulo label exchange, so no choice from the full algebra is
 equivariant.
 
+`Merismos/Selection/Hamiltonian.lean` asks the same of one Hamiltonian. For
+every Hermitian `H` and every complete family with two distinct labels of
+dimension at least two, some unitary commuting with `H` moves the family, even
+modulo relabelling (`exists_commute_moves`). The witness multiplies one
+eigenvector of `H` by a phase `ω` with `ω^N ≠ 1`, `N = |Perm I|`. If it
+permuted the members, its `N`-th power would preserve each and be a tensor
+product of local unitaries, but that power is the identity plus a nonzero
+rank-one matrix, which no such product is when two factors have dimension at
+least two (`tensorUnitary_ne_one_add_vecMulVec`,
+`Merismos/Family/RankOne.lean`). So no rule reading labelled families off
+matrices satisfies `rule (U H U*) = (U · rule H) ∘ σ` for every `U` at a
+Hermitian `H` where its value is such a family (`not_covariant`). A complete
+family whose other members are all `ℂ1` is fixed by every unitary
+(`conjAlg_eq_of_eq_bot`), so two nontrivial factors are needed.
+
 `Merismos/Bridge/` is the bridge for three ordered roles `A, B, C` of a
 complete family. A state on a star algebra is a normalized positive linear
 functional; restricting states on `a_AB = a 0 ∨ a 1` and `a_BC = a 1 ∨ a 2`
@@ -217,6 +232,18 @@ complete `(2, 2)` family. A factorization of compatible dimensions can be
 chosen noncomputably; the obstruction is to an equivariant choice from
 `End(H)` alone.
 
+**One Hamiltonian.** Replacing the algebra by a Hamiltonian does not help.
+The unitaries commuting with a Hermitian `H` include a phase on any one
+eigenvector, and for every complete family with two factors of dimension at
+least two one of them moves the family, modulo relabelling. A rule that reads
+parts off `H` covariantly must return a family they all fix, so no such rule
+exists, even at a single `H` and even modulo relabelling. This is Stoica's
+Theorem 1 in the covariance form of Soulas, Franzmann and Di Biagio
+(Proposition 2.10), proved here for every profile with two nontrivial factors,
+with an explicit witness in place of their torus-rank count. It does not
+cover rules that use more than `H`, such as a state, a family of couplings, or
+locality in given coordinates.
+
 **Coordinates versus parts.** Moving family, datum and state together by an
 ambient unitary changes no verdict: recovery, `Θ`, Markovness and
 conditional mutual information are covariant. Keeping the state fixed and
@@ -238,10 +265,12 @@ maximum in the fiber. For a fixed datum, recovery applies a linear CPTP Petz
 channel; the rule `d ↦ recover_a(d)` is not claimed to be linear.
 
 **Scope.** The theorems are finite and exact, and they take the access family
-as given. They do not derive it from experience, identify a subsystem with a
-subject, or select physically preferred parts without the operational
-information that distinguishes them. Approximate or noisy access, infinite
-dimensions, dynamical or experimental selection, control costs and the
+as given. They do not derive it from experience or identify a subsystem with a
+subject. On selection they are negative: no covariant rule reads a complete
+family off the full algebra (profile `(2, 2)`) or off one Hamiltonian (two
+factors of dimension at least two). They do not say what further data selects
+physically preferred parts. Approximate or noisy access, infinite dimensions,
+selection from states, couplings or experiment, control costs and the
 classification of all partial refinements are outside this scope. The
 existence proofs are noncomputable and say nothing about efficiency.
 
@@ -260,7 +289,7 @@ The four questions the theorems answer:
   the parts; for a fixed state this can change Markovness and recovery.
 - *What is lost when the access structure is forgotten?* Everything except
   `End(H)`. Different families forget to the same algebra, and no
-  equivariant choice recovers one.
+  equivariant choice recovers one, from the algebra or from one Hamiltonian.
 
 ## Sources
 
@@ -280,6 +309,12 @@ The four questions the theorems answer:
   Proposition 2: the flow of `H` preserves an algebra `A` exactly when
   `H ∈ A + A'`, with the block form. Formalized here as
   `commutatorInvariant_iff` and `evolution_invariant_iff`.
+- **Stoica**, [arXiv:2102.08620](https://arxiv.org/abs/2102.08620), Theorem 1,
+  and **Soulas, Franzmann, Di Biagio**,
+  [*On the emergence of preferred structures in quantum theory*](https://arxiv.org/abs/2512.07468),
+  Proposition 2.10: no tensor factorization is determined covariantly by one
+  Hamiltonian, by the unitaries commuting with it. Formalized here as
+  `exists_commute_moves` and `not_covariant`.
 - **Davidson**: *C\*-algebras by example*, III.1. The finite-dimensional
   multiplicity decomposition, minimal central projections and the double
   commutant theorem; only the concrete finite-dimensional case is used.

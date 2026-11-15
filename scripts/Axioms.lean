@@ -47,6 +47,12 @@ import Merismos
 #print axioms Merismos.SpatialNormalForm.mem_conserved_iff
 #print axioms Merismos.SpatialNormalForm.conserved_eq_self_iff
 #print axioms Merismos.mem_of_commute_of_maximal
+#print axioms Merismos.eq_zero_of_embedAt_sub_tensorMatrix_eq_vecMulVec
+#print axioms Merismos.tensorUnitary_ne_one_add_vecMulVec
+#print axioms Merismos.exists_commute_moves_induced
+#print axioms Merismos.exists_commute_moves
+#print axioms Merismos.not_covariant
+#print axioms Merismos.conjAlg_eq_of_eq_bot
 #print axioms Merismos.iSup_localAlgebra
 #print axioms Merismos.isComplete_localAlgebra
 #print axioms Merismos.Family.IsComplete.commutant_join

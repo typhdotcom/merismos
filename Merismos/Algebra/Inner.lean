@@ -52,17 +52,17 @@ theorem exists_unitaryMap_of_starAlgHom [Nonempty X] [Nonempty n]
     conv_lhs => rw [matrix_eq_sum_single M]
     simp only [map_sum, hf, ← map_smul, smul_single, smul_eq_mul, mul_one]
   obtain ⟨P, hPdef⟩ : ∃ P, P = f x₀ x₀ := ⟨_, rfl⟩
-  have hPl : ∀ x, f x x₀ * P = f x x₀ := fun x => by rw [hPdef, hmul, if_pos rfl]
-  have hPr : ∀ y, P * f x₀ y = f x₀ y := fun y => by rw [hPdef, hmul, if_pos rfl]
+  have hPl : ∀ x, f x x₀ * P = f x x₀ := fun x => by rw [hPdef, hmul, ite_eq_left rfl]
+  have hPr : ∀ y, P * f x₀ y = f x₀ y := fun y => by rw [hPdef, hmul, ite_eq_left rfl]
   have hfx : ∀ x y, f x y = f x x₀ * P * f x₀ y := fun x y => by
-    rw [hPl, hmul, if_pos rfl]
+    rw [hPl, hmul, ite_eq_left rfl]
   have hP : P ≠ 0 := by
     intro hP0
     have h1 := hψM 1
     rw [map_one] at h1
     refine one_ne_zero (h1.trans (Finset.sum_eq_zero fun x _ => Finset.sum_eq_zero fun y _ => ?_))
     rw [hfx, hP0, Matrix.mul_zero, Matrix.zero_mul, smul_zero]
-  have hPP : Pᴴ * P = P := by rw [hPdef, hstar, hmul, if_pos rfl]
+  have hPP : Pᴴ * P = P := by rw [hPdef, hstar, hmul, ite_eq_left rfl]
   obtain ⟨i, k, hik⟩ : ∃ i k, P i k ≠ 0 := by
     by_contra hcon
     exact hP (Matrix.ext fun i k => not_not.1 fun h => hcon ⟨i, k, h⟩)
@@ -91,14 +91,14 @@ theorem exists_unitaryMap_of_starAlgHom [Nonempty X] [Nonempty n]
     rw [Matrix.mul_sum, Finset.sum_eq_single x]
     · rw [show single x k s * f x₀ x * (f x x₀ * single k x (star s)) =
         single x k s * (f x₀ x * f x x₀) * single k x (star s) by simp only [Matrix.mul_assoc],
-        hmul, if_pos rfl, ← hPdef, single_mul_mul_single]
+        hmul, ite_eq_left rfl, ← hPdef, single_mul_mul_single]
       congr 1
       rw [← hs]
       ring
     · intro y _ hyx
       rw [show single x k s * f x₀ x * (f y x₀ * single k y (star s)) =
         single x k s * (f x₀ x * f y x₀) * single k y (star s) by simp only [Matrix.mul_assoc],
-        hmul, if_neg (Ne.symm hyx), Matrix.mul_zero, Matrix.zero_mul]
+        hmul, ite_eq_right (Ne.symm hyx), Matrix.mul_zero, Matrix.zero_mul]
     · simp
   have hconj : ∀ u v, Fᴴ * (single u v (1 : ℂ) : Matrix X X ℂ) * F =
       (star s * s) • (f u x₀ * E * f x₀ v) := by
@@ -114,12 +114,12 @@ theorem exists_unitaryMap_of_starAlgHom [Nonempty X] [Nonempty n]
       · intro y _ hyv
         rw [show f u x₀ * single k u (star s) * single u v (1 : ℂ) * (single y k s * f x₀ y) =
           f u x₀ * single k u (star s) * (single u v (1 : ℂ) * single y k s) * f x₀ y by
-            simp only [Matrix.mul_assoc], single_mul_single_ite, if_neg (Ne.symm hyv),
+            simp only [Matrix.mul_assoc], single_mul_single_ite, ite_eq_right (Ne.symm hyv),
           Matrix.mul_zero, Matrix.zero_mul]
       · simp
     · intro x _ hxu
       rw [show f x x₀ * single k x (star s) * single u v (1 : ℂ) = f x x₀ * (single k x (star s) *
-        single u v (1 : ℂ)) by simp only [Matrix.mul_assoc], single_mul_single_ite, if_neg hxu,
+        single u v (1 : ℂ)) by simp only [Matrix.mul_assoc], single_mul_single_ite, ite_eq_right hxu,
         Matrix.mul_zero, Matrix.zero_mul]
     · simp
   obtain ⟨S, hSdef⟩ : ∃ S, S = ∑ x, f x x₀ * E * f x₀ x := ⟨_, rfl⟩
@@ -130,14 +130,14 @@ theorem exists_unitaryMap_of_starAlgHom [Nonempty X] [Nonempty n]
   have hSf : ∀ u v, S * f u v = f u v * S := by
     intro u v
     rw [hSdef, Finset.sum_mul, Finset.mul_sum, Finset.sum_eq_single u, Finset.sum_eq_single v]
-    · rw [Matrix.mul_assoc, hmul, if_pos rfl, ← Matrix.mul_assoc, ← Matrix.mul_assoc, hmul,
-        if_pos rfl]
+    · rw [Matrix.mul_assoc, hmul, ite_eq_left rfl, ← Matrix.mul_assoc, ← Matrix.mul_assoc, hmul,
+        ite_eq_left rfl]
     · intro y _ hy
-      rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, hmul, if_neg (Ne.symm hy), Matrix.zero_mul,
+      rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, hmul, ite_eq_right (Ne.symm hy), Matrix.zero_mul,
         Matrix.zero_mul]
     · simp
     · intro y _ hy
-      rw [Matrix.mul_assoc, hmul, if_neg hy, Matrix.mul_zero]
+      rw [Matrix.mul_assoc, hmul, ite_eq_right hy, Matrix.mul_zero]
     · simp
   obtain ⟨c, hc⟩ := hψ (Fᴴ * F) fun M => by
     rw [hR, hψM]
@@ -158,7 +158,7 @@ theorem exists_unitaryMap_of_starAlgHom [Nonempty X] [Nonempty n]
     exact mul_left_cancel₀ hc0 (this.trans (mul_one c).symm)
   rw [hc1, one_smul] at hc
   have hPEP : P = (star s * s) • (P * E * P) := by
-    have h1 : P * (Fᴴ * F) * P = P := by rw [hc, Matrix.mul_one, hPdef, hmul, if_pos rfl]
+    have h1 : P * (Fᴴ * F) * P = P := by rw [hc, Matrix.mul_one, hPdef, hmul, ite_eq_left rfl]
     rw [hR, Matrix.mul_smul, Matrix.smul_mul, hSdef, Finset.mul_sum, Finset.sum_mul] at h1
     conv_lhs => rw [← h1]
     rw [Finset.sum_eq_single x₀]
@@ -166,7 +166,7 @@ theorem exists_unitaryMap_of_starAlgHom [Nonempty X] [Nonempty n]
         simp only [Matrix.mul_assoc], hPr, hPl, hPdef]
     · intro x _ hx
       rw [show P * (f x x₀ * E * f x₀ x) * P = (P * f x x₀) * E * (f x₀ x * P) by
-        simp only [Matrix.mul_assoc], hPdef, hmul, if_neg (Ne.symm hx), Matrix.zero_mul,
+        simp only [Matrix.mul_assoc], hPdef, hmul, ite_eq_right (Ne.symm hx), Matrix.zero_mul,
         Matrix.zero_mul]
     · simp
   refine ⟨⟨F, hc, hFF⟩, fun M => ?_⟩

@@ -23,19 +23,15 @@ accounts for every contract endpoint.
 
 | Component | Revision |
 | --- | --- |
-| Lean toolchain | `leanprover/lean4:v4.33.1` |
-| mathlib | `0df444a360eaa60ab8c11dca51a86af692955474` (v4.33.1), inherited |
-| Amalgam | `3c4d560721018ede2f9af7e01e91e95cfb076a1e`, inherited through Anamnesis |
-| Anamnesis | `cee4f48b03d4c0a568c852da13966178b163b5ff`, the accepted N4 candidate; required directly in `lakefile.toml` |
+| Lean toolchain | `leanprover/lean4:v4.34.1` |
+| mathlib | `d13f23b723b8a846827a245b89c10fc7d3f11612` (v4.34.1), inherited |
+| Amalgam | `53064c47fe8b8e10f8e3055cf26381f6a1462109` (v0.1.0), inherited through Anamnesis |
+| Anamnesis | `cc8ac561c3181ce2fcc1623c6de0a9f60febcf17` (v0.1.0); required directly in `lakefile.toml` |
 
-Anamnesis is required by git from `ssh://git@git.typh.com:2222/typh/anamnesis.git`
-at the accepted candidate revision; mathlib and Amalgam are inherited from it, so
-the whole chain elaborates against one Lean/mathlib pair. The candidate
-`cee4f48b` is pinned rather than the acceptance commit `6f3f5e23` because the
-latter changes only README, PLAN, PROPOSAL and REVIEW, with identical Lean
-sources and package configuration; the accepted qualifications are read from
-that snapshot. The remote serves the pinned revision; fresh resolution of every
-manifest entry from its published source was verified at M0 review.
+Anamnesis is required by git from `https://git.typh.com/typh/anamnesis.git`;
+mathlib and Amalgam are inherited from it, so the whole chain elaborates against
+one Lean/mathlib pair. The accepted qualifications were read from Anamnesis's N4
+candidate `cee4f48b`, whose statements the v0.1.0 revision keeps.
 
 ## Status legend
 

@@ -93,7 +93,7 @@ theorem mulHom_star (h : a.Commuting) (t : ⨂[ℂ] i, a i) :
     rw [tensor_star_smul, star_tprod, map_smul, map_smul, mulHom_tprod, mulHom_tprod, star_smul,
       star_noncommProd _ _ _ fun _ hi _ hj hij => (h.pairwise X _ hi hj hij).star_star]
     rfl
-  | add s t hs ht => rw [star_add, map_add, map_add, hs, ht, star_add]
+  | add s t hs ht => rw [tensor_star_add, map_add, map_add, hs, ht, star_add]
 
 /-- The multiplication map as a star-algebra map. -/
 noncomputable def mulStarHom (h : a.Commuting) : (⨂[ℂ] i, a i) →⋆ₐ[ℂ] Matrix n n ℂ :=
@@ -110,9 +110,12 @@ theorem mulHom_mulSingle (h : a.Commuting) (i : I) (Y : a i) :
 
 /-- Surjectivity: the star-closed range contains every member, hence their generated algebra. -/
 theorem mulHom_surjective (h : a.IsComplete) : Surjective (mulHom h.1) := by
-  have hle : ∀ i, a i ≤ (mulStarHom h.1).range := fun i Y hY =>
-    ⟨tprod ℂ (Pi.mulSingle i ⟨Y, hY⟩), mulHom_mulSingle h.1 i ⟨Y, hY⟩⟩
-  have htop : (⊤ : Alg n) ≤ (mulStarHom h.1).range := h.2.ge.trans (iSup_le hle)
+  have hle : ∀ i, a i ≤ StarAlgHom.range (A := ⨂[ℂ] i, a i) (mulStarHom h.1) := by
+    intro i Y hY
+    change ∃ x, mulHom h.1 x = Y
+    exact ⟨_, mulHom_mulSingle h.1 i ⟨Y, hY⟩⟩
+  have htop : (⊤ : Alg n) ≤ StarAlgHom.range (A := ⨂[ℂ] i, a i) (mulStarHom h.1) :=
+    h.2.ge.trans (iSup_le hle)
   intro Y
   exact htop StarSubalgebra.mem_top
 
@@ -129,8 +132,9 @@ theorem mulHom_injective [Nonempty n] (h : a.IsComplete) : Injective (mulHom h.1
     rw [finrank_piTensorProduct_members, finrank_matrix, finrank_self, mul_one,
       r.card_eq_prod, ← Finset.prod_mul_distrib]
     exact Finset.prod_congr rfl fun i _ => by rw [r.finrank_member, sq]
-  exact (LinearMap.injective_iff_surjective_of_finrank_eq_finrank hdim
-    (f := (mulHom h.1).toLinearMap)).2 (mulHom_surjective h)
+  exact (LinearMap.injective_iff_surjective_of_finrank_eq_finrank (K := ℂ)
+    (V := ⨂[ℂ] i, a i) (V₂ := Matrix n n ℂ) hdim (f := (mulHom h.1).toLinearMap)).2
+    (mulHom_surjective h)
 
 /-- **The multiplication star-isomorphism** `⨂ᵢ a(i) ≃⋆ₐ[ℂ] End(H)` of a complete family. -/
 noncomputable def mulEquiv [Nonempty n] (h : a.IsComplete) : (⨂[ℂ] i, a i) ≃⋆ₐ[ℂ] Matrix n n ℂ :=

@@ -145,7 +145,7 @@ theorem embedAt_injective [∀ i, Nonempty (κ i)] (i : I) : Injective (embedAt 
   ext a b
   have := congrFun (congrFun h (update x₀ i a)) (update x₀ i b)
   simp only [embedAt, of_apply, update_self] at this
-  rwa [if_pos fun j hj => by rw [update_of_ne hj, update_of_ne hj], if_pos fun j hj => by
+  rwa [ite_eq_left fun j hj => by rw [update_of_ne hj, update_of_ne hj], ite_eq_left fun j hj => by
     rw [update_of_ne hj, update_of_ne hj]] at this
 
 theorem embedAt_mul_embedAt_comm {i j : I} (hij : i ≠ j) (Y : Matrix (κ i) (κ i) ℂ)

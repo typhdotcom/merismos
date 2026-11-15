@@ -1,5 +1,5 @@
 import Mathlib.Algebra.Star.Subalgebra
-import Mathlib.Data.Complex.Basic
+import Mathlib.Basic.Complex.Basic
 import Mathlib.Data.Fintype.Pi
 import Mathlib.Data.Matrix.Basic
 import Mathlib.LinearAlgebra.Matrix.ConjTranspose

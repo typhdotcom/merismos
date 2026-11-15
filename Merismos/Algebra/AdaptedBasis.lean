@@ -156,15 +156,15 @@ theorem orthonormal_v : Orthonormal ℂ Δ.v := by
         orthonormal_iff_ite.1 (Δ.f j).orthonormal]
       by_cases hr : r = r'
       · subst hr; simp
-      · rw [if_neg hr, if_neg]
+      · rw [ite_eq_right hr, ite_eq_right]
         intro h
         exact hr (by simpa using h)
     · rw [Δ.inner_eq_zero_of_ne (Δ.memb_mem j a) (Δ.memb_mem j a') (Δ.memb_ne_of_ne' ha)
-        (Δ.v_mem j a r) (Δ.v_mem j a' r'), if_neg]
+        (Δ.v_mem j a r) (Δ.v_mem j a' r'), ite_eq_right]
       intro h
       exact ha (by simp_all)
   · rw [Δ.inner_eq_zero_of_ne (Δ.memb_mem j a) (Δ.memb_mem j' a') (Δ.memb_ne_of_ne a a' hj)
-      (Δ.v_mem j a r) (Δ.v_mem j' a' r'), if_neg]
+      (Δ.v_mem j a r) (Δ.v_mem j' a' r'), ite_eq_right]
     intro h
     exact hj (congrArg Sigma.fst h)
 

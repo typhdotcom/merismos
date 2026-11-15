@@ -99,7 +99,7 @@ noncomputable abbrev toOpEquiv (n : Type) [Fintype n] [DecidableEq n] :
 /-- An embedded algebra as an operator star algebra on `EuclideanSpace ℂ n`. -/
 noncomputable def toOp (D : Alg n) :
     StarSubalgebra ℂ (EuclideanSpace ℂ n →L[ℂ] EuclideanSpace ℂ n) :=
-  D.map (toOpEquiv n : Matrix n n ℂ →⋆ₐ[ℂ] _)
+  D.map (toOpEquiv n).toStarAlgHom
 
 theorem mem_toOp {D : Alg n} {T : EuclideanSpace ℂ n →L[ℂ] EuclideanSpace ℂ n} :
     T ∈ toOp D ↔ (toOpEquiv n).symm T ∈ D := by

@@ -242,11 +242,10 @@ In the terms of PROPOSAL.md section 13:
 
 ## Dependencies
 
-The package pins `leanprover/lean4:v4.33.1` and requires Anamnesis by git at
-its accepted candidate `cee4f48b03d4c0a568c852da13966178b163b5ff`, inheriting
-Amalgam `3c4d5607` and mathlib `0df444a3` (v4.33.1). Fresh resolution of all
-manifest entries from their published sources and a fresh Merismos build
-using pinned dependency caches have been verified.
+The package pins `leanprover/lean4:v4.34.1` and requires Anamnesis by git from
+`https://git.typh.com/typh/anamnesis.git` at its v0.1.0 revision
+`cc8ac561c3181ce2fcc1623c6de0a9f60febcf17`, inheriting Amalgam `53064c47` (v0.1.0) and
+mathlib `d13f23b7` (v4.34.1).
 
 ## Working
 

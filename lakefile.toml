@@ -1,7 +1,15 @@
 name = "merismos"
 version = "0.1.0"
-keywords = ["math"]
+keywords = [
+  "math",
+  "quantum-information",
+  "operator-algebras",
+  "linear-algebra",
+]
+homepage = "https://github.com/typhdotcom/merismos"
 description = "Subsystems from observable algebras"
+license = "Apache-2.0"
+licenseFiles = ["LICENSE"]
 defaultTargets = ["Merismos"]
 
 [leanOptions]
@@ -11,8 +19,8 @@ autoImplicit = false
 
 [[require]]
 name = "anamnesis"
-git = "ssh://git@git.typh.com:2222/typh/anamnesis.git"
-rev = "cee4f48b03d4c0a568c852da13966178b163b5ff"
+git = "https://git.typh.com/typh/anamnesis.git"
+rev = "cc8ac561c3181ce2fcc1623c6de0a9f60febcf17"
 
 [[lean_lib]]
 name = "Merismos"

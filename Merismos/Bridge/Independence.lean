@@ -12,7 +12,7 @@ In a realization `r`, with `d_r = r.obsDatumEquiv d`,
 
 using Anamnesis's actual `Theta`, `recover`, operational `Markov` and `cmi`. Two realizations of
 the same family differ by a relabelling inside each factor and a tensor product of local
-unitaries (M2 uniqueness after profile matching). In right-associated coordinates these are
+unitaries (uniqueness after profile matching). In right-associated coordinates these are
 `localEquiv` and `localUnitary`, under which the datum transforms by `reindexDatum` and
 `conjDatum` and the coordinates by `reindexLocal` and `conjLocal` (`change_obsDatumEquiv`,
 `change_coords`). Anamnesis's transport laws then make all four quantities independent

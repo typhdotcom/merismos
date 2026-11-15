@@ -7,7 +7,7 @@ the parts of a finite quantum system. Its question is:
 
 > When do operations determine parts?
 
-[PROPOSAL.md](PROPOSAL.md) specifies reconstruction of tensor factors from
+It covers reconstruction of tensor factors from
 complete labelled observable-algebra families, uniqueness up to the stated
 coordinate symmetries, sector and multiplicity structure for a single
 algebra, and exact controls for information lost by forgetting the family.
@@ -16,11 +16,8 @@ actual marginal comparison and recovery theory.
 
 ## Built status
 
-M0–M4 are accepted; the declared finite exact contract is complete. The
-spatial structure of one observable algebra, the reconstruction of labelled
-tensor factors, and the bridge to Anamnesis are proved. PLAN.md's
-source-to-obligation map lists the declarations for every endpoint of the
-contract.
+The spatial structure of one observable algebra, the reconstruction of
+labelled tensor factors, and the bridge to Anamnesis are proved.
 
 `Merismos/Family.lean` defines the datum in finite matrix coordinates: an
 observable algebra is a `StarSubalgebra ℂ (Matrix n n ℂ)`, `commutant` and
@@ -36,7 +33,7 @@ realization exists, and how unique it is, is proved below.
 the dependency reconnaissance: each example restates a declaration of the
 pinned mathlib, Amalgam or Anamnesis with the hypotheses it actually
 carries. The Wedderburn–Artin examples show the algebraic-versus-unitary
-gap in the imported statements; PLAN.md's proof route does not pass through
+gap in the imported statements; the proofs here do not pass through
 them. The coordinate transports of the bridge (associator, per-factor
 profile matching, role relabelling) are restated with their domains,
 codomains and actions.
@@ -144,7 +141,7 @@ returns `(|000⟩⟨000| + |100⟩⟨100|)/2 ≠ |000⟩⟨000|`.
 that every declaration of every Merismos module uses only `propext`,
 `Classical.choice` and `Quot.sound`.
 
-`scripts/controls.py` checks every control matrix of PROPOSAL section 9 in
+`scripts/controls.py` checks every control matrix in
 exact arithmetic (61 checks). These are identities about specific matrices,
 not theorems.
 
@@ -220,10 +217,10 @@ as given. They do not derive it from experience, identify a subsystem with a
 subject, or select physically preferred parts without the operational
 information that distinguishes them. Approximate or noisy access, infinite
 dimensions, dynamical or experimental selection, control costs and the
-classification of all partial refinements are outside this contract. The
+classification of all partial refinements are outside this scope. The
 existence proofs are noncomputable and say nothing about efficiency.
 
-In the terms of PROPOSAL.md section 13:
+The four questions the theorems answer:
 
 - *What parts does this access structure determine?* For a complete
   family, the labelled factors, their dimensions and the commutant of every
@@ -240,11 +237,27 @@ In the terms of PROPOSAL.md section 13:
   `End(H)`. Different families forget to the same algebra, and no
   equivariant choice recovers one.
 
+## Sources
+
+- **ZLL**: Zanardi, Lidar, Lloyd,
+  [*Quantum tensor product structures are observable-induced*](https://arxiv.org/abs/quant-ph/0308043v1).
+  Its Proposition 1 takes the algebraic tensor identification `⊗ᵢ Aᵢ ≅ End(H)`
+  as part of the hypothesis. Merismos derives it from commutation and
+  generation alone, and proves the unitary form, not only the algebraic one.
+- **Zanardi**: [*Virtual Quantum Subsystems*](https://arxiv.org/abs/quant-ph/0103030v2).
+  Equation (2) is the decomposition `H ≅ ⊕ⱼ ℂᵐʲ ⊗ ℂᵈʲ`, `A ≅ ⊕ⱼ 1 ⊗ M_{dⱼ}`,
+  `A' ≅ ⊕ⱼ M_{mⱼ} ⊗ 1`, asserted there as standard and proved here through
+  irreducible subspaces and Schur's lemma. Abstract algebra isomorphism,
+  concrete representation and unitary realization are kept apart.
+- **Davidson**: *C\*-algebras by example*, III.1. The finite-dimensional
+  multiplicity decomposition, minimal central projections and the double
+  commutant theorem; only the concrete finite-dimensional case is used.
+
 ## Dependencies
 
 The package pins `leanprover/lean4:v4.34.1` and requires Anamnesis by git from
-`https://git.typh.com/typh/anamnesis.git` at its v0.1.0 revision
-`cc8ac561c3181ce2fcc1623c6de0a9f60febcf17`, inheriting Amalgam `53064c47` (v0.1.0) and
+`https://git.typh.com/typh/anamnesis.git` at its v0.1.1 revision
+`f378674d61267ada5c85f1895f3d5b1f588a5cbb`, inheriting Amalgam `c8bf0735` (v0.2.0) and
 mathlib `d13f23b7` (v4.34.1).
 
 ## Working

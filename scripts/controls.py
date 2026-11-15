@@ -4,22 +4,22 @@
 #     "sympy>=1.14.0",
 # ]
 # ///
-"""Exact arithmetic checks of the Merismos control matrices (M0).
+"""Exact arithmetic checks of the Merismos control matrices.
 
 Every quantity is computed exactly: algebra spans and commutants over the
 rationals with ``fractions.Fraction``, spectral quantities with sympy
 rationals and radicals. No check is decided numerically.
 
 What the checks are. They are finite-dimensional linear-algebra identities
-about the concrete matrices of PROPOSAL.md section 9: commutation of listed
+about the concrete control matrices: commutation of listed
 generators, dimensions of generated algebras and commutants, membership and
 non-membership of named operators in named subalgebras, the CNOT conjugation
 certificates, sector and multiplicity counts read off from centers and
 corners, and the GHZ/product recovery computation through the Anamnesis
 ``Theta`` formula. They do not establish any Lean theorem: not the spatial
 normal form, not reconstruction or its uniqueness, not a channel or Markov
-theorem, and not an equivariance obstruction. Each of those is an owning
-milestone's obligation in PLAN.md.
+theorem, and not an equivariance obstruction. Each of those is proved in
+Lean.
 
 Conventions:
 
@@ -676,7 +676,7 @@ def control5() -> None:
 
 
 def normalization_checks() -> None:
-    print("\n== Normalization and functional-calculus checks (PLAN R3, S1')")
+    print("\n== Normalization and functional-calculus checks")
     # Averaging map E(W) = (1/card K) sum_{r,s} (1 (x) E_rs) W (1 (x) E_sr) on L x K, card L = card K = 2.
     d = 2
     units = [qkron(I2, qunit(2, r, s)) for r in range(2) for s in range(2)]

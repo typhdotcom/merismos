@@ -184,7 +184,7 @@ import Merismos
 #print axioms Merismos.Models.recoverFor_ghz_ambient
 #print axioms Merismos.Models.recoverFor_ghz_ne
 
-/-! Every further `Merismos` declaration named in PLAN's contract map. -/
+/-! Every further `Merismos` declaration behind a README claim. -/
 
 #print axioms Merismos.Alg
 #print axioms Merismos.blockDiagonal

@@ -3,7 +3,7 @@ import Merismos.Bridge.Independence
 /-!
 # The closing recovery, Markov, entropy and channel results
 
-The accepted Anamnesis theorems are transported through `obsDatumEquiv`, `completionEquiv` and
+The Anamnesis theorems are transported through `obsDatumEquiv`, `completionEquiv` and
 the realization independence of `thetaFor`, `recoverFor`, `MarkovFor` and `cmiFor`:
 
 * `recoverFor h d` is a density with value `Θ_a(d) Θ_a(d)*`; it always has the supplied `BC`

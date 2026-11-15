@@ -11,11 +11,10 @@ import Merismos.Models.QubitQutrit
 # Status manifest
 
 Typed examples mirroring the load-bearing claims of `README.md`: the algebra datum, the
-completeness predicate and the realization structure (M0), the spatial structure of one
-observable algebra with control 3 (M1), the reconstruction of labelled subsystem structure
-with controls 1, 2, 4, the boundary cases and the forgetting obstruction (M2), and the
-observation and recovery bridge to Anamnesis with control 5 (M3), and the M4 closure audit's
-additions. Renaming, weakening or deleting a result breaks the build.
+completeness predicate and the realization structure, the spatial structure of one
+observable algebra with control 3, the reconstruction of labelled subsystem structure
+with controls 1, 2, 4, the boundary cases and the forgetting obstruction, and the
+observation and recovery bridge to Anamnesis with control 5. Renaming, weakening or deleting a result breaks the build.
 
 No library module imports this file; only the root `Merismos` aggregator does.
 -/
@@ -64,7 +63,7 @@ section NormalForm
 
 variable {n : Type} [Fintype n] [DecidableEq n]
 
-/-! ### M1: the spatial normal form (D1) -/
+/-! ### The spatial normal form -/
 
 /-- Every embedded algebra on a nonempty finite space has a spatial normal form. -/
 example [Nonempty n] (D : Alg n) : Nonempty (SpatialNormalForm D) := spatialNormalForm D
@@ -113,7 +112,7 @@ example (L K : Type) [Fintype L] [DecidableEq L] [Fintype K] [DecidableEq K] [No
     [Nonempty K] : center (kroneckerLeft L K) = ⊥ ∧ center (kroneckerRight L K) = ⊥ :=
   ⟨center_kroneckerLeft, center_kroneckerRight⟩
 
-/-! ### M1: intrinsic sectors and multiplicities (D2) -/
+/-! ### Intrinsic sectors and multiplicities -/
 
 /-- A minimal nonzero central projection. -/
 example (D : Alg n) (p : Matrix n n ℂ) :
@@ -143,7 +142,7 @@ example (D : Alg n) (nf : SpatialNormalForm D) (j : nf.J) :
 /-- The corner `p D p`. -/
 example (D : Alg n) (p X : Matrix n n ℂ) : X ∈ corner D p ↔ ∃ Y ∈ D, p * Y * p = X := mem_corner
 
-/-- The four dimension identities of PROPOSAL section 5. -/
+/-- The four dimension identities of the spatial normal form. -/
 example (D : Alg n) (nf : SpatialNormalForm D) (j : nf.J) :
     finrank ℂ (corner D (nf.sector j)) = nf.d j ^ 2 ∧
       (nf.sector j).rank = nf.m j * nf.d j ∧
@@ -178,7 +177,7 @@ example (D : Alg n) (nf nf' : SpatialNormalForm D) :
       Finset.univ.val.map fun j => (nf'.m j, nf'.d j) :=
   nf.pairs_eq nf'
 
-/-! ### M1: double commutation and the center criterion (D3) -/
+/-! ### Double commutation and the center criterion -/
 
 /-- `⊥` is the scalar operators. -/
 example (X : Matrix n n ℂ) : X ∈ (⊥ : Alg n) ↔ X ∈ Set.range (algebraMap ℂ (Matrix n n ℂ)) :=
@@ -202,7 +201,7 @@ end NormalForm
 
 section BlockPair
 
-/-! ### M1: control 3 (D4) -/
+/-! ### Control 3 -/
 
 open Models
 
@@ -270,7 +269,7 @@ section Reconstruction
 
 variable {n I : Type} [Fintype n] [DecidableEq n] [Fintype I] [DecidableEq I]
 
-/-! ### M2: completeness exactly characterizes realizations (D6) -/
+/-! ### Completeness exactly characterizes realizations -/
 
 /-- The criterion, on a nonempty finite ambient space. -/
 example [Nonempty n] (a : Family I n) : a.IsComplete ↔ Nonempty (Realization a) :=
@@ -307,7 +306,7 @@ example (a : Family I n) (r : Realization a) (i : I) :
       Fintype.card n = ∏ i, Fintype.card (r.κ i) ∧ Fintype.card (r.κ i) = a.profile i :=
   ⟨r.finrank_member i, r.card_eq_prod, r.card_eq_profile i⟩
 
-/-! ### M2: the multiplication star-isomorphism (D7) -/
+/-! ### The multiplication star-isomorphism -/
 
 /-- The componentwise star on `⨂ᵢ a(i)` and its elementary-tensor law. -/
 noncomputable example (a : Family I n) : StarRing (⨂[ℂ] i, a i) := inferInstance
@@ -337,7 +336,7 @@ example [Nonempty n] (a : Family I n) (h : a.IsComplete) :
     Function.Bijective (mulHom h.1) :=
   ⟨mulHom_injective h, mulHom_surjective h⟩
 
-/-! ### M2: local-unitary freedom and the gauge kernel (D8) -/
+/-! ### Local-unitary freedom and the gauge kernel -/
 
 variable {κ : I → Type} [∀ i, Fintype (κ i)] [∀ i, DecidableEq (κ i)] [∀ i, Nonempty (κ i)]
 
@@ -379,7 +378,7 @@ example (g : unitaryGroup (∀ i, κ i) ℂ) (hg : g ∈ localUnitaries κ)
     g = 1 :=
   localUnitaries_free hg F h
 
-/-! ### M2: the reconstruction equivalence and its transports (D9) -/
+/-! ### The reconstruction equivalence and its transports -/
 
 /-- Presentations modulo local unitaries are equivalent to complete families with
 `dim a(i) = dᵢ²`; the forward map is `induced`, the inverse is reconstruction. -/
@@ -486,7 +485,7 @@ section Controls
 
 open Models
 
-/-! ### M2: controls 1, 2, 4 and the boundary cases (D10) -/
+/-! ### Controls 1, 2, 4 and the boundary cases -/
 
 /-- Control 1: the qubit–qutrit pair. -/
 example : qubitQutrit = ![kroneckerLeft (Fin 2) (Fin 3), kroneckerRight (Fin 2) (Fin 3)] := rfl
@@ -589,7 +588,7 @@ example : induced (emptyCoords 1 (by simp)) = induced (emptyCoords (-1) (by simp
       (tensorUnitary u : Matrix _ _ ℂ) * (emptyCoords 1 (by simp)).val :=
   emptyLabels_nonunique
 
-/-! ### M2: what forgetting loses (D11) -/
+/-! ### What forgetting loses -/
 
 example {n I : Type} [Fintype n] [DecidableEq n] (a : Family I n) (h : a.IsComplete) :
     a.forget = ⊤ :=
@@ -619,7 +618,7 @@ open Anamnesis
 
 variable {n : Type} [Fintype n] [DecidableEq n] {a : Family (Fin 3) n}
 
-/-! ### M3: intrinsic observations and coordinate transport (D13) -/
+/-! ### Intrinsic observations and coordinate transport -/
 
 /-- A state is a complex-linear unital functional, nonnegative on every `X* X`. -/
 example {A : Type} [Ring A] [StarRing A] [Algebra ℂ A] (ω : State A) :
@@ -682,7 +681,7 @@ example {m : Type} [Fintype m] [DecidableEq m] (e : n ≃ m) (ρ : Density n) :
     Density.conjRect (UnitaryMap.ofEquiv e) ρ = reindexDensity e ρ :=
   Density.conjRect_ofEquiv e ρ
 
-/-! ### M3: density representatives and the datum equivalence (D14) -/
+/-! ### Density representatives and the datum equivalence -/
 
 /-- States on a full matrix algebra are densities. -/
 example {k : Type} [Fintype k] [DecidableEq k] (ω : State (Matrix k k ℂ)) (X : Matrix k k ℂ) :
@@ -765,7 +764,7 @@ example {k : Type} [Fintype k] [DecidableEq k] (m : Type) [Fintype m] [Decidable
         Fintype.card m :=
   ⟨trace_uniformExtension_mul m σ X, trace_one_kronecker_density m σ⟩
 
-/-! ### M3: comparison and completion fibers (D15) -/
+/-! ### Comparison and completion fibers -/
 
 example (r : Realization a) (ρ : Density n) :
     r.obsDatumEquiv (compareObs a ρ) = Anamnesis.compare (r.coords ρ) :=
@@ -787,7 +786,7 @@ example : Models.bellObs = Models.rStd.obsDatumEquiv.symm Anamnesis.Models.bellD
 example : IsEmpty (ObsCompletion Models.stdTriple Models.bellObs) :=
   Models.bellObs_completion_isEmpty
 
-/-! ### M3: realization independence (D16) -/
+/-! ### Realization independence -/
 
 variable [Nonempty n]
 
@@ -815,7 +814,7 @@ example (r r' : Realization a) :
         ((tensorUnitary u : Matrix (∀ i, r.κ i) (∀ i, r.κ i) ℂ) * r.F) :=
   r.exists_change r'
 
-/-! ### M3: the closing results (D17) -/
+/-! ### The closing results -/
 
 variable (h : a.IsComplete)
 
@@ -877,7 +876,7 @@ example (r : Realization a) (d : ObsDatum a) {X : Matrix (r.κ 1) (r.κ 1) ℂ}
     petzChannel (r.obsDatumEquiv d) X = petzCandidate (r.obsDatumEquiv d) X :=
   petzChannel_for_eq_candidate_of_support r d hX
 
-/-! ### M3: ambient covariance and ordered roles (D18) -/
+/-! ### Ambient covariance and ordered roles -/
 
 example (U : UnitaryMap n n) (ρ : Density n) (d : ObsDatum a) :
     compareObs (a.conj U) (Density.conjRect U ρ) = ObsDatum.conj U (compareObs a ρ) ∧
@@ -909,7 +908,7 @@ section Ghz
 
 open Anamnesis Models
 
-/-! ### M3: fixed-state control 5 (D19) -/
+/-! ### Fixed-state control 5 -/
 
 example : stdTriple.IsComplete ∧ ghzFamily.IsComplete :=
   ⟨stdTriple_isComplete, ghzFamily_isComplete⟩

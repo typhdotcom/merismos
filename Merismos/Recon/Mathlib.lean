@@ -33,13 +33,13 @@ import Mathlib.RingTheory.SimpleRing.Matrix
 /-!
 # Reconnaissance of the pinned mathlib
 
-Each `example` restates a mathlib declaration that PLAN.md's dependency inventory relies on,
+Each `example` restates a mathlib declaration that Merismos relies on,
 with the hypotheses it actually carries at the pinned revision. Compilation is the evidence that
 the declaration exists in this form; it proves nothing about Merismos.
 
 The block on Wedderburn–Artin is the algebraic-versus-unitary gap made visible: the imported
 conclusions are bare `≃ₐ[ℂ]` equivalences of abstract algebras, with no star, no inner product
-and no unitary on the supplied space. PLAN.md records the upgrades as local obligations.
+and no unitary on the supplied space. The upgrades are proved locally.
 -/
 
 namespace Merismos.Recon
@@ -106,7 +106,7 @@ example (A : Matrix n n ℂ) : A ∈ Matrix.unitaryGroup n ℂ ↔ A * star A = 
   Matrix.mem_unitaryGroup_iff
 
 /-- The spectral theorem for Hermitian matrices, in the form of a unitary conjugation of a real
-diagonal matrix. This is the spectral-splitting input of PLAN.md route step 1. -/
+diagonal matrix. This is the spectral-splitting input of the spatial normal form. -/
 example {A : Matrix n n ℂ} (hA : A.IsHermitian) :
     A = Unitary.conjStarAlgAut ℂ _ hA.eigenvectorUnitary
       (diagonal (RCLike.ofReal ∘ hA.eigenvalues)) :=
@@ -127,7 +127,7 @@ example (s : Set A) (z : A) :
   StarSubalgebra.mem_centralizer_iff ℂ
 
 /-- A set lies in its double centralizer; the reverse inclusion (`D'' = D`) is not in mathlib
-for matrix subalgebras and is an M1 obligation. -/
+for matrix subalgebras and is proved in `Merismos/Algebra/DoubleCommutant.lean`. -/
 example (s : Set A) :
     StarAlgebra.adjoin ℂ s ≤
       StarSubalgebra.centralizer ℂ (StarSubalgebra.centralizer ℂ s : Set A) :=
@@ -207,7 +207,7 @@ open scoped TensorProduct ComplexOrder
 variable {I : Type} [Fintype I] [DecidableEq I]
 
 /-- `Basis.piTensorProduct`: a basis of the multi-tensor product from bases of the factors; the
-dimension route of PLAN R8f and the star construction of R8a. -/
+input of the dimension count and of the star construction on the tensor product. -/
 noncomputable example {κ : I → Type} {M : I → Type} [∀ i, AddCommGroup (M i)] [∀ i, Module ℂ (M i)]
     (b : ∀ i, Module.Basis (κ i) ℂ (M i)) : Module.Basis (∀ i, κ i) ℂ (⨂[ℂ] i, M i) :=
   Basis.piTensorProduct b
@@ -237,14 +237,14 @@ example {κ : I → Type} [∀ i, Fintype (κ i)] :
   Fintype.card_pi
 
 /-- `PiTensorProduct.lift` accepts complex-multilinear maps only; a conjugate-linear star cannot
-be defined through it directly (PLAN R8a). -/
+be defined through it directly. -/
 example {M : I → Type} [∀ i, AddCommGroup (M i)] [∀ i, Module ℂ (M i)] {E : Type}
     [AddCommGroup E] [Module ℂ E] :
     MultilinearMap ℂ M E ≃ₗ[ℂ] (⨂[ℂ] i, M i) →ₗ[ℂ] E :=
   PiTensorProduct.lift
 
 /-- `PiTensorProduct.liftAlgHom`: a multilinear map that sends `1` to `1` and is multiplicative
-lifts to an algebra map, with the elementary-tensor computation law (PLAN R8c). -/
+lifts to an algebra map, with the elementary-tensor computation law. -/
 noncomputable example {A : I → Type} [∀ i, Ring (A i)] [∀ i, Algebra ℂ (A i)] {S : Type}
     [Ring S] [Algebra ℂ S] (f : MultilinearMap ℂ A S) (one : f 1 = 1)
     (mul : ∀ x y, f (x * y) = f x * f y) : (⨂[ℂ] i, A i) →ₐ[ℂ] S :=
@@ -257,7 +257,7 @@ example {A : I → Type} [∀ i, Ring (A i)] [∀ i, Algebra ℂ (A i)] {S : Typ
   simp
 
 /-- A bijective algebra map is an algebra equivalence, and an algebra equivalence that preserves
-`star` is a star-algebra equivalence with the same underlying map (PLAN R8g). -/
+`star` is a star-algebra equivalence with the same underlying map. -/
 noncomputable example {A B : Type} [Ring A] [Ring B] [Algebra ℂ A] [Algebra ℂ B]
     (f : A →ₐ[ℂ] B) (hf : Function.Bijective f) : A ≃ₐ[ℂ] B :=
   AlgEquiv.ofBijective f hf
@@ -271,7 +271,7 @@ example {A B : Type} [Ring A] [Ring B] [Algebra ℂ A] [Algebra ℂ B] [Star A] 
     StarAlgEquiv.ofAlgEquiv f map_star x = f x :=
   rfl
 
-/-- The unordered product of pairwise commuting matrices, and its peeling law (PLAN R8b). -/
+/-- The unordered product of pairwise commuting matrices, and its peeling law. -/
 example {n : Type} [Fintype n] [DecidableEq n] (f : I → Matrix n n ℂ)
     (comm : ((Finset.univ : Finset I) : Set I).Pairwise (Function.onFun Commute f)) : Matrix n n ℂ :=
   Finset.univ.noncommProd f comm
@@ -295,14 +295,14 @@ example {A B : Type} [Ring A] [Ring B] [Algebra ℂ A] [Algebra ℂ B] [StarRing
     star (x ⊗ₜ[ℂ] y) = star x ⊗ₜ[ℂ] star y :=
   TensorProduct.star_tmul x y
 
-/-- Injectivity from surjectivity between spaces of equal finite dimension (PLAN R8f). -/
+/-- Injectivity from surjectivity between spaces of equal finite dimension. -/
 example {V W : Type} [AddCommGroup V] [Module ℂ V] [AddCommGroup W] [Module ℂ W]
     [FiniteDimensional ℂ V] [FiniteDimensional ℂ W] (H : Module.finrank ℂ V = Module.finrank ℂ W)
     (f : V →ₗ[ℂ] W) : Function.Injective f ↔ Function.Surjective f :=
   LinearMap.injective_iff_surjective_of_finrank_eq_finrank H
 
 /-- Positivity is preserved by rectangular conjugation, the input of the rectangular density
-transport (PLAN B3'). -/
+transport. -/
 example {m n : Type} [Fintype n] [Fintype m] {A : Matrix n n ℂ} (hA : A.PosSemidef)
     (B : Matrix m n ℂ) : (B * A * Bᴴ).PosSemidef :=
   hA.mul_mul_conjTranspose_same B
@@ -316,7 +316,7 @@ noncomputable example {n : Type} [Fintype n] [DecidableEq n] :
   (1 : Matrix n n ℂ).toMatrixInnerProductSpace Matrix.PosSemidef.one
 
 /-- Polynomial functional calculus of a Hermitian matrix is polynomial evaluation; the mechanism
-that keeps spectral projections inside a subalgebra (PLAN S1, S1'). -/
+that keeps spectral projections inside a subalgebra. -/
 example {n : Type} [Fintype n] [DecidableEq n] {A : Matrix n n ℂ} (hA : A.IsHermitian)
     (q : Polynomial ℝ) : cfc (fun x : ℝ => q.eval x) A = Polynomial.aeval A q :=
   cfc_polynomial q A hA
@@ -338,7 +338,7 @@ source coordinates to the target coordinates. -/
 
 open scoped Kronecker
 
-/-- PLAN B3: `X ⊗ₖ 1_C` lives on `(A × B) × C`; the associator `(A × B) × C ≃ A × (B × C)`
+/-- `X ⊗ₖ 1_C` lives on `(A × B) × C`; the associator `(A × B) × C ≃ A × (B × C)`
 carries it to right-associated coordinates. -/
 example {A B C : Type} [DecidableEq C] (X : Matrix (A × B) (A × B) ℂ) :
     Matrix (A × (B × C)) (A × (B × C)) ℂ :=
@@ -352,7 +352,7 @@ example {A B C : Type} [DecidableEq C] (X : Matrix (A × B) (A × B) ℂ) (a a' 
 
 variable {I : Type}
 
-/-- PLAN B7, C5: matching profiles by `e i : κ i ≃ κ' i` acts inside each factor,
+/-- Matching profiles by `e i : κ i ≃ κ' i` acts inside each factor,
 `x ↦ fun i => e i (x i)`; the base label type is unchanged. -/
 example {κ κ' : I → Type} (e : ∀ i, κ i ≃ κ' i) : (∀ i, κ i) ≃ ∀ i, κ' i :=
   Equiv.piCongrRight e
@@ -366,7 +366,7 @@ example {κ κ' : I → Type} {n : Type} (e : ∀ i, κ i ≃ κ' i) (F : Matrix
     Matrix.reindex (Equiv.piCongrRight e) (Equiv.refl n) F y k = F (fun i => (e i).symm (y i)) k :=
   rfl
 
-/-- PLAN N0, N7, B10b: relabelling along `σ : I' ≃ I` realizes `a ∘ σ` on the factors `κ ∘ σ`,
+/-- Relabelling along `σ : I' ≃ I` realizes `a ∘ σ` on the factors `κ ∘ σ`,
 through `(piCongrLeft κ σ).symm` with action `x ↦ fun i' => x (σ i')`. -/
 example {I' : Type} (κ : I → Type) (σ : I' ≃ I) : (∀ i, κ i) ≃ ∀ i', κ (σ i') :=
   (Equiv.piCongrLeft κ σ).symm
@@ -379,8 +379,8 @@ example {I' n : Type} (κ : I → Type) (σ : I' ≃ I) (F : Matrix (∀ i, κ i
     Matrix (∀ i', κ (σ i')) n ℂ :=
   Matrix.reindex (Equiv.piCongrLeft κ σ).symm (Equiv.refl n) F
 
-/-- PLAN B10b: `permute σ` conjugates the label relabelling by the right-associated coordinates
-of any `triple` with the defining property of PLAN C4, and permutes the three components. -/
+/-- `permute σ` conjugates the label relabelling by the right-associated coordinates
+of any `triple` with `triple κ x = (x 0, (x 1, x 2))`, and permutes the three components. -/
 example (triple : ∀ κ : Fin 3 → Type, (∀ i, κ i) ≃ κ 0 × (κ 1 × κ 2)) (κ : Fin 3 → Type)
     (σ : Fin 3 ≃ Fin 3) : κ 0 × (κ 1 × κ 2) ≃ κ (σ 0) × (κ (σ 1) × κ (σ 2)) :=
   (triple κ).symm.trans ((Equiv.piCongrLeft κ σ).symm.trans (triple fun i => κ (σ i)))

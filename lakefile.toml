@@ -1,5 +1,5 @@
 name = "merismos"
-version = "0.1.0"
+version = "0.1.1"
 keywords = [
   "math",
   "quantum-information",
@@ -20,7 +20,7 @@ autoImplicit = false
 [[require]]
 name = "anamnesis"
 git = "https://git.typh.com/typh/anamnesis.git"
-rev = "cc8ac561c3181ce2fcc1623c6de0a9f60febcf17"
+rev = "f378674d61267ada5c85f1895f3d5b1f588a5cbb"
 
 [[lean_lib]]
 name = "Merismos"

@@ -151,7 +151,7 @@ theorem mem_corner {D : Alg n} {p X : Matrix n n ℂ} :
     X ∈ corner D p ↔ ∃ Y ∈ D, p * Y * p = X := by
   simp [corner, Matrix.mul_assoc]
 
-/-- The spatial normal form of `D` (PROPOSAL section 5): sectors, multiplicities, block sizes,
+/-- The spatial normal form of `D`: sectors, multiplicities, block sizes,
 a rectangular unitary, the identification of each sector with a minimal central projection, and
 the block forms of `D` and `D'`. -/
 structure SpatialNormalForm (D : Alg n) where

@@ -6,7 +6,7 @@ import Merismos.Algebra.DoubleCommutant
 
 On `L × K`, the factor algebras `M_L ⊗ 1 = {Y ⊗ₖ 1}` and `1 ⊗ M_K = {1 ⊗ₖ Z}` are unital star
 subalgebras, each is the commutant of the other, and their intersection is the scalars. These
-are the factor and commutant laws used by the bipartite splitting of M2; the hypotheses are
+are the factor and commutant laws used by the bipartite splitting; the hypotheses are
 only finiteness of the index types and, for the scalar intersection, their nonemptiness.
 -/
 

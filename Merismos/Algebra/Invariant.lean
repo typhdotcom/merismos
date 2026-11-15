@@ -5,7 +5,7 @@ import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
 /-!
 # Invariant subspaces of an operator star algebra
 
-The representation-theoretic core of the spatial normal form (PLAN route S). Throughout, `E` is a
+The representation-theoretic core of the spatial normal form. Throughout, `E` is a
 finite-dimensional complex inner product space and `A` a unital star subalgebra of `E →L[ℂ] E`.
 
 A subspace is `A`-invariant when every element of `A` maps it into itself. Since `A` is closed

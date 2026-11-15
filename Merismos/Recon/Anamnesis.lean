@@ -13,10 +13,10 @@ import Anamnesis.Transport.Unitary
 /-!
 # Reconnaissance of the pinned Anamnesis
 
-Each `example` restates an accepted Anamnesis interface that the physical bridge of
-PROPOSAL.md section 8 consumes, at the generality the bridge needs. Compilation is evidence
+Each `example` restates an Anamnesis interface that the physical bridge
+consumes, at the generality the bridge needs. Compilation is evidence
 that the pinned revision exports these declarations in this form. `Anamnesis.Status` is not
-imported, as the proposal directs.
+imported.
 -/
 
 namespace Merismos.Recon
@@ -157,7 +157,7 @@ section TransportLimits
 
 /-! The imported transport APIs at their real types: square unitaries on one index type, and
 index equivalences inside each fixed role. The rectangular and role-permuting cases are
-Merismos obligations (PLAN B3', B10). -/
+proved in Merismos. -/
 
 /-- Conjugation of a density is by a square unitary on the same index type. -/
 example {ι : Type} [Fintype ι] [DecidableEq ι] (U : Matrix.unitaryGroup ι ℂ) (ρ : Density ι) :
@@ -208,7 +208,7 @@ example {ιA' ιB' ιC' : Type} [Fintype ιA'] [DecidableEq ιA'] [Fintype ιB']
     cmi (reindexLocal eA eB eC ρ) = cmi ρ :=
   cmi_reindexLocal eA eB eC ρ
 
-/-- PLAN B3: an `AB` observable acts on right-associated coordinates as `extC X`, the Kronecker
+/-- An `AB` observable acts on right-associated coordinates as `extC X`, the Kronecker
 extension carried from `(ιA × ιB) × ιC` to `ιA × (ιB × ιC)` by the associator. -/
 example (X : Matrix (ιA × ιB) (ιA × ιB) ℂ) :
     extC (ιC := ιC) X =
@@ -220,8 +220,8 @@ example (X : Matrix (ιA × ιB) (ιA × ιB) ℂ) (a a' : ιA) (b b' : ιB) (c 
     extC X (a, b, c) (a', b', c') = if c = c' then X (a, b) (a', b') else 0 :=
   extC_apply X a a' b b' c c'
 
-/-- PLAN B7: per-factor profile matching on `Π i : Fin 3, κ i`, read through any `triple` with
-the defining property of PLAN C4, is `localEquiv` of the three factor equivalences. -/
+/-- Per-factor profile matching on `Π i : Fin 3, κ i`, read through any `triple`
+with `triple κ x = (x 0, (x 1, x 2))`, is `localEquiv` of the three factor equivalences. -/
 example (triple : ∀ κ : Fin 3 → Type, (∀ i, κ i) ≃ κ 0 × (κ 1 × κ 2))
     (htriple : ∀ (κ : Fin 3 → Type) (x : ∀ i, κ i), triple κ x = (x 0, (x 1, x 2)))
     {κ κ' : Fin 3 → Type} (e : ∀ i, κ i ≃ κ' i) (x : ∀ i, κ i) :

@@ -5,7 +5,7 @@ import Merismos.Algebra.Criterion
 
 `blockPair` is the algebra of matrices on `Fin 4` vanishing between the blocks `{0, 1}` and
 `{2, 3}`. Its commutant and center are the block scalars `diag(a, a, b, b)`, it has two sectors
-with `(m, d) = (1, 2)`, `D ⊔ D' = D ≠ M₄`, and its dimensions are those of PLAN control 3.
+with `(m, d) = (1, 2)`, `D ⊔ D' = D ≠ M₄`, and its dimensions are those of control 3.
 
 The normal form is exhibited through the coordinate permutation `⟨j, 0, r⟩ ↦ 2 j + r` and is
 an instance of the general `SpatialNormalForm`; every other normal form matches it by

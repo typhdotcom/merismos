@@ -267,7 +267,7 @@ section BlockPair
 
 /-! ### Control 3 -/
 
-open Models
+open Merismos.Models
 
 example (X : Matrix (Fin 4) (Fin 4) ℂ) :
     X ∈ blockPair ↔ ∀ i j, blk i ≠ blk j → X i j = 0 := mem_blockPair
@@ -547,7 +547,7 @@ end Reconstruction
 
 section Controls
 
-open Models
+open Merismos.Models
 
 /-! ### Controls 1, 2, 4 and the boundary cases -/
 
@@ -1065,7 +1065,7 @@ end Bridge
 
 section Ghz
 
-open Anamnesis Models
+open Anamnesis Merismos.Models
 
 /-! ### Fixed-state control 5 -/
 

@@ -5,6 +5,7 @@ import Anamnesis.Completion
 import Anamnesis.Extension
 import Anamnesis.Marginal
 import Anamnesis.Models.Bell
+import Anamnesis.Models.Cat
 import Anamnesis.Recovery
 import Anamnesis.State
 import Anamnesis.Transport.Reindex
@@ -266,5 +267,9 @@ example {G L R B G' L' R' B' : Type} {p : L → B} {q : R → B} {p' : L' → B'
   Function.Pullback.fiberLiftCongr_apply_coe eL eR eB hp hq eG hf hg c x
 
 end TransportLimits
+
+/-- The cat family on `Bool` indices: at `p = 1/2` it is GHZ, with `cmi = log 2`. -/
+example : cmi Anamnesis.Models.ghzState = Real.log 2 ∧ ¬ Markov Anamnesis.Models.ghzState :=
+  ⟨Anamnesis.Models.cmi_ghzState, Anamnesis.Models.not_markov_ghzState⟩
 
 end Merismos.Recon

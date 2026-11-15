@@ -339,9 +339,10 @@ The four questions the theorems answer:
 
 ## Dependencies
 
-The package pins `leanprover/lean4:v4.34.1` and requires Anamnesis by git from
-`https://git.typh.com/typh/anamnesis.git` at its v0.1.1 revision
-`f378674d61267ada5c85f1895f3d5b1f588a5cbb`, inheriting Amalgam `c8bf0735` (v0.2.0) and
+The package pins `leanprover/lean4:v4.34.1` and requires, by git from
+`https://git.typh.com/typh/`, Anamnesis at its v0.2.0 revision
+`f73e1adcdd4b76b64809df47d54b38dc115d18dd` and Descent at its v0.2.0 revision
+`4f676a0109d3a89f431eb6632fc5b8586c0713ae`. Both inherit Amalgam `c8bf0735` (v0.2.0) and
 mathlib `d13f23b7` (v4.34.1).
 
 ## Working

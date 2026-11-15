@@ -38,6 +38,15 @@ import Merismos
 #print axioms Merismos.Models.mulMap_tmul
 #print axioms Merismos.Models.blockPair_tensor_kernel
 #print axioms Merismos.eq_commutant_of_le_of_sup_eq_top
+#print axioms Merismos.commutatorInvariant_iff
+#print axioms Merismos.evolution_invariant_iff
+#print axioms Merismos.conj_exp_mem_iff
+#print axioms Merismos.exists_isHermitian_eq_add
+#print axioms Merismos.sub_mem_center_of_add_eq
+#print axioms Merismos.mem_conserved_iff_of_eq_add
+#print axioms Merismos.SpatialNormalForm.mem_conserved_iff
+#print axioms Merismos.SpatialNormalForm.conserved_eq_self_iff
+#print axioms Merismos.mem_of_commute_of_maximal
 #print axioms Merismos.iSup_localAlgebra
 #print axioms Merismos.isComplete_localAlgebra
 #print axioms Merismos.Family.IsComplete.commutant_join

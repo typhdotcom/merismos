@@ -58,6 +58,23 @@ density. `Merismos/Algebra/Criterion.lean` proves `D ∨ D' = Z(D)'` and
 center is scalar. `Merismos/Algebra/Factor.lean` proves that `M_L ⊗ 1` and
 `1 ⊗ M_K` on `L × K` are each other's commutants and meet in the scalars.
 
+`Merismos/Algebra/Invariance.lean` proves, for every `D : Alg n` and every
+matrix `H`, that `[H, D] ⊆ D` exactly when `H = A + B` with `A ∈ D` and
+`B ∈ D'` (`commutatorInvariant_iff`). `Merismos/Algebra/Evolution.lean`
+identifies this with `e^{itH} D e^{-itH} ⊆ D` for every real `t`
+(`evolution_invariant_iff`), by differentiating at `t = 0` one way and
+`e^{it(A+B)} = e^{itA} e^{itB}` the other. The nontrivial direction is a block
+computation in the normal form: `H` has no blocks between sectors, and on each
+sector `[H, 1 ⊗ Y] ∈ 1 ⊗ M_d` for all `Y` forces `H = 1 ⊗ a + z ⊗ 1`. For
+Hermitian `H` both summands can be taken Hermitian, and two splittings differ by
+an element of the center. The conserved part `conserved D H`, the elements of `D`
+commuting with Hermitian `H`, is the part commuting with `A`; when
+`V A V* = ⨁ⱼ 1 ⊗ aⱼ` it is `V* (⨁ⱼ 1 ⊗ {aⱼ}') V`
+(`SpatialNormalForm.mem_conserved_iff`). It is all of `D` exactly when every
+`aⱼ` is a scalar, exactly when `H ∈ D'`. Any algebra containing every
+`[H, ·]`-invariant star subalgebra of `R` contains every element of `R` that
+commutes with `H`.
+
 `Merismos/Models/BlockPair.lean` is control 3. `M₂ ⊕ M₂` on `ℂ⁴` has
 commutant and center `ℂ1 ⊕ ℂ1`, two sectors with `(m, d) = (1, 2)` in every
 normal form, and `D ∨ D' = D ≠ M₄`. Its dimensions are 8, 2, 2, corners 4 and
@@ -182,6 +199,14 @@ different complete refinements of the same `D`. When the center is not
 scalar the sector decomposition is the result; no sector is chosen, and the
 commutant is a defined algebra, not granted access.
 
+**Dynamics of one algebra.** A Hamiltonian `H` preserves `D` under its flow
+exactly when `H ∈ D + D'`. In the normal form it then acts as `1 ⊗ aⱼ + zⱼ ⊗ 1`
+on sector `j`: the sectors are conserved, `aⱼ` moves the observables of `D`
+and `zⱼ` acts on the multiplicity space, where `D` cannot see it. The blocks
+`aⱼ` are fixed up to one scalar per sector. Inside `D`, `H` conserves exactly
+`⨁ⱼ 1 ⊗ {aⱼ}'`, which is all of `D` only when every `aⱼ` is a scalar. These are
+statements about a given `D` and `H`; they do not choose `D`.
+
 **Forgetting the family.** Every complete family generates `End(H)`, so
 forgetting the family keeps nothing else. At profile `(2, 2)` the standard
 and CNOT pairs differ even after exchanging labels. Every complete `(2, 2)`
@@ -249,6 +274,12 @@ The four questions the theorems answer:
   `A' ≅ ⊕ⱼ M_{mⱼ} ⊗ 1`, asserted there as standard and proved here through
   irreducible subspaces and Schur's lemma. Abstract algebra isomorphism,
   concrete representation and unitary realization are kept apart.
+- **Zanardi, Dallas, Andreadakis, Lloyd**:
+  [*Operational quantum mereology and minimal scrambling*](https://arxiv.org/abs/2212.14340),
+  Corollary i, and **Kabernik**, [arXiv:1801.09770](https://arxiv.org/abs/1801.09770),
+  Proposition 2: the flow of `H` preserves an algebra `A` exactly when
+  `H ∈ A + A'`, with the block form. Formalized here as
+  `commutatorInvariant_iff` and `evolution_invariant_iff`.
 - **Davidson**: *C\*-algebras by example*, III.1. The finite-dimensional
   multiplicity decomposition, minimal central projections and the double
   commutant theorem; only the concrete finite-dimensional case is used.

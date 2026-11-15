@@ -1,3 +1,4 @@
+import Merismos.Algebra.Evolution
 import Merismos.Bridge.Covariance
 import Merismos.Forgetting
 import Merismos.Models.Ghz
@@ -198,6 +199,66 @@ example [Nonempty n] (D : Alg n) (h : center D = ⊥) :
   exists_bipartite h
 
 end NormalForm
+
+section Invariance
+
+/-! ### Algebras invariant under a commutator or a flow -/
+
+variable {n : Type} [Fintype n] [DecidableEq n]
+
+/-- `[H, D] ⊆ D` exactly when `H ∈ D + D'`, for every `H`. -/
+example (H : Matrix n n ℂ) (D : Alg n) :
+    (∀ X ∈ D, H * X - X * H ∈ D) ↔ ∃ A ∈ D, ∃ B ∈ commutant D, H = A + B :=
+  commutatorInvariant_iff
+
+/-- The unitary flow of `H` preserves `D` exactly when `H ∈ D + D'`. -/
+example (H : Matrix n n ℂ) (D : Alg n) :
+    (∀ t : ℝ, ∀ X ∈ D, NormedSpace.exp (t • (Complex.I • H)) * X *
+        NormedSpace.exp (-(t • (Complex.I • H))) ∈ D) ↔
+      ∃ A ∈ D, ∃ B ∈ commutant D, H = A + B :=
+  evolution_invariant_iff
+
+/-- For Hermitian `H` the summands can be taken Hermitian. -/
+example (H : Matrix n n ℂ) (D : Alg n) (hH : H.IsHermitian) (h : CommutatorInvariant H D) :
+    ∃ A ∈ D, A.IsHermitian ∧ ∃ B ∈ commutant D, B.IsHermitian ∧ H = A + B :=
+  exists_isHermitian_eq_add hH h
+
+/-- The splitting is unique up to the center. -/
+example (D : Alg n) (A A' B B' : Matrix n n ℂ) (hA : A ∈ D) (hA' : A' ∈ D)
+    (hB : B ∈ commutant D) (hB' : B' ∈ commutant D) (h : A + B = A' + B') :
+    A - A' ∈ center D :=
+  sub_mem_center_of_add_eq hA hA' hB hB' h
+
+/-- The conserved part of `D` under Hermitian `H = A + B` is the part commuting with `A`. -/
+example (D : Alg n) (H A B X : Matrix n n ℂ) (hH : H.IsHermitian) (hB : B ∈ commutant D)
+    (hHAB : H = A + B) :
+    X ∈ conserved D H ↔ X ∈ D ∧ A * X = X * A :=
+  mem_conserved_iff_of_eq_add hH hB hHAB
+
+/-- In normal form, `V A V* = ⨁ⱼ 1 ⊗ aⱼ` gives `V (conserved D H) V* = ⨁ⱼ 1 ⊗ {aⱼ}'`. -/
+example (D : Alg n) (nf : SpatialNormalForm D) (H A B X : Matrix n n ℂ) (hH : H.IsHermitian)
+    (hB : B ∈ commutant D) (hHAB : H = A + B) (a : ∀ j, Matrix (Fin (nf.d j)) (Fin (nf.d j)) ℂ)
+    (ha : nf.V * A * nf.Vᴴ = oneKron nf.m nf.d a) :
+    X ∈ conserved D H ↔
+      ∃ Y, nf.V * X * nf.Vᴴ = oneKron nf.m nf.d Y ∧ ∀ j, a j * Y j = Y j * a j :=
+  nf.mem_conserved_iff hH hB hHAB a ha
+
+/-- All of `D` is conserved exactly when every block `aⱼ` is a scalar, exactly when `H ∈ D'`. -/
+example (D : Alg n) (nf : SpatialNormalForm D) (H A B : Matrix n n ℂ) (hH : H.IsHermitian)
+    (hA : A ∈ D) (hB : B ∈ commutant D) (hHAB : H = A + B)
+    (a : ∀ j, Matrix (Fin (nf.d j)) (Fin (nf.d j)) ℂ)
+    (ha : nf.V * A * nf.Vᴴ = oneKron nf.m nf.d a) :
+    (conserved D H = D ↔ ∀ j, ∃ c : ℂ, a j = c • 1) ∧ (conserved D H = D ↔ H ∈ commutant D) :=
+  ⟨nf.conserved_eq_self_iff hH hA hB hHAB a ha, conserved_eq_self_iff hH⟩
+
+/-- An algebra containing every `[H, ·]`-invariant star subalgebra of `R` contains every element
+of `R` commuting with `H`. -/
+example (R D : Alg n) (H X : Matrix n n ℂ) (hH : H.IsHermitian)
+    (hmax : ∀ E : Alg n, E ≤ R → CommutatorInvariant H E → E ≤ D) (hX : X ∈ R)
+    (hXH : H * X = X * H) : X ∈ D :=
+  mem_of_commute_of_maximal hH hmax hX hXH
+
+end Invariance
 
 section BlockPair
 

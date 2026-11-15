@@ -4,8 +4,10 @@ import Merismos.Algebra.Complement
 import Merismos.Algebra.Conjugation
 import Merismos.Algebra.Criterion
 import Merismos.Algebra.DoubleCommutant
+import Merismos.Algebra.Evolution
 import Merismos.Algebra.Factor
 import Merismos.Algebra.Inner
+import Merismos.Algebra.Invariance
 import Merismos.Algebra.Invariant
 import Merismos.Algebra.NormalForm
 import Merismos.Bridge.Closing

@@ -19,7 +19,8 @@ actual marginal comparison and recovery theory.
 
 The spatial structure of one observable algebra and its invariance under a
 flow, the reconstruction of labelled tensor factors, the covariance
-obstructions, and the bridge to Anamnesis are proved.
+obstructions, the bridge to Anamnesis and the entropy field as a Descent defect
+field are proved.
 
 `Merismos/Family.lean` defines the datum in finite matrix coordinates: an
 observable algebra is a `StarSubalgebra ℂ (Matrix n n ℂ)`, `commutant` and
@@ -173,13 +174,29 @@ channel applied to the observed `AB` density. Ambient conjugation and role
 permutation are separate transport laws. The Bell datum is a lawful
 observation datum for the standard three-qubit family with no completion.
 
+`Merismos/Bridge/EntropyField.lean` makes entropy a Descent context field. A
+state on an algebra star isomorphic to some `M_k` has the entropy of its density
+along any such isomorphism (`State.entropy_eq`); two isomorphisms differ by a
+rectangular unitary. `entropyField a ρ : ContextField (Set I) ℝ` sends a set of
+labels `S` to the entropy of `ρ` restricted to `a(S)`, and its Descent defect at
+`S, T` is `S(a(S)) + S(a(T)) − S(a(S ∩ T)) − S(a(S ∪ T))`. For pairwise disjoint
+`A, B, C` covering the labels of a complete family, `(a(A), a(B), a(C))` is a
+complete three-role family and the defect at `A ∪ B, B ∪ C` is its `cmiFor`
+(`defect_entropyField_eq_cmiFor`; for three labels, `defect_entropyField_pair`).
+Every grouping `a(U)` is a full matrix algebra carrying the members labelled in
+`U` as a complete family with the same entropies (`IsComplete.exists_marginal`),
+so strong subadditivity applies inside `S ∪ T` to every pair, and the field is
+`Submodular` for every complete family on any label type
+(`submodular_entropyField`).
+
 Control 5 (`Merismos/Models/Ghz.lean`) fixes `|000⟩` and two complete
 three-qubit families. In standard coordinates it is Markov with zero
 conditional mutual information and recovered exactly. For the embedded
 family `G* LocalAlgebra(i) G`, where `G = CNOT_AC CNOT_AB (H ⊗ 1)`, its
 coordinates are GHZ, the
 conditional mutual information is `log 2`, it is not Markov, and recovery
-returns `(|000⟩⟨000| + |100⟩⟨100|)/2 ≠ |000⟩⟨000|`.
+returns `(|000⟩⟨000| + |100⟩⟨100|)/2 ≠ |000⟩⟨000|`. Its entropy field has
+`S(a(B)) = log 2` and `S(a(ABC)) = 0`.
 
 `Merismos/Status.lean` restates these results at their full hypotheses.
 `nu tasks.nu axioms` prints the axioms of the closing theorems and checks
@@ -281,6 +298,19 @@ ordinary completion `ρ` satisfies
 `S(recover_a(d)) − S(ρ) = cmi(ρ) ≥ 0`, so recovery is the unique entropy
 maximum in the fiber. For a fixed datum, recovery applies a linear CPTP Petz
 channel; the rule `d ↦ recover_a(d)` is not claimed to be linear.
+
+**Entropy as a defect field.** Strong subadditivity is a sign law for the
+defect of the entropy field: `D_S(S, T) ≥ 0` on every pair of label sets, which
+is Descent's `Submodular` chamber (nonnegative defect). On a pair `A ∪ B, B ∪ C` cut
+from a partition, the defect is the conditional mutual information of the
+grouping, so its zero locus is exactly the Markov states, which are exactly the
+states recovered from their own `AB` and `BC` restrictions
+(`markovFor_iff_recoverFor_compareObs`). The field is not monotone: for the GHZ
+family `S(a(B)) = log 2 > 0 = S(a(ABC))`. Descent's finite Gibbs log-partitions
+are monotone, as are logarithms of positive monotone valuations, so the entropy
+field lies in the submodular chamber but outside Descent's finite Gibbs class
+and its envelope (`not_realizable_entropyField_ghz`,
+`not_logField_entropyField_ghz`).
 
 **Scope.** The theorems are finite and exact, and they take the access family
 as given. They do not derive it from experience or identify a subsystem with a

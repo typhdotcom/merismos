@@ -1,5 +1,5 @@
 import Anamnesis.Diagonal.Recovery
-import Merismos.Bridge.Closing
+import Merismos.Bridge.EntropyField
 import Merismos.Models.ThreeQubit
 
 /-!
@@ -16,6 +16,8 @@ reads it in coordinates `F = 1`; the second family is realized by
 * Both observed data have Markov completions. For the GHZ datum the diagonal state
   `(|000⟩⟨000| + |111⟩⟨111|)/2` is one, so `Θ` is normal and it is the production recovery; in the
   fixed ambient coordinates the recovery is `(|000⟩⟨000| + |100⟩⟨100|)/2 ≠ ρ`.
+* The entropy field of the GHZ family has `S(a(B)) = log 2 > 0 = S(a(ABC))`: it is not monotone,
+  hence not the log-partition of a finite Gibbs realization.
 -/
 
 namespace Merismos.Models
@@ -368,5 +370,41 @@ theorem recoverFor_ghz_ne :
   intro h
   have := congrFun (congrFun (congrArg Density.val h) (1, (0, 0))) (1, (0, 0))
   simp [halfMix000_100, pMix000_100, zeroState, ket000, vecMulVec_apply] at this
+
+/-! ### The entropy field is not monotone -/
+
+/-- `S(a(B)) = log 2` for the GHZ family. -/
+theorem entropyField_ghz_B : entropyField ghzFamily zeroState {1} = Real.log 2 := by
+  rw [entropyField_apply, Family.join_singleton, rGhz.algEntropy_roleB, rGhz_coords_zeroState]
+  exact ghz_marginal_entropies.2.2
+
+/-- `S(a(ABC)) = 0`: the ambient state is pure. -/
+theorem entropyField_ghz_univ : entropyField ghzFamily zeroState Set.univ = 0 := by
+  rw [entropyField_apply, Family.join_univ, ghzFamily_isComplete.generated_eq, algEntropy_top,
+    ← rGhz.vonNeumannEntropy_coords, rGhz_coords_zeroState, entropy_ghzState]
+
+theorem entropyField_ghz_lt :
+    entropyField ghzFamily zeroState Set.univ < entropyField ghzFamily zeroState {1} := by
+  rw [entropyField_ghz_B, entropyField_ghz_univ]
+  exact log_two_pos
+
+/-- The entropy field is not monotone. -/
+theorem not_monotone_entropyField_ghz : ¬ Monotone (entropyField ghzFamily zeroState) :=
+  fun hm => absurd (hm (Set.subset_univ {1})) (not_le.2 entropyField_ghz_lt)
+
+/-- **Outside the finite Gibbs class**: no finite Gibbs realization has this log-partition. -/
+theorem not_realizable_entropyField_ghz :
+    ¬ Descent.Realizable (entropyField ghzFamily zeroState) :=
+  not_realizable_of_lt (Set.subset_univ {1}) entropyField_ghz_lt
+
+/-- Nor is it the logarithm of a positive monotone valuation. -/
+theorem not_logField_entropyField_ghz :
+    ¬ ∃ Z, Descent.IsPositiveValuation Z ∧ Descent.logField Z = entropyField ghzFamily zeroState :=
+  not_logField_of_lt (Set.subset_univ {1}) entropyField_ghz_lt
+
+/-- The defect at `{A, B}, {B, C}` is `log 2 > 0`. -/
+theorem defect_entropyField_ghz :
+    Descent.defect (entropyField ghzFamily zeroState) {0, 1} {1, 2} = Real.log 2 := by
+  rw [defect_entropyField_pair ghzFamily_isComplete, cmiFor_ghz]
 
 end Merismos.Models

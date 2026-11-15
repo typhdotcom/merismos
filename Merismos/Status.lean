@@ -1,5 +1,6 @@
 import Merismos.Algebra.Evolution
 import Merismos.Bridge.Covariance
+import Merismos.Bridge.EntropyField
 import Merismos.Forgetting
 import Merismos.Models.Ghz
 import Merismos.Family.Multiplication
@@ -17,8 +18,8 @@ completeness predicate and the realization structure, the spatial structure of o
 observable algebra with control 3, its invariance under a commutator or a flow, the
 reconstruction of labelled subsystem structure with controls 1, 2, 4, the boundary cases and
 the forgetting obstruction, the covariance obstructions for one Hamiltonian and for tuples of
-them, and the observation and recovery bridge to Anamnesis with control 5. Renaming, weakening
-or deleting a result breaks the build.
+them, the observation and recovery bridge to Anamnesis, the entropy field as a Descent defect
+field, and control 5. Renaming, weakening or deleting a result breaks the build.
 
 No library module imports this file; only the root `Merismos` aggregator does.
 -/
@@ -1063,6 +1064,82 @@ example (r : Realization a) (σ : Equiv.Perm (Fin 3)) (ρ : Density n) :
 
 end Bridge
 
+section EntropyField
+
+open Anamnesis Descent
+
+variable {n : Type} [Fintype n] [DecidableEq n]
+
+/-! ### Entropy as a defect field -/
+
+/-- The entropy of a state on a full algebra is computed along every star isomorphism, and is
+invariant under star isomorphisms of the algebra. -/
+example {k : Type} [Fintype k] [DecidableEq k] {D : Alg n} (e : Matrix k k ℂ ≃⋆ₐ[ℂ] D)
+    (ω : State D) : ω.entropy = vonNeumannEntropy (State.congr e ω).density :=
+  State.entropy_eq e ω
+
+example {m : Type} [Fintype m] [DecidableEq m] {E : Alg m} {D : Alg n} (ψ : E ≃⋆ₐ[ℂ] D)
+    (ω : State D) : (State.congr ψ ω).entropy = ω.entropy :=
+  State.entropy_congr ψ ω
+
+/-- The field on sets of labels, and its defect. -/
+example {I : Type} (a : Family I n) (ρ : Density n) (S T : Set I) :
+    entropyField a ρ S = (State.restrictTo (a.join S) (State.ofDensity ρ)).entropy ∧
+      defect (entropyField a ρ) S T = entropyField a ρ S + entropyField a ρ T -
+        entropyField a ρ (S ∩ T) - entropyField a ρ (S ∪ T) :=
+  ⟨rfl, rfl⟩
+
+example (ρ : Density n) : algEntropy ρ ⊤ = vonNeumannEntropy ρ := algEntropy_top ρ
+
+/-- Three labels: the defect at `{A, B}, {B, C}` is the conditional mutual information, and it
+vanishes exactly when recovery returns the state. -/
+example [Nonempty n] {a : Family (Fin 3) n} (h : a.IsComplete) (ρ : Density n) :
+    defect (entropyField a ρ) {0, 1} {1, 2} = cmiFor h ρ ∧
+      (defect (entropyField a ρ) {0, 1} {1, 2} = 0 ↔ recoverFor h (compareObs a ρ) = ρ) :=
+  ⟨defect_entropyField_pair h ρ, defect_entropyField_pair_eq_zero_iff h ρ⟩
+
+example {a : Family (Fin 3) n} (r : Realization a) (ρ : Density n) :
+    defect (entropyField a ρ) {0, 1} {1, 2} = cmi (r.coords ρ) :=
+  r.defect_entropyField_eq_cmi ρ
+
+example [Nonempty n] {a : Family (Fin 3) n} (h : a.IsComplete) (ρ : Density n) :
+    MarkovFor h ρ ↔ recoverFor h (compareObs a ρ) = ρ :=
+  markovFor_iff_recoverFor_compareObs h ρ
+
+/-- Any labels: three disjoint label sets covering them group into a complete three-role family,
+whose conditional mutual information is the defect at `A ∪ B, B ∪ C`. -/
+example {I : Type} [Nonempty n] {a : Family I n} (h : a.IsComplete) {A B C : Set I}
+    (hP : IsPartition3 A B C) (ρ : Density n) :
+    a.group3 A B C = ![a.join A, a.join B, a.join C] ∧ (a.group3 A B C).IsComplete ∧
+      defect (entropyField a ρ) (A ∪ B) (B ∪ C) = cmiFor (h.group3 hP) ρ ∧
+      0 ≤ defect (entropyField a ρ) (A ∪ B) (B ∪ C) ∧
+      (defect (entropyField a ρ) (A ∪ B) (B ∪ C) = 0 ↔ MarkovFor (h.group3 hP) ρ) :=
+  ⟨rfl, h.group3 hP, defect_entropyField_eq_cmiFor h hP ρ, defect_entropyField_nonneg h hP ρ,
+    defect_entropyField_eq_zero_iff h hP ρ⟩
+
+example {I : Type} (A B C : Set I) :
+    IsPartition3 A B C ↔ Disjoint A B ∧ Disjoint B C ∧ Disjoint A C ∧ A ∪ B ∪ C = Set.univ :=
+  ⟨fun h => ⟨h.1, h.2, h.3, h.4⟩, fun h => ⟨h.1, h.2.1, h.2.2.1, h.2.2.2⟩⟩
+
+/-- Marginalization: every grouping of a complete family is a full matrix algebra carrying a
+complete subfamily with the same entropies. -/
+example {I : Type} [Nonempty n] {a : Family I n} (h : a.IsComplete) (ρ : Density n) (U : Set I) :
+    ∃ (k : Type) (_ : Fintype k) (_ : DecidableEq k) (b : Family U k) (σ : Density k),
+      b.IsComplete ∧ ∀ S : Set U, entropyField b σ S = entropyField a ρ (Subtype.val '' S) :=
+  h.exists_marginal ρ U
+
+/-- **Strong subadditivity on every pair**: the entropy field is submodular. -/
+example {I : Type} [Nonempty n] {a : Family I n} (h : a.IsComplete) (ρ : Density n) :
+    Submodular (entropyField a ρ) :=
+  submodular_entropyField h ρ
+
+/-- A field that decreases somewhere is outside the finite Gibbs class and its envelope. -/
+example {R : Type*} [Lattice R] {K : ContextField R ℝ} {s t : R} (hst : s ≤ t) (hK : K t < K s) :
+    ¬ Realizable K ∧ ¬ ∃ Z, IsPositiveValuation Z ∧ logField Z = K :=
+  ⟨not_realizable_of_lt hst hK, not_logField_of_lt hst hK⟩
+
+end EntropyField
+
 section Ghz
 
 open Anamnesis Merismos.Models
@@ -1124,6 +1201,19 @@ example : rGhz.coords (recoverFor ghzFamily_isComplete (compareObs ghzFamily zer
     recoverFor ghzFamily_isComplete (compareObs ghzFamily zeroState) = halfMix000_100 ∧
     recoverFor ghzFamily_isComplete (compareObs ghzFamily zeroState) ≠ zeroState :=
   ⟨recoverFor_ghz_coords, recoverFor_ghz_ambient, recoverFor_ghz_ne⟩
+
+/-- The entropy field of the GHZ family: `S(B) = log 2 > 0 = S(ABC)`, so it is not monotone,
+not realizable and not a logarithmic positive valuation; its defect at `{A, B}, {B, C}` is
+`log 2`. -/
+example : entropyField ghzFamily zeroState {1} = Real.log 2 ∧
+    entropyField ghzFamily zeroState Set.univ = 0 ∧
+    ¬ Monotone (entropyField ghzFamily zeroState) ∧
+    ¬ Descent.Realizable (entropyField ghzFamily zeroState) ∧
+    ¬ (∃ Z, Descent.IsPositiveValuation Z ∧
+      Descent.logField Z = entropyField ghzFamily zeroState) ∧
+    Descent.defect (entropyField ghzFamily zeroState) {0, 1} {1, 2} = Real.log 2 :=
+  ⟨entropyField_ghz_B, entropyField_ghz_univ, not_monotone_entropyField_ghz,
+    not_realizable_entropyField_ghz, not_logField_entropyField_ghz, defect_entropyField_ghz⟩
 
 end Ghz
 

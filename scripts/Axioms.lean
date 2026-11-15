@@ -203,6 +203,28 @@ import Merismos
 #print axioms Merismos.Models.recoverFor_ghz_coords
 #print axioms Merismos.Models.recoverFor_ghz_ambient
 #print axioms Merismos.Models.recoverFor_ghz_ne
+#print axioms Merismos.State.entropy_eq
+#print axioms Merismos.State.entropy_congr
+#print axioms Merismos.algEntropy_top
+#print axioms Merismos.Realization.defect_entropyField_eq_cmi
+#print axioms Merismos.defect_entropyField_pair
+#print axioms Merismos.Family.IsComplete.group3
+#print axioms Merismos.defect_entropyField_eq_cmiFor
+#print axioms Merismos.defect_entropyField_nonneg
+#print axioms Merismos.defect_entropyField_eq_zero_iff
+#print axioms Merismos.markovFor_iff_recoverFor_compareObs
+#print axioms Merismos.defect_entropyField_pair_eq_zero_iff
+#print axioms Merismos.Family.IsComplete.exists_joinEquiv
+#print axioms Merismos.Family.IsComplete.exists_marginal
+#print axioms Merismos.submodular_entropyField
+#print axioms Merismos.not_realizable_of_lt
+#print axioms Merismos.not_logField_of_lt
+#print axioms Merismos.Models.entropyField_ghz_B
+#print axioms Merismos.Models.entropyField_ghz_univ
+#print axioms Merismos.Models.not_monotone_entropyField_ghz
+#print axioms Merismos.Models.not_realizable_entropyField_ghz
+#print axioms Merismos.Models.not_logField_entropyField_ghz
+#print axioms Merismos.Models.defect_entropyField_ghz
 
 /-! Every further `Merismos` declaration behind a README claim. -/
 
@@ -213,6 +235,8 @@ import Merismos
 #print axioms Merismos.center
 #print axioms Merismos.center_kroneckerLeft
 #print axioms Merismos.cmiFor
+#print axioms Merismos.entropyField
+#print axioms Merismos.State.entropy
 #print axioms Merismos.commutant
 #print axioms Merismos.CompleteFamilies
 #print axioms Merismos.CompleteFamilies.conj

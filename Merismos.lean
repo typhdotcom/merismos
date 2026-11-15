@@ -13,6 +13,7 @@ import Merismos.Algebra.NormalForm
 import Merismos.Bridge.Closing
 import Merismos.Bridge.Coordinates
 import Merismos.Bridge.Covariance
+import Merismos.Bridge.EntropyField
 import Merismos.Bridge.Independence
 import Merismos.Bridge.Observation
 import Merismos.Bridge.State

@@ -53,6 +53,11 @@ import Merismos
 #print axioms Merismos.exists_commute_moves
 #print axioms Merismos.not_covariant
 #print axioms Merismos.conjAlg_eq_of_eq_bot
+#print axioms Merismos.frame_matrices_eq_iff
+#print axioms Merismos.mem_jointCommutant
+#print axioms Merismos.exists_covariant_rule_iff
+#print axioms Merismos.exists_covariant_rule_of_eq_bot
+#print axioms Merismos.not_exists_covariant_rule_single
 #print axioms Merismos.iSup_localAlgebra
 #print axioms Merismos.isComplete_localAlgebra
 #print axioms Merismos.Family.IsComplete.commutant_join

@@ -7,16 +7,18 @@ import Merismos.Models.BlockPair
 import Merismos.Models.Boundary
 import Merismos.Models.Multiplicity
 import Merismos.Models.QubitQutrit
-import Merismos.Selection.Hamiltonian
+import Merismos.Selection.Family
 
 /-!
 # Status manifest
 
 Typed examples mirroring the load-bearing claims of `README.md`: the algebra datum, the
 completeness predicate and the realization structure, the spatial structure of one
-observable algebra with control 3, the reconstruction of labelled subsystem structure
-with controls 1, 2, 4, the boundary cases and the forgetting obstruction, and the
-observation and recovery bridge to Anamnesis with control 5. Renaming, weakening or deleting a result breaks the build.
+observable algebra with control 3, its invariance under a commutator or a flow, the
+reconstruction of labelled subsystem structure with controls 1, 2, 4, the boundary cases and
+the forgetting obstruction, the covariance obstructions for one Hamiltonian and for tuples of
+them, and the observation and recovery bridge to Anamnesis with control 5. Renaming, weakening
+or deleting a result breaks the build.
 
 No library module imports this file; only the root `Merismos` aggregator does.
 -/
@@ -719,6 +721,55 @@ example {a : Family I n} (ha : a.IsComplete) {i₀ : I} (hbot : ∀ i, i ≠ i�
   conjAlg_eq_of_eq_bot ha hbot U
 
 end Selection
+
+section SelectionFamily
+
+/-! ### Covariant choices from a family of Hamiltonians -/
+
+variable {n I J : Type} [Fintype n] [DecidableEq n]
+
+/-- A tuple has the same matrices in the frames `F` and `F W` exactly when `W` commutes with
+every member. -/
+example {m : Type} [Fintype m] [DecidableEq m] (F : UnitaryMap m n) (W : UnitaryMap n n)
+    (Hs : J → Matrix n n ℂ) :
+    (∀ j, (F.comp W).val * Hs j * (F.comp W).valᴴ = F.val * Hs j * F.valᴴ) ↔
+      ∀ j, W.val * Hs j = Hs j * W.val :=
+  frame_matrices_eq_iff F W Hs
+
+/-- For Hermitian members, that is membership in the joint commutant. -/
+example (Hs : J → Matrix n n ℂ) (hH : ∀ j, (Hs j).IsHermitian) (W : Matrix n n ℂ) :
+    W ∈ jointCommutant Hs ↔ ∀ j, W * Hs j = Hs j * W :=
+  mem_jointCommutant hH
+
+/-- A covariant rule with value `a` at `Hs` exists exactly when every unitary commuting with all
+members fixes `a`. -/
+example (Hs : J → Matrix n n ℂ) (a : Family I n) :
+    (∃ rule : (J → Matrix n n ℂ) → Family I n, rule Hs = a ∧
+        ∀ (U : UnitaryMap n n) Ks, rule (conjTuple U Ks) = fun i => conjAlg U (rule Ks i)) ↔
+      ∀ W : UnitaryMap n n, (∀ j, W.val * Hs j = Hs j * W.val) →
+        (fun i => conjAlg W (a i)) = a :=
+  exists_covariant_rule_iff Hs a
+
+example (U : UnitaryMap n n) (Hs : J → Matrix n n ℂ) (j : J) :
+    conjTuple U Hs j = U.val * Hs j * U.valᴴ := rfl
+
+/-- With scalar joint commutant, every family is the value of a covariant rule. -/
+example (Hs : J → Matrix n n ℂ) (hH : ∀ j, (Hs j).IsHermitian) (hbot : jointCommutant Hs = ⊥)
+    (a : Family I n) :
+    ∃ rule : (J → Matrix n n ℂ) → Family I n, rule Hs = a ∧
+      ∀ (U : UnitaryMap n n) Ks, rule (conjTuple U Ks) = fun i => conjAlg U (rule Ks i) :=
+  exists_covariant_rule_of_eq_bot hH hbot a
+
+/-- With one Hermitian member, no complete family with two factors of dimension at least two
+is. -/
+example [Fintype I] [DecidableEq I] (H : Matrix n n ℂ) (hH : H.IsHermitian) (a : Family I n)
+    (ha : a.IsComplete) {i₀ i₁ : I} (hi : i₀ ≠ i₁) (h₀ : 2 ≤ a.profile i₀)
+    (h₁ : 2 ≤ a.profile i₁) :
+    ¬ ∃ rule : (Unit → Matrix n n ℂ) → Family I n, rule (fun _ => H) = a ∧
+      ∀ (U : UnitaryMap n n) Ks, rule (conjTuple U Ks) = fun i => conjAlg U (rule Ks i) :=
+  not_exists_covariant_rule_single hH ha hi h₀ h₁
+
+end SelectionFamily
 
 section Bridge
 

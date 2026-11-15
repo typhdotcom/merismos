@@ -10,14 +10,16 @@ the parts of a finite quantum system. Its question is:
 It covers reconstruction of tensor factors from
 complete labelled observable-algebra families, uniqueness up to the stated
 coordinate symmetries, sector and multiplicity structure for a single
-algebra, and exact controls for information lost by forgetting the family.
-The bridge to Anamnesis identifies restriction of observable states with its
+algebra and the Hamiltonians that preserve it, exact controls for information
+lost by forgetting the family, and the impossibility of reading a family off
+one Hamiltonian covariantly. The bridge to Anamnesis identifies restriction of observable states with its
 actual marginal comparison and recovery theory.
 
 ## Built status
 
-The spatial structure of one observable algebra, the reconstruction of
-labelled tensor factors, and the bridge to Anamnesis are proved.
+The spatial structure of one observable algebra and its invariance under a
+flow, the reconstruction of labelled tensor factors, the covariance
+obstructions, and the bridge to Anamnesis are proved.
 
 `Merismos/Family.lean` defines the datum in finite matrix coordinates: an
 observable algebra is a `StarSubalgebra ℂ (Matrix n n ℂ)`, `commutant` and
@@ -139,6 +141,17 @@ Hermitian `H` where its value is such a family (`not_covariant`). A complete
 family whose other members are all `ℂ1` is fixed by every unitary
 (`conjAlg_eq_of_eq_bot`), so two nontrivial factors are needed.
 
+`Merismos/Selection/Family.lean` treats a tuple `Hs = (Hⱼ)` of matrices, moved
+by `U` to `(U Hⱼ U*)ⱼ`. The tuple has the same matrices in the frames `F` and
+`F W` exactly when `W` commutes with every `Hⱼ` (`frame_matrices_eq_iff`), for
+Hermitian members exactly when `W` lies in the joint commutant
+(`mem_jointCommutant`). A rule assigning labelled families to tuples, with
+value `a` at `Hs` and covariant under every unitary, exists exactly when every
+unitary commuting with all `Hⱼ` fixes `a` (`exists_covariant_rule_iff`); off
+the orbit of `Hs` it can return the scalar family. When the joint commutant is
+`ℂ1` every `a` qualifies; for one Hermitian member and a complete `a` with two
+factors of dimension at least two, none does.
+
 `Merismos/Bridge/` is the bridge for three ordered roles `A, B, C` of a
 complete family. A state on a star algebra is a normalized positive linear
 functional; restricting states on `a_AB = a 0 ∨ a 1` and `a_BC = a 1 ∨ a 2`
@@ -242,7 +255,12 @@ Theorem 1 in the covariance form of Soulas, Franzmann and Di Biagio
 (Proposition 2.10), proved here for every profile with two nontrivial factors,
 with an explicit witness in place of their torus-rank count. It does not
 cover rules that use more than `H`, such as a state, a family of couplings, or
-locality in given coordinates.
+locality in given coordinates. For a tuple of Hamiltonians the obstruction is
+exactly the unitaries of the joint commutant: a family can be the value of a
+covariant rule exactly when all of them fix it. When the joint commutant is
+`ℂ1` every family qualifies, so covariance then forbids nothing and selects
+nothing. Which commutants other than `ℂ1` admit a complete family is not
+classified here.
 
 **Coordinates versus parts.** Moving family, datum and state together by an
 ambient unitary changes no verdict: recovery, `Θ`, Markovness and

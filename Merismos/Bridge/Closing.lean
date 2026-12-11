@@ -1,4 +1,6 @@
-import Merismos.Bridge.Independence
+module
+
+public import Merismos.Bridge.Independence
 
 /-!
 # The closing recovery, Markov, entropy and channel results
@@ -19,6 +21,8 @@ the realization independence of `thetaFor`, `recoverFor`, `MarkovFor` and `cmiFo
 
 Normality is invariant under `X ↦ F_tri* X F_tri` (`isStarNormal_conjTranspose_mul_mul`).
 -/
+
+@[expose] public section
 
 namespace Merismos
 

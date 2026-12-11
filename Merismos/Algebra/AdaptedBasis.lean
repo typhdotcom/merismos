@@ -1,4 +1,6 @@
-import Merismos.Algebra.Invariant
+module
+
+public import Merismos.Algebra.Invariant
 
 /-!
 # An orthonormal basis adapted to an operator star algebra
@@ -14,6 +16,8 @@ on the `m j` members of class `j`, and every element of the commutant is block d
 `m j × m j` matrix acting on the member index alone. The repetition is the content of the
 intertwiners; the absence of cross-class components is Schur's lemma.
 -/
+
+@[expose] public section
 
 namespace Merismos.Operator
 

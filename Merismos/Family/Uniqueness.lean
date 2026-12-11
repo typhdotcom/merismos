@@ -1,5 +1,7 @@
-import Merismos.Algebra.Inner
-import Merismos.Family.Reconstruction
+module
+
+public import Merismos.Algebra.Inner
+public import Merismos.Family.Reconstruction
 
 /-!
 # Uniqueness of realizations and the reconstruction equivalence
@@ -20,6 +22,8 @@ Fix a positive profile `κ`. A unitary coordinate map `F : H → ⨂ᵢ Kᵢ` in
 * Covariance: ambient conjugation (`induced_comp_symm`), relabelling (`induced_relabelMap`), and
   permutations of equally dimensioned slots (`exists_perm_iff`, `permutes_localAlgebra_iff`).
 -/
+
+@[expose] public section
 
 namespace Merismos
 

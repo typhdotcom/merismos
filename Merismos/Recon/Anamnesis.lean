@@ -1,15 +1,17 @@
-import Amalgam.Core.Comparison
-import Anamnesis.Bridge
-import Anamnesis.Comparison
-import Anamnesis.Completion
-import Anamnesis.Extension
-import Anamnesis.Marginal
-import Anamnesis.Models.Bell
-import Anamnesis.Models.Cat
-import Anamnesis.Recovery
-import Anamnesis.State
-import Anamnesis.Transport.Reindex
-import Anamnesis.Transport.Unitary
+module
+
+public import Amalgam.Core.Comparison
+public import Anamnesis.Bridge
+public import Anamnesis.Comparison
+public import Anamnesis.Completion
+public import Anamnesis.Extension
+public import Anamnesis.Marginal
+public import Anamnesis.Models.Bell
+public import Anamnesis.Models.Cat
+public import Anamnesis.Recovery
+public import Anamnesis.State
+public import Anamnesis.Transport.Reindex
+public import Anamnesis.Transport.Unitary
 
 /-!
 # Reconnaissance of the pinned Anamnesis
@@ -19,6 +21,8 @@ consumes, at the generality the bridge needs. Compilation is evidence
 that the pinned revision exports these declarations in this form. `Anamnesis.Status` is not
 imported.
 -/
+
+@[expose] public section
 
 namespace Merismos.Recon
 

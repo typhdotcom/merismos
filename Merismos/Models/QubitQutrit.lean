@@ -1,4 +1,6 @@
-import Merismos.Models.Pair
+module
+
+public import Merismos.Models.Pair
 
 /-!
 # Control 1: a qubit and a qutrit
@@ -7,6 +9,8 @@ On `ℂ² ⊗ ℂ³`, `a₁ = M₂ ⊗ 1₃` and `a₂ = 1₂ ⊗ M₃` are comp
 commutants and factors. The two-factor coordinates realize them, and reconstruction returns
 exactly this presentation class.
 -/
+
+@[expose] public section
 
 namespace Merismos.Models
 

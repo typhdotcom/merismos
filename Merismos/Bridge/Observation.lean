@@ -1,5 +1,7 @@
-import Merismos.Bridge.Coordinates
-import Merismos.Bridge.State
+module
+
+public import Merismos.Bridge.Coordinates
+public import Merismos.Bridge.State
 
 /-!
 # Observation data and their density representatives
@@ -18,6 +20,8 @@ This gives `obsDatumEquiv r : ObsDatum a ≃ Anamnesis.Datum`. The representativ
 restricted global state are the actual marginals of `F_tri ρ F_tri*`
 (`obsDatumEquiv_compareObs`), so the completion fibers correspond (`completionEquiv`).
 -/
+
+@[expose] public section
 
 namespace Merismos
 

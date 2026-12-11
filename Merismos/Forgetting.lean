@@ -1,4 +1,6 @@
-import Merismos.Models.Cnot
+module
+
+public import Merismos.Models.Cnot
 
 /-!
 # Forgetting the access structure
@@ -10,6 +12,8 @@ CNOT conjugation transported to those coordinates moves `a` even modulo label ex
 `End(H)` is fixed by every ambient conjugation, no choice of such a family from the full algebra
 alone is equivariant.
 -/
+
+@[expose] public section
 
 namespace Merismos
 

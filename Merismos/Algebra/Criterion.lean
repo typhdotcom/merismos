@@ -1,5 +1,7 @@
-import Mathlib.Algebra.Central.Matrix
-import Merismos.Algebra.NormalForm
+module
+
+public import Mathlib.Algebra.Central.Matrix
+public import Merismos.Algebra.NormalForm
 
 /-!
 # The exact center criterion
@@ -9,6 +11,8 @@ double commutation: the commutant of `D ⊔ D'` is `D' ⊓ D'' = Z(D)`. When the
 the normal form has one sector, which gives the bipartite form `V D V* = 1 ⊗ M_d`,
 `V D' V* = M_m ⊗ 1` on `Fin m × Fin d`.
 -/
+
+@[expose] public section
 
 namespace Merismos
 

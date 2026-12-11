@@ -1,6 +1,8 @@
-import Mathlib.Basic.Complex.Basic
-import Mathlib.LinearAlgebra.DFinsupp
-import Mathlib.RingTheory.PiTensorProduct
+module
+
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.DFinsupp
+public import Mathlib.RingTheory.PiTensorProduct
 
 /-!
 # The componentwise star on a finite tensor product of star algebras
@@ -11,6 +13,8 @@ For complex star algebras `A i`, the involution of `⨂[ℂ] i, A i` is
 `ConjModule`, the same additive group with scalars acting through conjugation; `star` is its
 lift. The involution and anti-multiplicativity are checked on elementary tensors, which span.
 -/
+
+@[expose] public section
 
 namespace Merismos
 
@@ -44,7 +48,7 @@ variable {ι : Type*} {A : ι → Type*} [∀ i, Ring (A i)] [∀ i, Algebra ℂ
   [∀ i, StarRing (A i)] [∀ i, StarModule ℂ (A i)]
 
 /-- `(xᵢ) ↦ ⨂ₜ i, star (x i)`, complex multilinear into the conjugate module. -/
-noncomputable def starMultilinear : MultilinearMap ℂ A (ConjModule (⨂[ℂ] i, A i)) where
+noncomputable def starMultilinear : (∀ i, A i) →ₘₗ[ℂ] ConjModule (⨂[ℂ] i, A i) where
   toFun x := toConj (tprod ℂ fun i => star (x i))
   map_update_add' x i a b := by
     rw [← map_add]

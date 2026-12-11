@@ -1,8 +1,10 @@
-import Mathlib.Algebra.Star.Subalgebra
-import Mathlib.Basic.Complex.Basic
-import Mathlib.Data.Fintype.Pi
-import Mathlib.Data.Matrix.Basic
-import Mathlib.LinearAlgebra.Matrix.ConjTranspose
+module
+
+public import Mathlib.Algebra.Star.Subalgebra
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.Data.Fintype.Pi
+public import Mathlib.Data.Matrix.Basic
+public import Mathlib.LinearAlgebra.Matrix.ConjTranspose
 
 /-!
 # The algebra datum and its realizations
@@ -20,6 +22,8 @@ coordinates, and the equality of each transported member with the full local
 factor algebra. Nothing here asserts that a realization exists or is unique; those
 are proved in `Merismos/Family/`.
 -/
+
+@[expose] public section
 
 namespace Merismos
 

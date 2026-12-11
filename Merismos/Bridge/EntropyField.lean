@@ -1,8 +1,10 @@
-import Descent.Geometry.Chambers
-import Descent.Realization.Envelope
-import Descent.Realization.Realizable
-import Merismos.Algebra.Inner
-import Merismos.Bridge.Closing
+module
+
+public import Descent.Geometry.Chambers
+public import Descent.Realization.Envelope
+public import Descent.Realization.Realizable
+public import Merismos.Algebra.Inner
+public import Merismos.Bridge.Closing
 
 /-!
 # Entropy as a defect field
@@ -32,6 +34,8 @@ A field that decreases along some `s ≤ t` is not the log-partition of a finite
 and not the logarithm of a positive monotone valuation (`not_realizable_of_lt`,
 `not_logField_of_lt`); control 5 shows the entropy field does decrease.
 -/
+
+@[expose] public section
 
 namespace Merismos
 

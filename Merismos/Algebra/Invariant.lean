@@ -1,6 +1,8 @@
-import Mathlib.Analysis.Complex.Polynomial.Basic
-import Mathlib.Analysis.InnerProductSpace.Adjoint
-import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
+module
+
+public import Mathlib.Analysis.Complex.Polynomial.Basic
+public import Mathlib.Analysis.InnerProductSpace.Adjoint
+public import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
 
 /-!
 # Invariant subspaces of an operator star algebra
@@ -16,6 +18,8 @@ commutant that maps an irreducible subspace into itself is scalar on it, and an 
 commutant that is nonzero from one irreducible subspace to another yields a partial isometry
 in the commutant between them.
 -/
+
+@[expose] public section
 
 namespace Merismos.Operator
 

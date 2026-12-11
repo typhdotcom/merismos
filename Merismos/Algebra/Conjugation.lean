@@ -1,4 +1,6 @@
-import Merismos.Algebra.Criterion
+module
+
+public import Merismos.Algebra.Criterion
 
 /-!
 # Conjugation by rectangular unitaries
@@ -8,6 +10,8 @@ A unitary `F : Matrix m n ℂ` from `n`-coordinates to `m`-coordinates, with `F�
 `conjBy F`; on embedded algebras it is the order isomorphism `conjAlg F`, which commutes with
 commutants and preserves dimensions. The commutant also turns joins into meets.
 -/
+
+@[expose] public section
 
 namespace Merismos
 
@@ -90,12 +94,12 @@ def ofEquiv (e : n ≃ m) : UnitaryMap m n where
   val := (1 : Matrix n n ℂ).submatrix e.symm id
   star_mul_self := by
     ext x y
-    simp only [Matrix.mul_apply, conjTranspose_apply, submatrix_apply, id_eq, one_apply]
+    simp only [Matrix.mul_apply, conjTranspose_apply, submatrix_apply, id_eq, Matrix.one_apply]
     rw [← e.sum_comp]
     simp [eq_comm]
   mul_star_self := by
     ext x y
-    simp [Matrix.mul_apply, one_apply]
+    simp [Matrix.mul_apply, Matrix.one_apply]
 
 /-- The Kronecker product of two unitary maps. -/
 def kronecker {m' n' : Type} [Fintype m'] [Fintype n'] [DecidableEq m'] [DecidableEq n']
@@ -122,17 +126,18 @@ theorem comp_assoc {k : Type} [Fintype k] [DecidableEq k] (H : UnitaryMap k l)
 theorem ofEquiv_mul {k : Type} (e : n ≃ m) (M : Matrix n k ℂ) :
     (ofEquiv e).val * M = M.submatrix e.symm id := by
   ext x y
-  simp [ofEquiv, Matrix.mul_apply, one_apply]
+  simp [ofEquiv, Matrix.mul_apply, Matrix.one_apply]
 
 theorem ofEquiv_conj (e : n ≃ m) (X : Matrix n n ℂ) :
     (ofEquiv e).val * X * (ofEquiv e).valᴴ = X.submatrix e.symm e.symm := by
   ext x y
-  simp [ofEquiv, Matrix.mul_apply, one_apply]
+  simp [ofEquiv, Matrix.mul_apply, Matrix.one_apply]
 
 theorem ofEquiv_conj_symm (e : n ≃ m) (Y : Matrix m m ℂ) :
     (ofEquiv e).valᴴ * Y * (ofEquiv e).val = Y.submatrix e e := by
   ext x y
-  simp only [ofEquiv, Matrix.mul_apply, conjTranspose_apply, submatrix_apply, id_eq, one_apply]
+  simp only [ofEquiv, Matrix.mul_apply, conjTranspose_apply, submatrix_apply, id_eq,
+    Matrix.one_apply]
   simp_rw [← e.sum_comp]
   simp
 

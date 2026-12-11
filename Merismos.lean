@@ -1,40 +1,42 @@
-import Merismos.Algebra.AdaptedBasis
-import Merismos.Algebra.Blocks
-import Merismos.Algebra.Complement
-import Merismos.Algebra.Conjugation
-import Merismos.Algebra.Criterion
-import Merismos.Algebra.DoubleCommutant
-import Merismos.Algebra.Evolution
-import Merismos.Algebra.Factor
-import Merismos.Algebra.Inner
-import Merismos.Algebra.Invariance
-import Merismos.Algebra.Invariant
-import Merismos.Algebra.NormalForm
-import Merismos.Bridge.Closing
-import Merismos.Bridge.Coordinates
-import Merismos.Bridge.Covariance
-import Merismos.Bridge.EntropyField
-import Merismos.Bridge.Independence
-import Merismos.Bridge.Observation
-import Merismos.Bridge.State
-import Merismos.Family
-import Merismos.Family.Coordinates
-import Merismos.Family.Multiplication
-import Merismos.Family.RankOne
-import Merismos.Family.Reconstruction
-import Merismos.Family.TensorStar
-import Merismos.Family.Uniqueness
-import Merismos.Forgetting
-import Merismos.Models.BlockPair
-import Merismos.Models.Boundary
-import Merismos.Models.Cnot
-import Merismos.Models.Ghz
-import Merismos.Models.Multiplicity
-import Merismos.Models.Pair
-import Merismos.Models.QubitQutrit
-import Merismos.Models.ThreeQubit
-import Merismos.Recon.Anamnesis
-import Merismos.Recon.Mathlib
-import Merismos.Selection.Family
-import Merismos.Selection.Hamiltonian
-import Merismos.Status
+module
+
+public import Merismos.Algebra.AdaptedBasis
+public import Merismos.Algebra.Blocks
+public import Merismos.Algebra.Complement
+public import Merismos.Algebra.Conjugation
+public import Merismos.Algebra.Criterion
+public import Merismos.Algebra.DoubleCommutant
+public import Merismos.Algebra.Evolution
+public import Merismos.Algebra.Factor
+public import Merismos.Algebra.Inner
+public import Merismos.Algebra.Invariance
+public import Merismos.Algebra.Invariant
+public import Merismos.Algebra.NormalForm
+public import Merismos.Bridge.Closing
+public import Merismos.Bridge.Coordinates
+public import Merismos.Bridge.Covariance
+public import Merismos.Bridge.EntropyField
+public import Merismos.Bridge.Independence
+public import Merismos.Bridge.Observation
+public import Merismos.Bridge.State
+public import Merismos.Family
+public import Merismos.Family.Coordinates
+public import Merismos.Family.Multiplication
+public import Merismos.Family.RankOne
+public import Merismos.Family.Reconstruction
+public import Merismos.Family.TensorStar
+public import Merismos.Family.Uniqueness
+public import Merismos.Forgetting
+public import Merismos.Models.BlockPair
+public import Merismos.Models.Boundary
+public import Merismos.Models.Cnot
+public import Merismos.Models.Ghz
+public import Merismos.Models.Multiplicity
+public import Merismos.Models.Pair
+public import Merismos.Models.QubitQutrit
+public import Merismos.Models.ThreeQubit
+public import Merismos.Recon.Anamnesis
+public import Merismos.Recon.Mathlib
+public import Merismos.Selection.Family
+public import Merismos.Selection.Hamiltonian
+public import Merismos.Status

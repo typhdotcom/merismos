@@ -1,4 +1,6 @@
-import Merismos.Family.Coordinates
+module
+
+public import Merismos.Family.Coordinates
 
 /-!
 # Reconstruction
@@ -18,6 +20,8 @@ A labelled family is complete exactly when it has a realization.
 * `Realization.finrank_member`, `Realization.card_eq_prod`: dimensions are determined label by
   label.
 -/
+
+@[expose] public section
 
 namespace Merismos
 

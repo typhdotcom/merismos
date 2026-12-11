@@ -1,6 +1,8 @@
-import Merismos.Algebra.AdaptedBasis
-import Merismos.Algebra.Blocks
-import Merismos.Algebra.DoubleCommutant
+module
+
+public import Merismos.Algebra.AdaptedBasis
+public import Merismos.Algebra.Blocks
+public import Merismos.Algebra.DoubleCommutant
 
 /-!
 # The spatial normal form
@@ -22,6 +24,8 @@ The construction reads `V` off an orthonormal basis adapted to `D` acting on
 inclusions; the double commutant theorem and the commutation of the two block algebras turn
 them into equalities.
 -/
+
+@[expose] public section
 
 namespace Merismos
 
@@ -311,7 +315,7 @@ theorem basisMatrix_mul_conjTranspose (b : OrthonormalBasis ι ℂ (EuclideanSpa
   have := basisMatrix_conj b 1 k l
   rw [Matrix.mul_one] at this
   rw [this, map_one, one_apply_eq_self, orthonormal_iff_ite.1 b.orthonormal,
-    one_apply]
+    Matrix.one_apply]
 
 omit [DecidableEq ι] in
 theorem conjTranspose_mul_basisMatrix (b : OrthonormalBasis ι ℂ (EuclideanSpace ℂ n)) :
@@ -320,7 +324,7 @@ theorem conjTranspose_mul_basisMatrix (b : OrthonormalBasis ι ℂ (EuclideanSpa
   have := b.sum_inner_mul_inner (EuclideanSpace.single i 1) (EuclideanSpace.single i' 1)
   simp only [EuclideanSpace.inner_single_left, EuclideanSpace.inner_single_right, map_one,
     one_mul, PiLp.single_apply] at this
-  rw [Matrix.mul_apply, one_apply]
+  rw [Matrix.mul_apply, Matrix.one_apply]
   simp only [basisMatrix, conjTranspose_apply, of_apply, star_star]
   have h' : ∑ x, (b x).ofLp i * star ((b x).ofLp i') = if i = i' then 1 else 0 := by
     rw [show (fun x => (b x).ofLp i * star ((b x).ofLp i')) =

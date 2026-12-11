@@ -1,4 +1,6 @@
-import Merismos.Family.Coordinates
+module
+
+public import Merismos.Family.Coordinates
 
 /-!
 # Rank-one perturbations of local unitaries
@@ -14,6 +16,8 @@ at `i₀` and elsewhere, has equal entries along parallel edges, and satisfies a
 on its diagonal (`eq_zero_of_embedAt_sub_tensorMatrix_eq_vecMulVec`); on a rank-one matrix
 `w vᵀ` with `w x ≠ 0` these force `v = 0` at every point.
 -/
+
+@[expose] public section
 
 namespace Merismos
 

@@ -1,14 +1,16 @@
-import Merismos.Algebra.Evolution
-import Merismos.Bridge.Covariance
-import Merismos.Bridge.EntropyField
-import Merismos.Forgetting
-import Merismos.Models.Ghz
-import Merismos.Family.Multiplication
-import Merismos.Models.BlockPair
-import Merismos.Models.Boundary
-import Merismos.Models.Multiplicity
-import Merismos.Models.QubitQutrit
-import Merismos.Selection.Family
+module
+
+public import Merismos.Algebra.Evolution
+public import Merismos.Bridge.Covariance
+public import Merismos.Bridge.EntropyField
+public import Merismos.Forgetting
+public import Merismos.Models.Ghz
+public import Merismos.Family.Multiplication
+public import Merismos.Models.BlockPair
+public import Merismos.Models.Boundary
+public import Merismos.Models.Multiplicity
+public import Merismos.Models.QubitQutrit
+public import Merismos.Selection.Family
 
 /-!
 # Status manifest
@@ -23,6 +25,8 @@ field, and control 5. Renaming, weakening or deleting a result breaks the build.
 
 No library module imports this file; only the root `Merismos` aggregator does.
 -/
+
+@[expose] public section
 
 namespace Merismos.Status
 

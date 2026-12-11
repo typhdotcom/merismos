@@ -20,12 +20,12 @@ autoImplicit = false
 [[require]]
 name = "anamnesis"
 git = "https://git.typh.com/typh/anamnesis.git"
-rev = "f73e1adcdd4b76b64809df47d54b38dc115d18dd"
+rev = "2c11d7700fbc4ec55f2b6e7b1527298439ec1cb7"
 
 [[require]]
 name = "descent"
 git = "https://git.typh.com/typh/descent.git"
-rev = "4f676a0109d3a89f431eb6632fc5b8586c0713ae"
+rev = "e2fa30fffa745e1bd88616eeeac9ef9110f00feb"
 
 [[lean_lib]]
 name = "Merismos"

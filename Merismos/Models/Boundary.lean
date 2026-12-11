@@ -1,4 +1,6 @@
-import Merismos.Models.Cnot
+module
+
+public import Merismos.Models.Cnot
 
 /-!
 # Boundary cases
@@ -14,6 +16,8 @@ import Merismos.Models.Cnot
 * With no labels, `F = 1` and `G = -1` on `ℂ¹` induce the same empty family, but no tensor product
   of local unitaries relates them: uniqueness needs nonempty labels.
 -/
+
+@[expose] public section
 
 namespace Merismos.Models
 

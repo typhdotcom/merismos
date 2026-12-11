@@ -1,5 +1,7 @@
-import Mathlib.Basic.Complex.Basic
-import Mathlib.LinearAlgebra.Matrix.Rank
+module
+
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Matrix.Rank
 
 /-!
 # Block coordinates
@@ -10,6 +12,8 @@ The coordinate side of the spatial normal form, on the block index `Σ j, Fin (m
 commute, their intersection consists of the independent scalars on the sectors, and each is the
 image of an injective linear map, which gives their dimensions.
 -/
+
+@[expose] public section
 
 namespace Merismos
 

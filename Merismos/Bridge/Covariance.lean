@@ -1,4 +1,6 @@
-import Merismos.Bridge.Independence
+module
+
+public import Merismos.Bridge.Independence
 
 /-!
 # Ambient covariance and the ordered-role transport
@@ -17,6 +19,8 @@ fixed while changing the family (control 5) is a different operation.
 role assignment. It is a different observation question when `σ` moves the overlap role, and no
 invariance of Markovness under it is asserted.
 -/
+
+@[expose] public section
 
 namespace Merismos
 

@@ -1,4 +1,6 @@
-import Merismos.Models.Cnot
+module
+
+public import Merismos.Models.Cnot
 
 /-!
 # Control 4: multiplicity does not supply finer access
@@ -9,6 +11,8 @@ Every `1 ⊗ V` fixes `D` pointwise. Refining the multiplicity space by the stan
 CNOT-conjugated qubit pairs gives two complete three-label families that share the member `D`
 and differ.
 -/
+
+@[expose] public section
 
 namespace Merismos.Models
 

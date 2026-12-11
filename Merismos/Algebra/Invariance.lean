@@ -1,6 +1,8 @@
-import Merismos.Algebra.Factor
-import Merismos.Algebra.NormalForm
-import Mathlib.LinearAlgebra.Matrix.Hermitian
+module
+
+public import Merismos.Algebra.Factor
+public import Merismos.Algebra.NormalForm
+public import Mathlib.LinearAlgebra.Matrix.Hermitian
 
 /-!
 # Algebras invariant under a commutator
@@ -17,6 +19,8 @@ the part of `D` commuting with `A`; in normal form, with `V A V* = ⨁ⱼ 1 ⊗ 
 `⨁ⱼ 1 ⊗ {aⱼ}'` (`SpatialNormalForm.mem_conserved_iff`). It is all of `D` exactly when `H ∈ D'`,
 exactly when every `aⱼ` is a scalar.
 -/
+
+@[expose] public section
 
 namespace Merismos
 
@@ -42,10 +46,10 @@ theorem exists_eq_add_of_commutator_mem_kroneckerRight [Nonempty L] [Nonempty K]
   ext ⟨a, r⟩ ⟨b, s⟩
   have e1 := congrFun (congrFun (hY' (single s r₀ 1)) (a, r)) (b, r₀)
   have e2 := congrFun (congrFun (hY' (single s r₀ 1)) (a₀, r)) (a₀, r₀)
-  simp only [Matrix.sub_apply, Matrix.mul_apply, kronecker_apply, single_apply, one_apply,
+  simp only [Matrix.sub_apply, Matrix.mul_apply, kronecker_apply, single_apply, Matrix.one_apply,
     Fintype.sum_prod_type] at e1 e2
   simp [ite_and, Finset.sum_ite_eq, Finset.sum_ite_eq'] at e1 e2
-  simp only [Matrix.add_apply, kronecker_apply, one_apply, of_apply]
+  simp only [Matrix.add_apply, kronecker_apply, Matrix.one_apply, of_apply]
   by_cases hab : a = b <;> by_cases hrs : r = s
   · subst hab hrs; simp at e1 e2 ⊢; linear_combination e1 - e2
   · subst hab; simp [hrs, Ne.symm hrs] at e1 e2 ⊢; linear_combination e1 - e2

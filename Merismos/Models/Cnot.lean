@@ -1,4 +1,6 @@
-import Merismos.Models.Pair
+module
+
+public import Merismos.Models.Pair
 
 /-!
 # Control 2: the full algebra forgets the split
@@ -7,6 +9,8 @@ On `ℂ² ⊗ ℂ²`, the standard pair and its conjugate by controlled-NOT are 
 generate `M₄`, and differ even after exchanging labels: `X ⊗ X` lies in the first conjugated
 member and in neither standard member.
 -/
+
+@[expose] public section
 
 namespace Merismos.Models
 
@@ -53,14 +57,14 @@ theorem cnot_conj_X : cnot.val * (pauliX ⊗ₖ 1) * cnot.valᴴ = pauliX ⊗ₖ
   rw [cnot_conj]
   ext ⟨a, b⟩ ⟨c, d⟩
   fin_cases a <;> fin_cases b <;> fin_cases c <;> fin_cases d <;>
-    simp [cnotEquiv, pauliX, kroneckerMap_apply, one_apply]
+    simp [cnotEquiv, pauliX, kroneckerMap_apply]
 
 /-- `C (1 ⊗ Z) C* = Z ⊗ Z`. -/
 theorem cnot_conj_Z : cnot.val * (1 ⊗ₖ pauliZ) * cnot.valᴴ = pauliZ ⊗ₖ pauliZ := by
   rw [cnot_conj]
   ext ⟨a, b⟩ ⟨c, d⟩
   fin_cases a <;> fin_cases b <;> fin_cases c <;> fin_cases d <;>
-    simp [cnotEquiv, pauliZ, kroneckerMap_apply, one_apply]
+    simp [cnotEquiv, pauliZ, kroneckerMap_apply]
 
 /-- The conjugated pair `bᵢ = C aᵢ C*`. -/
 def cnotPair : Family (Fin 2) (Fin 2 × Fin 2) :=

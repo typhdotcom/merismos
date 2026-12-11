@@ -1,4 +1,6 @@
-import Merismos.Algebra.Complement
+module
+
+public import Merismos.Algebra.Complement
 
 /-!
 # Product coordinates
@@ -14,6 +16,8 @@ The coordinate transports used by reconstruction and covariance are tensor-produ
 peeling the label `none` off `Option α`, relabelling along `σ : I' ≃ I` through
 `(Equiv.piCongrLeft κ σ).symm`, and matching profiles through `Equiv.piCongrRight`.
 -/
+
+@[expose] public section
 
 namespace Merismos
 
@@ -44,7 +48,7 @@ theorem tensorMatrix_mul (M N : ∀ i, Matrix (κ i) (κ i) ℂ) :
 omit [DecidableEq I] [∀ i, Fintype (κ i)] in
 theorem tensorMatrix_one : tensorMatrix (1 : ∀ i, Matrix (κ i) (κ i) ℂ) = 1 := by
   ext x y
-  simp only [tensorMatrix_apply, Pi.one_apply, one_apply, Fintype.prod_boole, funext_iff]
+  simp only [tensorMatrix_apply, Pi.one_apply, Matrix.one_apply, Fintype.prod_boole, funext_iff]
 
 omit [DecidableEq I] [∀ i, Fintype (κ i)] [∀ i, DecidableEq (κ i)] in
 theorem conjTranspose_tensorMatrix (M : ∀ i, Matrix (κ i) (κ i) ℂ) :
@@ -74,7 +78,7 @@ theorem embedAt_eq_tensorMatrix (i : I) (Y : Matrix (κ i) (κ i) ℂ) :
   ext x y
   have h : ∀ j ∈ ({i}ᶜ : Finset I),
       update (1 : ∀ j, Matrix (κ j) (κ j) ℂ) i Y j (x j) (y j) = if x j = y j then 1 else 0 :=
-    fun j hj => by rw [update_of_ne (by simpa using hj), Pi.one_apply, one_apply]
+    fun j hj => by rw [update_of_ne (by simpa using hj), Pi.one_apply, Matrix.one_apply]
   rw [tensorMatrix_apply, Fintype.prod_eq_mul_prod_compl i, Finset.prod_congr rfl h,
     Finset.prod_boole]
   simp only [update_self, embedAt, of_apply, Finset.mem_compl, Finset.mem_singleton]

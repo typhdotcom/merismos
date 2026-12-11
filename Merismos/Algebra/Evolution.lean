@@ -1,8 +1,10 @@
-import Merismos.Algebra.Invariance
-import Mathlib.Analysis.Normed.Algebra.MatrixExponential
-import Mathlib.Analysis.SpecialFunctions.Exponential
-import Mathlib.Analysis.Calculus.Deriv.Slope
-import Mathlib.Topology.Algebra.Module.FiniteDimension
+module
+
+public import Merismos.Algebra.Invariance
+public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
+public import Mathlib.Analysis.SpecialFunctions.Exponential
+public import Mathlib.Analysis.Calculus.Deriv.Slope
+public import Mathlib.Topology.Algebra.Module.FiniteDimension
 
 /-!
 # Invariance under the flow
@@ -13,6 +15,8 @@ A finite-dimensional star subalgebra is closed, hence closed under `exp`. For an
 `K = A + B` with `A ∈ D`, `B ∈ D'` and `exp (t K) = exp (t A) exp (t B)`. With `K = i H`, the
 unitary flow of `H` preserves `D` exactly when `H ∈ D + D'` (`evolution_invariant_iff`).
 -/
+
+@[expose] public section
 
 namespace Merismos
 

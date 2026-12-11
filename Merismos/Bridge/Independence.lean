@@ -1,5 +1,7 @@
-import Merismos.Bridge.Observation
-import Merismos.Family.Uniqueness
+module
+
+public import Merismos.Bridge.Observation
+public import Merismos.Family.Uniqueness
 
 /-!
 # Recovery and Markovness descend to the embedded family
@@ -19,6 +21,8 @@ unitaries (uniqueness after profile matching). In right-associated coordinates t
 of the realization, for every datum and without normality. The family-level `thetaFor`,
 `recoverFor`, `MarkovFor` and `cmiFor` use a chosen realization and agree with every one.
 -/
+
+@[expose] public section
 
 namespace Merismos
 
@@ -158,7 +162,7 @@ theorem UnitaryMap.ofEquiv_comp_ofEquiv {p q s : Type} [Fintype p] [DecidableEq 
     [DecidableEq q] [Fintype s] [DecidableEq s] (e₁ : p ≃ q) (e₂ : q ≃ s) :
     (UnitaryMap.ofEquiv e₂).comp (UnitaryMap.ofEquiv e₁) = UnitaryMap.ofEquiv (e₁.trans e₂) := by
   ext x y
-  simp [UnitaryMap.comp_val, UnitaryMap.ofEquiv, one_apply, Equiv.symm_apply_eq]
+  simp [UnitaryMap.comp_val, UnitaryMap.ofEquiv, Matrix.one_apply, Equiv.symm_apply_eq]
 
 theorem UnitaryMap.ofEquiv_refl {p : Type} [Fintype p] [DecidableEq p] :
     UnitaryMap.ofEquiv (Equiv.refl p) = UnitaryMap.id p := by

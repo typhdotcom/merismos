@@ -1,7 +1,9 @@
-import Merismos.Family.RankOne
-import Merismos.Family.Uniqueness
-import Mathlib.Analysis.Matrix.Spectrum
-import Mathlib.RingTheory.RootsOfUnity.Complex
+module
+
+public import Merismos.Family.RankOne
+public import Merismos.Family.Uniqueness
+public import Mathlib.Analysis.Matrix.Spectrum
+public import Mathlib.RingTheory.RootsOfUnity.Complex
 
 /-!
 # No covariant choice of parts from one Hamiltonian
@@ -21,6 +23,8 @@ a nonzero rank-one matrix, which no local unitary is (`tensorUnitary_ne_one_add_
 The hypothesis is sharp: a complete family whose members other than one are the scalars is fixed
 by every unitary (`conjAlg_eq_of_eq_bot`).
 -/
+
+@[expose] public section
 
 namespace Merismos
 

@@ -1,4 +1,6 @@
-import Merismos.Algebra.Criterion
+module
+
+public import Merismos.Algebra.Criterion
 
 /-!
 # Control 3: the block pair `M₂ ⊕ M₂` on `ℂ⁴`
@@ -14,6 +16,8 @@ an instance of the general `SpatialNormalForm`; every other normal form matches 
 The multiplication map `D ⊗ D' → M₄`, `X ⊗ Y ↦ X Y`, has the nonzero tensor `P ⊗ Q` of the two
 sector projections in its kernel, so it is not injective even though `D` and `D'` commute.
 -/
+
+@[expose] public section
 
 namespace Merismos.Models
 
@@ -158,7 +162,7 @@ def coordV : Matrix (Σ _ : Fin 2, Fin 1 × Fin 2) (Fin 4) ℂ :=
 theorem coordV_conj (X : Matrix (Fin 4) (Fin 4) ℂ) :
     coordV * X * coordVᴴ = X.submatrix coordEquiv coordEquiv := by
   ext k l
-  simp [coordV, Matrix.mul_apply, one_apply]
+  simp [coordV, Matrix.mul_apply, Matrix.one_apply]
 
 theorem coordV_star_mul_self : coordVᴴ * coordV = 1 := by
   rw [coordV, conjTranspose_submatrix, conjTranspose_one,
@@ -280,7 +284,7 @@ theorem Q_mem_commutant : Q ∈ commutant blockPair := mem_commutant_blockPair.2
 
 theorem Q_eq_one_sub_P : Q = 1 - P := by
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [P, Q, pairScalars, blk, one_apply]
+  fin_cases i <;> fin_cases j <;> simp [P, Q, pairScalars, blk]
 
 theorem P_mul_Q : P * Q = 0 := by
   rw [P, Q, pairScalars, pairScalars, diagonal_mul_diagonal]

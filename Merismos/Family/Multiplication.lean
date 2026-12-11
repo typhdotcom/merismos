@@ -1,7 +1,9 @@
-import Mathlib.LinearAlgebra.PiTensorProduct.Basis
-import Mathlib.LinearAlgebra.PiTensorProduct.Finite
-import Merismos.Family.Reconstruction
-import Merismos.Family.TensorStar
+module
+
+public import Mathlib.LinearAlgebra.PiTensorProduct.Basis
+public import Mathlib.LinearAlgebra.PiTensorProduct.Finite
+public import Merismos.Family.Reconstruction
+public import Merismos.Family.TensorStar
 
 /-!
 # The multiplication star-isomorphism
@@ -12,6 +14,8 @@ pairwise commutation) is multilinear, unital and multiplicative, so it lifts to 
 of `TensorStar`. Its range is a star subalgebra containing every member, so generation makes it
 surjective, and the dimensions `∏ᵢ dᵢ² = (card n)²` of a realization make it injective.
 -/
+
+@[expose] public section
 
 namespace Merismos
 
@@ -48,7 +52,7 @@ theorem noncommProd_update_eq [DecidableEq I] (h : a.Commuting) (s : Finset I) (
     _
 
 /-- The unordered product of one element from each member of a commuting family. -/
-noncomputable def prodMap (h : a.Commuting) : MultilinearMap ℂ (fun i => a i) (Matrix n n ℂ) where
+noncomputable def prodMap (h : a.Commuting) : (∀ i, a i) →ₘₗ[ℂ] Matrix n n ℂ where
   toFun X := Finset.univ.noncommProd (fun i => (X i : Matrix n n ℂ)) (h.pairwise X _)
   map_update_add' X i x y := by
     change Finset.univ.noncommProd (fun j => (update X i (x + y) j : Matrix n n ℂ)) _ =
@@ -128,13 +132,23 @@ theorem finrank_piTensorProduct_members :
 /-- Injectivity, by dimension: `dim ⨂ᵢ a(i) = ∏ᵢ dᵢ² = (dim H)²`. -/
 theorem mulHom_injective [Nonempty n] (h : a.IsComplete) : Injective (mulHom h.1) := by
   have r := Realization.ofComplete h
-  have hdim : finrank ℂ (⨂[ℂ] i, a i) = finrank ℂ (Matrix n n ℂ) := by
-    rw [finrank_piTensorProduct_members, finrank_matrix, finrank_self, mul_one,
+  let b := Basis.piTensorProduct fun i => Module.finBasis ℂ (a i)
+  have hf : ⇑(PiTensorProduct.lift (prodMap h.1)) = ⇑(mulHom h.1) := by
+    funext t
+    induction t using PiTensorProduct.induction_on with
+    | smul_tprod c x => simp [mulHom, PiTensorProduct.lift.tprod]
+    | add s t hs ht => simp [map_add, hs, ht]
+  let g := (PiTensorProduct.lift (prodMap h.1)).comp b.equivFun.symm.toLinearMap
+  have hdim : finrank ℂ ((∀ i, Fin (finrank ℂ (a i))) → ℂ) = finrank ℂ (Matrix n n ℂ) := by
+    rw [Module.finrank_pi, Fintype.card_pi, finrank_matrix, finrank_self, mul_one,
       r.card_eq_prod, ← Finset.prod_mul_distrib]
-    exact Finset.prod_congr rfl fun i _ => by rw [r.finrank_member, sq]
-  exact (LinearMap.injective_iff_surjective_of_finrank_eq_finrank (K := ℂ)
-    (V := ⨂[ℂ] i, a i) (V₂ := Matrix n n ℂ) hdim (f := (mulHom h.1).toLinearMap)).2
-    (mulHom_surjective h)
+    exact Finset.prod_congr rfl fun i _ => by rw [Fintype.card_fin, r.finrank_member, sq]
+  have hgsurj : Surjective g := (hf ▸ mulHom_surjective h).comp b.equivFun.symm.surjective
+  have hginj : Injective g :=
+    (LinearMap.injective_iff_surjective_of_finrank_eq_finrank hdim (f := g)).2 hgsurj
+  rw [← hf]
+  intro x y hxy
+  exact b.equivFun.injective (hginj (by simpa [g] using hxy))
 
 /-- **The multiplication star-isomorphism** `⨂ᵢ a(i) ≃⋆ₐ[ℂ] End(H)` of a complete family. -/
 noncomputable def mulEquiv [Nonempty n] (h : a.IsComplete) : (⨂[ℂ] i, a i) ≃⋆ₐ[ℂ] Matrix n n ℂ :=

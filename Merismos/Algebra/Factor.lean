@@ -1,5 +1,7 @@
-import Merismos.Algebra.Blocks
-import Merismos.Algebra.DoubleCommutant
+module
+
+public import Merismos.Algebra.Blocks
+public import Merismos.Algebra.DoubleCommutant
 
 /-!
 # Bipartite factor algebras
@@ -9,6 +11,8 @@ subalgebras, each is the commutant of the other, and their intersection is the s
 are the factor and commutant laws used by the bipartite splitting; the hypotheses are
 only finiteness of the index types and, for the scalar intersection, their nonemptiness.
 -/
+
+@[expose] public section
 
 namespace Merismos
 
@@ -82,9 +86,9 @@ theorem commutant_kroneckerLeft : commutant (kroneckerLeft L K) = kroneckerRight
     refine ⟨Matrix.of fun k l => X (a₀, k) (a₀, l), ?_⟩
     ext ⟨b, k⟩ ⟨b', l⟩
     have h := congrFun (congrFun (hX _ ⟨Matrix.single a₀ b 1, rfl⟩) (a₀, k)) (b', l)
-    simp only [Matrix.mul_apply, kronecker_apply, Matrix.single_apply, one_apply,
+    simp only [Matrix.mul_apply, kronecker_apply, Matrix.single_apply, Matrix.one_apply,
       Fintype.sum_prod_type] at h
-    simp only [kronecker_apply, one_apply, of_apply]
+    simp only [kronecker_apply, Matrix.one_apply, of_apply]
     have h' : X (b, k) (b', l) = if b = b' then X (a₀, k) (a₀, l) else 0 := by
       simpa [Finset.sum_ite_eq, Finset.sum_ite_eq', ite_and] using h
     rw [h']
@@ -115,7 +119,7 @@ theorem kroneckerLeft_inf_kroneckerRight [Nonempty L] [Nonempty K] :
     rw [h1, ← h2, mul_comm]
   ext ⟨a, k⟩ ⟨b, l⟩
   rw [Matrix.smul_apply, kroneckerMap_apply, hYs a b, smul_eq_mul]
-  by_cases h : a = b <;> by_cases h' : k = l <;> simp [h, h', one_apply]
+  by_cases h : a = b <;> by_cases h' : k = l <;> simp [h, h', Matrix.one_apply]
 
 /-- The center of `M_L ⊗ 1` is the scalars. -/
 theorem center_kroneckerLeft [Nonempty L] [Nonempty K] : center (kroneckerLeft L K) = ⊥ := by

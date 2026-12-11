@@ -1,4 +1,6 @@
-import Merismos.Family.Uniqueness
+module
+
+public import Merismos.Family.Uniqueness
 
 /-!
 # Two-factor coordinates
@@ -7,6 +9,8 @@ For `κ : Fin 2 → Type`, the product coordinates `Π i, κ i` are `κ 0 × κ 
 `piFinTwoEquiv`. The induced family of this identification is `(M ⊗ 1, 1 ⊗ M)`, the standard
 pair of factor algebras used by controls 1, 2 and 4.
 -/
+
+@[expose] public section
 
 namespace Merismos.Models
 

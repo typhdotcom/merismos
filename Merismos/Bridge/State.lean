@@ -1,4 +1,6 @@
-import Anamnesis.Transport.Unitary
+module
+
+public import Anamnesis.Transport.Unitary
 
 /-!
 # States on observable algebras
@@ -13,6 +15,8 @@ On a full matrix algebra the trace pairing is nondegenerate, so states are exact
 `ω X = Tr (ρ X)` (`State.apply_eq_trace`). Positivity of `ω` gives `ω (X*) = conj (ω X)` by
 polarization (`State.apply_star`), which makes the representative Hermitian.
 -/
+
+@[expose] public section
 
 namespace Merismos
 

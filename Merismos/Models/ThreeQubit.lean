@@ -1,5 +1,7 @@
-import Anamnesis.Models.Bell
-import Merismos.Bridge.Independence
+module
+
+public import Anamnesis.Models.Bell
+public import Merismos.Bridge.Independence
 
 /-!
 # Three qubits and the Bell calibration
@@ -12,6 +14,8 @@ Bell calibration: Anamnesis's `bellDatum` (both observed pairs Bell states) tran
 intrinsic datum type is a lawful observation datum of `stdTriple` with empty ordinary completion
 fiber, by `bell_completion_isEmpty`.
 -/
+
+@[expose] public section
 
 namespace Merismos.Models
 

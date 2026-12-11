@@ -1,6 +1,8 @@
-import Anamnesis.Transport.Reindex
-import Anamnesis.Transport.Unitary
-import Merismos.Family.Reconstruction
+module
+
+public import Anamnesis.Transport.Reindex
+public import Anamnesis.Transport.Unitary
+public import Merismos.Family.Reconstruction
 
 /-!
 # Bridge coordinates
@@ -19,6 +21,8 @@ In these coordinates the role algebras are Anamnesis's identity extensions:
 `Density.conjRect F` transports densities along a rectangular unitary, agrees with Anamnesis's
 `conjDensity` and `reindexDensity`, and preserves entropy.
 -/
+
+@[expose] public section
 
 namespace Merismos
 

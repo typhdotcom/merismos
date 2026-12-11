@@ -1,6 +1,8 @@
-import Anamnesis.Diagonal.Recovery
-import Merismos.Bridge.EntropyField
-import Merismos.Models.ThreeQubit
+module
+
+public import Anamnesis.Diagonal.Recovery
+public import Merismos.Bridge.EntropyField
+public import Merismos.Models.ThreeQubit
 
 /-!
 # Control 5: Markovness depends on the decomposition
@@ -19,6 +21,8 @@ reads it in coordinates `F = 1`; the second family is realized by
 * The entropy field of the GHZ family has `S(a(B)) = log 2 > 0 = S(a(ABC))`: it is not monotone,
   hence not the log-partition of a finite Gibbs realization.
 -/
+
+@[expose] public section
 
 namespace Merismos.Models
 
@@ -79,7 +83,7 @@ noncomputable def ghzG : UnitaryMap Q3 Q3 :=
 theorem ofEquiv_mulVec {p q : Type} [Fintype p] [DecidableEq p] [Fintype q] [DecidableEq q]
     (e : p ≃ q) (v : p → ℂ) : (UnitaryMap.ofEquiv e).val *ᵥ v = v ∘ e.symm := by
   ext x
-  simp [UnitaryMap.ofEquiv, mulVec, dotProduct, one_apply]
+  simp [UnitaryMap.ofEquiv, mulVec, dotProduct, Matrix.one_apply]
 
 /-! ### The two families -/
 
@@ -128,8 +132,7 @@ theorem ghzG_mulVec : ghzG.val *ᵥ ket000 = ghzVector := by
   ext ⟨a, b, c⟩
   fin_cases a <;> fin_cases b <;> fin_cases c <;>
     simp [ket000, ghzVector, cnotAB, cnotAC, UnitaryMap.kronecker, hadamardU, hadamard,
-      kroneckerMap_apply,
-      one_apply]
+      kroneckerMap_apply]
 
 /-- In the coordinates of `G` the fixed state is the GHZ state. -/
 theorem rGhz_coords_zeroState : rGhz.coords zeroState = ghzState := by
@@ -334,7 +337,7 @@ theorem conj_ghzG_ghzMix : ghzG.valᴴ * ghzMix.val * ghzG.val = halfMix000_100.
       submatrix_submatrix]
     ext ⟨a, b, c⟩ ⟨a', b', c'⟩
     fin_cases a <;> fin_cases b <;> fin_cases c <;> fin_cases a' <;> fin_cases b' <;>
-      fin_cases c' <;> simp [cnotAB, cnotAC, pGhz, kroneckerMap_apply, one_apply]
+      fin_cases c' <;> simp [cnotAB, cnotAC, pGhz, kroneckerMap_apply]
   have hH : (hadamardU.kronecker (UnitaryMap.id (Fin 2 × Fin 2))).valᴴ *
       (((1 / 2 : ℂ) • (1 : Matrix (Fin 2) (Fin 2) ℂ)) ⊗ₖ
         (diagonal fun x : Fin 2 × Fin 2 => if x = (0, 0) then (1 : ℂ) else 0)) *
@@ -354,7 +357,7 @@ theorem conj_ghzG_ghzMix : ghzG.valᴴ * ghzMix.val * ghzG.val = halfMix000_100.
   ext ⟨a, b, c⟩ ⟨a', b', c'⟩
   fin_cases a <;> fin_cases b <;> fin_cases c <;> fin_cases a' <;> fin_cases b' <;>
     fin_cases c' <;>
-    simp [halfMix000_100, pMix000_100, kroneckerMap_apply, one_apply]
+    simp [halfMix000_100, pMix000_100, kroneckerMap_apply]
 
 /-- In the fixed ambient coordinates the recovered state is `(|000⟩⟨000| + |100⟩⟨100|)/2`. -/
 theorem recoverFor_ghz_ambient :

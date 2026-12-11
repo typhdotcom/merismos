@@ -1,5 +1,7 @@
-import Merismos.Algebra.Conjugation
-import Merismos.Algebra.Factor
+module
+
+public import Merismos.Algebra.Conjugation
+public import Merismos.Algebra.Factor
 
 /-!
 # Complementary commuting algebras
@@ -10,6 +12,8 @@ where `C` becomes `C₀ ⊗ 1` inside `B' = M_L ⊗ 1`; the relative commutant o
 so double commutation on `L` gives `C₀ = M_L`. This is the step by which reconstruction proves
 that the remaining members of a complete family generate the whole multiplicity algebra.
 -/
+
+@[expose] public section
 
 namespace Merismos
 
@@ -91,12 +95,14 @@ theorem finrank_range_of_injective {k : Type} [Fintype k] [DecidableEq k]
   exact this
 
 theorem finrank_kroneckerLeft {L K : Type} [Fintype L] [DecidableEq L] [Fintype K]
-    [DecidableEq K] [Nonempty K] : finrank ℂ (kroneckerLeft L K) = Fintype.card L ^ 2 :=
-  finrank_range_of_injective kronLeftHom_injective
+    [DecidableEq K] [Nonempty K] : finrank ℂ (kroneckerLeft L K) = Fintype.card L ^ 2 := by
+  rw [kroneckerLeft_eq_range]
+  exact finrank_range_of_injective (kronLeftHom_injective (K := K))
 
 theorem finrank_kroneckerRight {L K : Type} [Fintype L] [DecidableEq L] [Fintype K]
-    [DecidableEq K] [Nonempty L] : finrank ℂ (kroneckerRight L K) = Fintype.card K ^ 2 :=
-  finrank_range_of_injective kronRightHom_injective
+    [DecidableEq K] [Nonempty L] : finrank ℂ (kroneckerRight L K) = Fintype.card K ^ 2 := by
+  rw [kroneckerRight_eq_range]
+  exact finrank_range_of_injective (kronRightHom_injective (L := L))
 
 /-- **Complementary commuting algebras.** If `C` commutes with `B` and `B ⊔ C = End(H)`, then
 `C = B'`. In particular `B` is a factor. -/

@@ -1,4 +1,6 @@
-import Merismos.Algebra.Conjugation
+module
+
+public import Merismos.Algebra.Conjugation
 
 /-!
 # Unital star maps out of a full matrix algebra are spatial
@@ -13,6 +15,8 @@ scalar projection, hence `1`. This forces `P` to be the rank-one projection onto
 The case `n = X` with `ψ` bijective is the local Skolem–Noether theorem: every star automorphism
 of `M_X` is conjugation by a unitary.
 -/
+
+@[expose] public section
 
 namespace Merismos
 
@@ -32,7 +36,7 @@ theorem sum_single_diag : ∑ x : X, single x x (1 : ℂ) = 1 := by
   ext i j
   rw [Matrix.sum_apply, Finset.sum_eq_single i (fun x _ hx => by simp [hx])
     (by simp)]
-  simp [single_apply, one_apply]
+  simp [single_apply, Matrix.one_apply]
 
 /-- **Spatial implementation.** A unital star-algebra map out of `M_X` whose range has scalar
 commutant is `M ↦ Fᴴ M F` for a unitary `F`. -/

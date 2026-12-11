@@ -1,6 +1,8 @@
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Merismos.Algebra.Invariant
-import Merismos.Family
+module
+
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Merismos.Algebra.Invariant
+public import Merismos.Family
 
 /-!
 # Double commutation
@@ -14,6 +16,8 @@ The matrix statement `commutant (commutant D) = D` is transported through
 `Matrix.toEuclideanCLM`, the star-algebra equivalence between `Matrix n n ℂ` and operators on
 `EuclideanSpace ℂ n`.
 -/
+
+@[expose] public section
 
 namespace Merismos
 

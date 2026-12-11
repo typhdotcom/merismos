@@ -1,34 +1,36 @@
-import Mathlib.Algebra.Algebra.Subalgebra.Centralizer
-import Mathlib.Algebra.Central.Matrix
-import Mathlib.Algebra.Star.Subalgebra
-import Mathlib.Algebra.Star.UnitaryStarAlgAut
-import Mathlib.Algebra.Star.StarAlgHom
-import Mathlib.Algebra.Star.TensorProduct
-import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
-import Mathlib.Analysis.Matrix.Order
-import Mathlib.Data.Finset.NoncommProd
-import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
-import Mathlib.LinearAlgebra.Matrix.PosDef
-import Mathlib.LinearAlgebra.PiTensorProduct.Basis
-import Mathlib.LinearAlgebra.PiTensorProduct.Finite
-import Mathlib.Logic.Equiv.Prod
-import Mathlib.RingTheory.TensorProduct.Basic
-import Mathlib.Analysis.Complex.Polynomial.Basic
-import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
-import Mathlib.Analysis.InnerProductSpace.TensorProduct
-import Mathlib.Analysis.Matrix.Spectrum
-import Mathlib.LinearAlgebra.Dimension.Constructions
-import Mathlib.LinearAlgebra.Matrix.Kronecker
-import Mathlib.LinearAlgebra.PiTensorProduct.Basic
-import Mathlib.LinearAlgebra.TensorProduct.Matrix
-import Mathlib.LinearAlgebra.UnitaryGroup
-import Mathlib.RingTheory.Artinian.Module
-import Mathlib.RingTheory.MatrixAlgebra
-import Mathlib.RingTheory.PiTensorProduct
-import Mathlib.RingTheory.SimpleModule.Basic
-import Mathlib.RingTheory.SimpleModule.IsAlgClosed
-import Mathlib.RingTheory.SimpleModule.WedderburnArtin
-import Mathlib.RingTheory.SimpleRing.Matrix
+module
+
+public import Mathlib.Algebra.Algebra.Subalgebra.Centralizer
+public import Mathlib.Algebra.Central.Matrix
+public import Mathlib.Algebra.Star.Subalgebra
+public import Mathlib.Algebra.Star.UnitaryStarAlgAut
+public import Mathlib.Algebra.Star.StarAlgHom
+public import Mathlib.Algebra.Star.TensorProduct
+public import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Data.Finset.NoncommProd
+public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+public import Mathlib.LinearAlgebra.PiTensorProduct.Basis
+public import Mathlib.LinearAlgebra.PiTensorProduct.Finite
+public import Mathlib.Logic.Equiv.Prod
+public import Mathlib.RingTheory.TensorProduct.Basic
+public import Mathlib.Analysis.Complex.Polynomial.Basic
+public import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
+public import Mathlib.Analysis.InnerProductSpace.TensorProduct
+public import Mathlib.Analysis.Matrix.Spectrum
+public import Mathlib.LinearAlgebra.Dimension.Constructions
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import Mathlib.LinearAlgebra.PiTensorProduct.Basic
+public import Mathlib.LinearAlgebra.TensorProduct.Matrix
+public import Mathlib.LinearAlgebra.UnitaryGroup
+public import Mathlib.RingTheory.Artinian.Module
+public import Mathlib.RingTheory.MatrixAlgebra
+public import Mathlib.RingTheory.PiTensorProduct
+public import Mathlib.RingTheory.SimpleModule.Basic
+public import Mathlib.RingTheory.SimpleModule.IsAlgClosed
+public import Mathlib.RingTheory.SimpleModule.WedderburnArtin
+public import Mathlib.RingTheory.SimpleRing.Matrix
 
 /-!
 # Reconnaissance of the pinned mathlib
@@ -41,6 +43,8 @@ The block on Wedderburn–Artin is the algebraic-versus-unitary gap made visible
 conclusions are bare `≃ₐ[ℂ]` equivalences of abstract algebras, with no star, no inner product
 and no unitary on the supplied space. The upgrades are proved locally.
 -/
+
+@[expose] public section
 
 namespace Merismos.Recon
 
@@ -236,22 +240,21 @@ example {κ : I → Type} [∀ i, Fintype (κ i)] :
     Fintype.card (∀ i, κ i) = ∏ i, Fintype.card (κ i) :=
   Fintype.card_pi
 
-/-- `PiTensorProduct.lift` accepts complex-multilinear maps only; a conjugate-linear star cannot
-be defined through it directly. -/
+/-- `PiTensorProduct.lift` identifies multilinear maps with linear maps on the tensor product. -/
 example {M : I → Type} [∀ i, AddCommGroup (M i)] [∀ i, Module ℂ (M i)] {E : Type}
     [AddCommGroup E] [Module ℂ E] :
-    MultilinearMap ℂ M E ≃ₗ[ℂ] (⨂[ℂ] i, M i) →ₗ[ℂ] E :=
+    ((∀ i, M i) →ₘₗ[ℂ] E) ≃ₗ[ℂ] (⨂[ℂ] i, M i) →ₗ[ℂ] E :=
   PiTensorProduct.lift
 
 /-- `PiTensorProduct.liftAlgHom`: a multilinear map that sends `1` to `1` and is multiplicative
 lifts to an algebra map, with the elementary-tensor computation law. -/
 noncomputable example {A : I → Type} [∀ i, Ring (A i)] [∀ i, Algebra ℂ (A i)] {S : Type}
-    [Ring S] [Algebra ℂ S] (f : MultilinearMap ℂ A S) (one : f 1 = 1)
+    [Ring S] [Algebra ℂ S] (f : (∀ i, A i) →ₘₗ[ℂ] S) (one : f 1 = 1)
     (mul : ∀ x y, f (x * y) = f x * f y) : (⨂[ℂ] i, A i) →ₐ[ℂ] S :=
   PiTensorProduct.liftAlgHom f one mul
 
 example {A : I → Type} [∀ i, Ring (A i)] [∀ i, Algebra ℂ (A i)] {S : Type} [Ring S]
-    [Algebra ℂ S] (f : MultilinearMap ℂ A S) (one : f 1 = 1)
+    [Algebra ℂ S] (f : (∀ i, A i) →ₘₗ[ℂ] S) (one : f 1 = 1)
     (mul : ∀ x y, f (x * y) = f x * f y) (x : ∀ i, A i) :
     PiTensorProduct.liftAlgHom f one mul (PiTensorProduct.tprod ℂ x) = f x := by
   simp
@@ -311,9 +314,9 @@ example {m n : Type} [Fintype n] [Fintype m] {A : Matrix n n ℂ} (hA : A.PosSem
 weight, not an instance; at weight `1` it is the Hilbert–Schmidt pairing. -/
 noncomputable example {n : Type} [Fintype n] [DecidableEq n] :
     letI : SeminormedAddCommGroup (Matrix n n ℂ) :=
-      (1 : Matrix n n ℂ).toMatrixSeminormedAddCommGroup Matrix.PosSemidef.one
+      (1 : Matrix n n ℂ).toMatrixSeminormedAddCommGroup n Matrix.PosSemidef.one
     InnerProductSpace ℂ (Matrix n n ℂ) :=
-  (1 : Matrix n n ℂ).toMatrixInnerProductSpace Matrix.PosSemidef.one
+  (1 : Matrix n n ℂ).toMatrixInnerProductSpace n Matrix.PosSemidef.one
 
 /-- Polynomial functional calculus of a Hermitian matrix is polynomial evaluation; the mechanism
 that keeps spectral projections inside a subalgebra. -/

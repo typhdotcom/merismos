@@ -369,11 +369,11 @@ The four questions the theorems answer:
 
 ## Dependencies
 
-The package pins `leanprover/lean4:v4.34.1` and requires, by git from
-`https://git.typh.com/typh/`, Anamnesis at its v0.2.0 revision
-`f73e1adcdd4b76b64809df47d54b38dc115d18dd` and Descent at its v0.2.0 revision
-`4f676a0109d3a89f431eb6632fc5b8586c0713ae`. Both inherit Amalgam `c8bf0735` (v0.2.0) and
-mathlib `d13f23b7` (v4.34.1).
+The package pins `leanprover/lean4:v4.37.0-rc1` and requires, by git from
+`https://git.typh.com/typh/`, Anamnesis at
+`2c11d7700fbc4ec55f2b6e7b1527298439ec1cb7` and Descent at
+`e2fa30fffa745e1bd88616eeeac9ef9110f00feb`. Both inherit Amalgam `875bd12f` and
+mathlib `31ce06ea` (`v4.37.0-rc1`).
 
 ## Working
 

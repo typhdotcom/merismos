@@ -1,4 +1,6 @@
-import Merismos.Selection.Hamiltonian
+module
+
+public import Merismos.Selection.Hamiltonian
 
 /-!
 # Covariant choices from a family of Hamiltonians
@@ -15,6 +17,8 @@ joint commutant is the scalars, every family `a` qualifies (`exists_covariant_ru
 for one Hermitian matrix and a complete family with two factors of dimension at least two,
 none does (`not_exists_covariant_rule_single`).
 -/
+
+@[expose] public section
 
 namespace Merismos
 

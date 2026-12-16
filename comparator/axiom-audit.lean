@@ -1,0 +1,6 @@
+import comparator.Solution
+
+#print axioms Headline.spatial_normal_form_and_flow_invariance
+#print axioms Headline.tensor_reconstruction_and_uniqueness
+#print axioms Headline.no_covariant_hamiltonian_selection
+#print axioms Headline.entropy_field_submodular_and_part_relativity

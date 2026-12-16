@@ -1,0 +1,96 @@
+{
+  "digest": "05cb13400c9e54a77802a1c886feb0ab3bcaf3edaba4590cc5443d9b31c8d16d",
+  "findings": {
+    "anamnesis_bridge": {
+      "kind": "theorem",
+      "evidence": {
+        "Merismos.compareObs_recoverFor_fst_iff": "Merismos/Bridge/Closing.lean",
+        "Merismos.compareObs_recoverFor_snd": "Merismos/Bridge/Closing.lean",
+        "Merismos.markovFor_iff_cmiFor_eq_zero": "Merismos/Bridge/Closing.lean",
+        "Merismos.markovFor_iff_recoverFor_compareObs": "Merismos/Bridge/EntropyField.lean"
+      },
+      "uses": ["tensor_reconstruction"],
+      "direct": [],
+      "page": "docs/anamnesis-and-descent-bridge.md"
+    },
+    "entropy_field_and_ghz": {
+      "kind": "theorem",
+      "evidence": {
+        "Headline.entropy_field_submodular_and_part_relativity": "comparator/Solution.lean",
+        "Merismos.Models.cmiFor_ghz": "Merismos/Models/Ghz.lean",
+        "Merismos.Models.cmiFor_std": "Merismos/Models/Ghz.lean",
+        "Merismos.Models.not_realizable_entropyField_ghz": "Merismos/Models/Ghz.lean",
+        "Merismos.Models.recoverFor_ghz_ne": "Merismos/Models/Ghz.lean",
+        "Merismos.defect_entropyField_eq_cmiFor": "Merismos/Bridge/EntropyField.lean",
+        "Merismos.submodular_entropyField": "Merismos/Bridge/EntropyField.lean"
+      },
+      "uses": ["anamnesis_bridge"],
+      "direct": [],
+      "page": "docs/anamnesis-and-descent-bridge.md"
+    },
+    "flow_invariance": {
+      "kind": "theorem",
+      "evidence": {
+        "Headline.spatial_normal_form_and_flow_invariance": "comparator/Solution.lean",
+        "Merismos.commutatorInvariant_iff": "Merismos/Algebra/Invariance.lean",
+        "Merismos.evolution_invariant_iff": "Merismos/Algebra/Evolution.lean"
+      },
+      "uses": ["spatial_normal_form"],
+      "direct": ["spatial_normal_form"],
+      "page": "docs/algebras-and-dynamics.md"
+    },
+    "forgetting_obstruction": {
+      "kind": "theorem",
+      "evidence": {
+        "Merismos.exists_unitary_moves": "Merismos/Forgetting.lean",
+        "Merismos.forget_not_injective": "Merismos/Forgetting.lean",
+        "Merismos.no_equivariant_choice": "Merismos/Forgetting.lean"
+      },
+      "uses": ["tensor_reconstruction"],
+      "direct": [],
+      "page": "docs/selection-obstructions.md"
+    },
+    "hamiltonian_selection_obstruction": {
+      "kind": "theorem",
+      "evidence": {
+        "Headline.no_covariant_hamiltonian_selection": "comparator/Solution.lean",
+        "Merismos.conjAlg_eq_of_eq_bot": "Merismos/Selection/Hamiltonian.lean",
+        "Merismos.exists_commute_moves": "Merismos/Selection/Hamiltonian.lean",
+        "Merismos.exists_covariant_rule_iff": "Merismos/Selection/Family.lean",
+        "Merismos.not_covariant": "Merismos/Selection/Hamiltonian.lean"
+      },
+      "uses": ["tensor_reconstruction"],
+      "direct": [],
+      "page": "docs/selection-obstructions.md"
+    },
+    "spatial_normal_form": {
+      "kind": "theorem",
+      "evidence": {
+        "Merismos.Models.blockPair_tensor_kernel": "Merismos/Models/BlockPair.lean",
+        "Merismos.Models.refinements_supplied_ne": "Merismos/Models/Multiplicity.lean",
+        "Merismos.SpatialNormalForm.exists_matching": "Merismos/Algebra/NormalForm.lean",
+        "Merismos.commutant_commutant": "Merismos/Algebra/DoubleCommutant.lean",
+        "Merismos.exists_bipartite": "Merismos/Algebra/Criterion.lean",
+        "Merismos.spatialNormalForm": "Merismos/Algebra/NormalForm.lean",
+        "Merismos.sup_commutant_eq_top_iff": "Merismos/Algebra/Criterion.lean"
+      },
+      "uses": [],
+      "direct": [],
+      "page": "docs/algebras-and-dynamics.md"
+    },
+    "tensor_reconstruction": {
+      "kind": "theorem",
+      "evidence": {
+        "Headline.tensor_reconstruction_and_uniqueness": "comparator/Solution.lean",
+        "Merismos.induced_eq_induced_iff": "Merismos/Family/Uniqueness.lean",
+        "Merismos.isComplete_iff_nonempty_realization": "Merismos/Family/Reconstruction.lean",
+        "Merismos.mulEquiv_tprod": "Merismos/Family/Multiplication.lean",
+        "Merismos.reconstructionEquiv_apply_symm_apply": "Merismos/Family/Uniqueness.lean",
+        "Merismos.tensorUnitary_eq_one_iff": "Merismos/Family/Uniqueness.lean"
+      },
+      "uses": ["spatial_normal_form"],
+      "direct": [],
+      "page": "docs/reconstruction-and-uniqueness.md"
+    }
+  }
+}

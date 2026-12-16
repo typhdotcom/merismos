@@ -1,0 +1,21 @@
+version: "v0.3"
+project:
+  name: merismos
+  authors: [typh]
+  license: Apache-2.0
+sources:
+  - title: Observable Algebras, Spatial Normal Form, and Dynamics
+    id: docs/algebras-and-dynamics.md
+  - title: Tensor-Factor Reconstruction and Gauge Uniqueness
+    id: docs/reconstruction-and-uniqueness.md
+  - title: Forgetting and Covariance Obstructions
+    id: docs/selection-obstructions.md
+  - title: Bridge to Anamnesis, Descent Entropy Fields, and Controls
+    id: docs/anamnesis-and-descent-bridge.md
+status:
+  scope: The solutions to comparator/Challenge.lean relative to Merismos core definitions (Family, Blocks, Bridge.State), Anamnesis, Descent, and Mathlib
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  description: AI-assisted formalization and documentation
+review:
+  status: self-assessed

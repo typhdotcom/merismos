@@ -5,8 +5,8 @@ def main [] {
     print "  build     compile the Lean library"
     print "  cache     fetch prebuilt mathlib artifacts"
     print "  controls  run the exact control-matrix checks"
-    print "  axioms    print the axioms of the closing theorems"
-    print "  check     evaluate the flake and run its checks"
+    print "  axioms    audit headline and closing-theorem axioms under --trust=0"
+    print "  check     evaluate the flake, run its checks, and audit axioms"
     print "  fmt       rewrite the tree with the flake's formatters"
 }
 
@@ -25,14 +25,16 @@ def "main controls" [] {
     uv run scripts/controls.py
 }
 
-# Print the axioms of the closing theorems
+# Audit axioms of headline and closing theorems under --trust=0
 def "main axioms" [] {
-    lake env lean scripts/Axioms.lean
+    math-docs axioms
+    lake env lean --trust=0 scripts/Axioms.lean
 }
 
-# Evaluate the flake and run its checks
+# Evaluate the flake, run its checks, and audit axioms
 def "main check" [] {
     nix flake check
+    main axioms
 }
 
 # Rewrite the tree with the flake's formatters

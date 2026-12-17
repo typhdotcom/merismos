@@ -25,7 +25,7 @@ open Matrix NormedSpace Filter Topology
 variable {n : Type} [Fintype n] [DecidableEq n]
 
 theorem Alg.isClosed (D : Alg n) : IsClosed (D : Set (Matrix n n ℂ)) :=
-  (Subalgebra.toSubmodule D.toSubalgebra).closed_of_finiteDimensional
+  (Subalgebra.toSubmodule D.toSubalgebra).isClosed_of_finiteDimensional
 
 theorem exp_mem_alg (D : Alg n) {X : Matrix n n ℂ} (hX : X ∈ D) : exp X ∈ D :=
   NormedSpace.exp_mem (R := ℂ) D.isClosed hX

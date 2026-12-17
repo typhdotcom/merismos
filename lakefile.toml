@@ -29,6 +29,7 @@ rev = "e2fa30fffa745e1bd88616eeeac9ef9110f00feb"
 
 [[lean_lib]]
 name = "Merismos"
+moreLeanArgs = ["-DwarningAsError=true"]
 
 [[lean_lib]]
 name = "Headlines"

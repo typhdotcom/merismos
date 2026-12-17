@@ -282,7 +282,7 @@ theorem exists_adaptedBasis [Nontrivial E] (A : StarSubalgebra ℂ (E →L[ℂ] 
   obtain ⟨Δ⟩ : Nonempty (Decomposition A) := ⟨⟨S, hirr, hpair, hsup⟩⟩
   have hne : Nonempty Δ.J := by
     obtain ⟨W, hW⟩ : Δ.S.Nonempty := by
-      rw [Finset.nonempty_iff_ne_empty]
+      rw [← Finset.ne_empty_iff_nonempty]
       intro h
       apply (bot_ne_top : (⊥ : Submodule ℂ E) ≠ ⊤)
       rw [← Δ.sup_eq, h]

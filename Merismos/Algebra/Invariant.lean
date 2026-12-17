@@ -31,7 +31,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [FiniteDim
 
 /-- Finite-dimensional spaces are complete, which supplies the adjoint on `E →L[ℂ] E`. Used as a
 local instance throughout the operator-algebra modules. -/
-theorem completeSpace : CompleteSpace E := FiniteDimensional.complete ℂ E
+theorem completeSpace : CompleteSpace E := FiniteDimensional.completeSpace ℂ E
 
 attribute [local instance] completeSpace
 
